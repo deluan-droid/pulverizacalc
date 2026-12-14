@@ -45,8 +45,8 @@ Detalhe de cada item de QA em [QA-UI-UX.md](QA-UI-UX.md). O checklist anterior, 
 - [ ] Celular real, leitor de tela real, sol, impressão fora do Chromium: pendência do Alan.
 
 ## 8. Versionamento sem publicar
-- [x] Trabalho na branch `claude/eager-volta-04e3b5` (branch de trabalho desta sessão), commits lógicos, push só da branch.
-- [x] PR aberto para a `main` apenas para revisão.
+- [x] Trabalho na branch `claude/eager-volta-04e3b5` (branch de trabalho desta sessão), em commits lógicos.
+- [ ] Push da branch e PR para a `main`: **bloqueados** nesta sessão. O GitHub recusou o push (HTTP 403: o app Claude não tem acesso de escrita ao repositório). Depende do Alan liberar o acesso; depois disso, push só da branch e PR só para revisão.
 - [x] **Nada foi mesclado, publicado, lançado (release) nem implantado (deploy).** Sem force-push, sem reescrever histórico, sem segredos nem `.env`.
 
 ## 9. Pendências do Alan
