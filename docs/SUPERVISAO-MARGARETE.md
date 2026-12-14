@@ -46,7 +46,8 @@ Detalhe de cada item de QA em [QA-UI-UX.md](QA-UI-UX.md). O checklist anterior, 
 
 ## 8. Versionamento sem publicar
 - [x] Trabalho na branch `claude/eager-volta-04e3b5` (branch de trabalho desta sessão), em commits lógicos.
-- [ ] Push da branch e PR para a `main`: **bloqueados** nesta sessão. O GitHub recusou o push (HTTP 403: o app Claude não tem acesso de escrita ao repositório). Depende do Alan liberar o acesso; depois disso, push só da branch e PR só para revisão.
+- [x] Primeiro push recusado pelo GitHub (HTTP 403: app Claude sem acesso de escrita). Depois que o Alan instalou o app Claude só neste repositório, o push da branch foi feito (só a branch, sem force-push).
+- [x] PR de revisão para a `main`: [deluan-droid/pulverizacalc#1](https://github.com/deluan-droid/pulverizacalc/pull/1), aberto e **não mesclado**.
 - [x] **Nada foi mesclado, publicado, lançado (release) nem implantado (deploy).** Sem force-push, sem reescrever histórico, sem segredos nem `.env`.
 
 ## 9. Pendências do Alan
@@ -56,7 +57,7 @@ Detalhe de cada item de QA em [QA-UI-UX.md](QA-UI-UX.md). O checklist anterior, 
    - aviso de ΔP ±20%; adjuvante alto > 5% v/v.
 2. **ΔT em campo**: conferir o psicrométrico FAO-56 contra psicrômetro ou tabela impressa.
 3. **Vazão ISO derivada** (≈ código × 3,948 L/min a 3 bar): conferir contra a ISO 10625 adquirida.
-4. **Revisar e decidir o PR**: merge, publicação, release e deploy são só do Alan.
+4. **Revisar e decidir o PR** [deluan-droid/pulverizacalc#1](https://github.com/deluan-droid/pulverizacalc/pull/1): merge, publicação, release e deploy são só do Alan.
 5. **Testes em aparelho real**: celular no campo, leitor de tela, offline por HTTPS no endereço definitivo.
 6. **Cor e identidade**: verde campo proposto (`#2E7D32`/`#1B5E20`), a confirmar.
 7. **Escopo ainda fora destas telas** (previsto na especificação, não pedido agora): papel hidrossensível, altura de barra, catálogo/cadastro de pontas, histórico de registros, CSV, importação de JSON, modo escuro, idioma EN, checklist regulatório de drone.
