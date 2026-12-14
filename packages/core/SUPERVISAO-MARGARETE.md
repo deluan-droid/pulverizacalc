@@ -1,6 +1,8 @@
 # Checklist de supervisão: pulverizacalc-core
 
 Para a Margarete conferir e reportar ao Alan.
+
+> Registro histórico da entrega do motor isolado. A supervisão atual (motor + telas) está em `docs/SUPERVISAO-MARGARETE.md`.
 **[x]** = verificado **executando**, nesta sessão em nuvem, em 14/12/2026.
 **[ ]** = não verificado aqui ou pendente.
 

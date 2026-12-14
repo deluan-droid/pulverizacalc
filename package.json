@@ -1,0 +1,22 @@
+{
+  "name": "pulverizacalc",
+  "version": "0.1.0",
+  "private": true,
+  "description": "PulverizaCalc: monorepo com o motor de cálculo (packages/core) e as telas web offline (apps/web).",
+  "license": "MIT",
+  "workspaces": [
+    "packages/core",
+    "apps/web"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "typecheck": "npm run typecheck --workspaces",
+    "test": "npm test --workspaces",
+    "build": "npm run build -w apps/web",
+    "dev": "npm run dev -w apps/web",
+    "preview": "npm run preview -w apps/web",
+    "qa:e2e": "node apps/web/qa/e2e.mjs"
+  }
+}
