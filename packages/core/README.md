@@ -5,12 +5,13 @@ Motor de cálculo puro do **PulverizaCalc** em TypeScript. Sem React, sem DOM, s
 > **Limites de segurança.** O núcleo **não recomenda produto nem dose** e **não autoriza aplicação**. A bula e o receituário agronômico mandam, e vale sempre o limite mais restritivo. O status de clima é só `WITHIN_LIMITS` ou `OUTSIDE_LIMITS`, ou seja, "dentro/fora dos limites informados". Nunca é "ideal", "liberado", "apto", "pode aplicar" nem "trocar bico". Um teste automatizado barra essas palavras no código.
 
 ## Como rodar
+O núcleo é um workspace do monorepo. Na raiz do repositório:
 ```bash
-npm install
-npm test
-npm run typecheck
+npm ci
+npm test -w packages/core
+npm run typecheck -w packages/core
 ```
-Requer Node 18 ou mais novo (testado com Node 22).
+Requer Node 22.12 ou mais novo (Vitest 5).
 
 ## Convenções
 - **Toda grandeza tem a unidade no nome**: `flow_L_min`, `spacing_m`, `rate_L_ha`, `speed_km_h`, `pressure_bar`, `efficiency_pct`, `temp_C`, `rh_pct`, `dropletDiameter_um`.
@@ -100,6 +101,4 @@ O protótipo usava vento até 15 km/h. Aqui o padrão provisório é 10 km/h, qu
 
 ## Integração
 
-O núcleo já está integrado neste repositório em `packages/core/`, com CI rodando `npm run typecheck` e `npm test` a cada push.
-
-Próximo passo: na UI do protótipo, substituir as funções de cálculo por chamadas a `packages/core/src/index`, um módulo por vez, conferindo cada tela contra os casos dourados, e traduzir os códigos de erro/aviso para texto só na camada de tradução da UI.
+O núcleo é consumido pelas telas em `apps/web` como pacote `pulverizacalc-core` (npm workspaces). A UI não duplica fórmula: só chama estas funções e traduz os códigos para PT-BR. Ver `docs/QA-UI-UX.md` e `docs/SUPERVISAO-MARGARETE.md` na raiz.
