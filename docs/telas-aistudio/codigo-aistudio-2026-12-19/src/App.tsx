@@ -362,7 +362,14 @@ export default function App() {
   };
 
   const handleAddCustomNozzle = (bico: BicoCatalogo) => {
-    setCustomNozzles((prev) => [...prev, bico]);
+    setCustomNozzles((prev) => [...prev.filter((b) => b.id !== bico.id), bico]);
+  };
+
+  const handleImportCustomNozzles = (bicos: BicoCatalogo[]) => {
+    setCustomNozzles((prev) => {
+      const ids = new Set(bicos.map((b) => b.id));
+      return [...prev.filter((b) => !ids.has(b.id)), ...bicos];
+    });
   };
 
   const handleRemoveCustomNozzle = (id: string) => {
@@ -814,6 +821,7 @@ export default function App() {
               onChangeIsoNozzle={handleChangeIsoNozzle}
               onSelectCatalogNozzle={handleSelectCatalogNozzle}
               onAddCustomNozzle={handleAddCustomNozzle}
+              onImportCustomNozzles={handleImportCustomNozzles}
               onRemoveCustomNozzle={handleRemoveCustomNozzle}
               onChangeProductUnit={handleChangeProductUnit}
               onChangeCaldaProdutos={handleChangeCaldaProdutos}

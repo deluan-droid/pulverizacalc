@@ -232,6 +232,32 @@ export interface BicoPressaoClasse {
   classe: ClasseGotaCode;
 }
 
+export type OrigemCatalogo = 'iso-generico' | 'fabricante' | 'usuario';
+
+export interface PontoTabelaPressao {
+  P: number; // bar
+  qLMin?: number;
+  classe?: ClasseGotaCode;
+  dv01Um?: number;
+  dv05Um?: number;
+  dv09Um?: number;
+  pctMenor100Um?: number;
+  pctMenor141Um?: number;
+  pctMenor200Um?: number;
+  pctMenor600Um?: number;
+}
+
+export interface FonteCatalogo {
+  documento: string;
+  pagina?: string;
+  url?: string;
+  dataDocumento?: string;
+  dataColeta?: string;
+  licenca?: string;
+  conferidoPor?: string;
+  confianca?: 'alta' | 'media' | 'baixa';
+}
+
 export interface BicoCatalogo {
   id: string;
   fabricante: string;
@@ -250,6 +276,22 @@ export interface BicoCatalogo {
   observacoes?: string;
   fonteId: string;
   custom?: boolean;
+  origem?: OrigemCatalogo;
+  serie?: string;
+  material?: string;
+  pressaoMinInducaoArBar?: number;
+  tabelaPressao?: PontoTabelaPressao[];
+  alturaBarraMinM?: number;
+  alturaBarraMaxM?: number;
+  espacamentoRecomendadoM?: number;
+  pwmCompativel?: boolean;
+  pwmDutyMinPct?: number;
+  pwmDutyMaxPct?: number;
+  pwmFrequenciaHz?: number;
+  filtroMalha?: string;
+  compatibilidade?: string;
+  fonteDetalhe?: FonteCatalogo;
+  catalogoVersao?: string;
 }
 
 /**
@@ -282,6 +324,7 @@ export const CATALOGO_BICOS_PADRAO: BicoCatalogo[] = (() => {
       inducaoAr: false,
       observacoes: 'Tabela ISO 10625:2018; conferir classe de gota no catálogo.',
       fonteId: 'F-ISO10625',
+      origem: 'iso-generico',
     });
     list.push({
       id: `iso-tt-${sz}`,
@@ -299,6 +342,7 @@ export const CATALOGO_BICOS_PADRAO: BicoCatalogo[] = (() => {
       inducaoAr: false,
       observacoes: 'Tabela ISO 10625:2018; conferir classe de gota no catálogo.',
       fonteId: 'F-TJ245',
+      origem: 'iso-generico',
     });
     list.push({
       id: `iso-ia-${sz}`,
@@ -316,6 +360,7 @@ export const CATALOGO_BICOS_PADRAO: BicoCatalogo[] = (() => {
       inducaoAr: true,
       observacoes: 'Pressão mínima de trabalho 2,0 bar (editável — NDSU).',
       fonteId: 'F-NDSU',
+      origem: 'iso-generico',
     });
     list.push({
       id: `iso-dl-${sz}`,
@@ -333,6 +378,7 @@ export const CATALOGO_BICOS_PADRAO: BicoCatalogo[] = (() => {
       inducaoAr: false,
       observacoes: 'Conferir tabela de pressão e classe no catálogo.',
       fonteId: 'F-MAGNO',
+      origem: 'iso-generico',
     });
   }
   return list;

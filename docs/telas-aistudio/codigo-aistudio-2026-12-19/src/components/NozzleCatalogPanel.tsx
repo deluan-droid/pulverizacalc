@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Download, Plus, Trash2, Upload } from 'lucide-react';
 import {
   BicoCatalogo,
   CATALOGO_BICOS_PADRAO,
@@ -9,6 +9,14 @@ import {
   FamiliaBicoId,
   ISO_10625,
 } from '../data/bicos';
+import {
+  avaliarBicoAtual,
+  exportarCatalogoCsv,
+  exportarCatalogoJson,
+  importarCatalogo,
+  MODELO_CSV_CATALOGO,
+} from '../data/catalogo';
+import { CATALOGO_TEEJET_AIXR } from '../data/catalogoFabricantes';
 import {
   BicoRecomendadoItem,
   Language,
@@ -26,11 +34,12 @@ interface NozzleCatalogPanelProps {
   onSelectIsoCode: (code: NozzleIsoCode) => void;
   onSelectCatalogNozzle: (b: BicoCatalogo) => void;
   onAddCustomNozzle: (b: BicoCatalogo) => void;
+  onImportCustomNozzles: (bicos: BicoCatalogo[]) => void;
   onRemoveCustomNozzle: (id: string) => void;
   onOpenFonte: (fonteId: string) => void;
 }
 
-type NozzleTab = 'recommender' | 'iso' | 'families' | 'droplets' | 'custom';
+type NozzleTab = 'recommender' | 'catalogo' | 'iso' | 'families' | 'droplets' | 'custom';
 
 export const NozzleCatalogPanel: React.FC<NozzleCatalogPanelProps> = ({
   lang,
@@ -41,10 +50,56 @@ export const NozzleCatalogPanel: React.FC<NozzleCatalogPanelProps> = ({
   onSelectIsoCode,
   onSelectCatalogNozzle,
   onAddCustomNozzle,
+  onImportCustomNozzles,
   onRemoveCustomNozzle,
   onOpenFonte,
 }) => {
   const [tab, setTab] = useState<NozzleTab>('recommender');
+  const [importMsg, setImportMsg] = useState<string | null>(null);
+  const [bicoAtualId, setBicoAtualId] = useState('');
+  const [pressaoAtual, setPressaoAtual] = useState(lang === 'pt' ? '3,0' : '3.0');
+  const [velocidadeAtual, setVelocidadeAtual] = useState(lang === 'pt' ? '12,0' : '12.0');
+  const [espacamentoAtual, setEspacamentoAtual] = useState(lang === 'pt' ? '0,50' : '0.50');
+  const [taxaAlvoAtual, setTaxaAlvoAtual] = useState('120');
+  const todosBicos = [...customNozzles, ...CATALOGO_TEEJET_AIXR, ...CATALOGO_BICOS_PADRAO];
+  const bicoAtual = todosBicos.find((b) => b.id === bicoAtualId) ?? todosBicos[0];
+  const numsAtual = [pressaoAtual, velocidadeAtual, espacamentoAtual, taxaAlvoAtual].map((v) =>
+    parseStrictNumber(v, lang)
+  );
+  const valoresAtual = numsAtual.map((n) => (n.ok ? n.value : NaN));
+  const avaliacaoAtual =
+    bicoAtual && valoresAtual.every((v) => Number.isFinite(v) && v > 0)
+      ? avaliarBicoAtual({
+          bico: bicoAtual,
+          pressaoBar: valoresAtual[0],
+          velocidadeKmH: valoresAtual[1],
+          espacamentoM: valoresAtual[2],
+          taxaAlvoLHa: valoresAtual[3],
+        })
+      : null;
+
+  const baixarArquivo = (nome: string, conteudo: string, tipo: string) => {
+    const url = URL.createObjectURL(new Blob([conteudo], { type: tipo }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = nome;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const importarArquivo = async (arquivo: File | undefined) => {
+    if (!arquivo) return;
+    const resultado = importarCatalogo(await arquivo.text(), arquivo.name);
+    if (resultado.bicos.length > 0) onImportCustomNozzles(resultado.bicos);
+    setImportMsg(
+      [
+        lang === 'pt'
+          ? `${resultado.bicos.length} bico(s) importado(s).`
+          : `${resultado.bicos.length} tip(s) imported.`,
+        ...resultado.erros,
+      ].join(' ')
+    );
+  };
 
   // Custom nozzle form state
   const [fab, setFab] = useState('');
@@ -141,6 +196,7 @@ export const NozzleCatalogPanel: React.FC<NozzleCatalogPanelProps> = ({
           {(
             [
               ['recommender', lang === 'pt' ? 'Recomendador Top-5' : 'Top-5 Recommender'],
+              ['catalogo', lang === 'pt' ? 'Catálogo v1' : 'Catalog v1'],
               ['iso', 'ISO 10625 (0050–18)'],
               ['families', lang === 'pt' ? '7 Famílias' : '7 Families'],
               ['droplets', 'ASABE S572.3 / ISO 25358'],
@@ -262,6 +318,97 @@ export const NozzleCatalogPanel: React.FC<NozzleCatalogPanelProps> = ({
               ))}
             </div>
           )}
+        </div>
+      )}
+
+
+      {tab === 'catalogo' && (
+        <div className="space-y-3">
+          <div className="p-2.5 bg-[#F6F6F8] border border-[#E2E2E8] rounded-[2px] space-y-2">
+            <div className="text-[11px] font-semibold text-[#1A1A1A]">
+              {lang === 'pt' ? 'Catálogo incorporado e do usuário' : 'Built-in and user catalog'}
+            </div>
+            <p className="text-[11px] text-[#555562]">
+              {lang === 'pt'
+                ? 'ISO genérico não define classe de gota do modelo. Pacote de fabricante e cadastro do usuário entram com tabela por pressão, finos/PWM quando houver e fonte documental obrigatória para dado de gota.'
+                : 'Generic ISO does not define model droplet class. Manufacturer packs and user entries carry pressure tables, fines/PWM when available, and a required source for droplet data.'}
+            </p>
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <label className="h-7 px-2.5 bg-[#2F7D32] text-[#FFFFFF] text-[11px] font-semibold rounded-[2px] inline-flex items-center gap-1 cursor-pointer">
+                <Upload className="w-3.5 h-3.5" />
+                {lang === 'pt' ? 'Importar CSV/JSON' : 'Import CSV/JSON'}
+                <input
+                  type="file"
+                  accept=".csv,.json,text/csv,application/json"
+                  className="hidden"
+                  onChange={(e) => void importarArquivo(e.target.files?.[0])}
+                />
+              </label>
+              <button type="button" onClick={() => baixarArquivo('pulverizacalc-catalogo-modelo.csv', MODELO_CSV_CATALOGO, 'text/csv;charset=utf-8')} className="h-7 px-2.5 bg-[#FFFFFF] border border-[#D4D4DC] text-[11px] font-semibold rounded-[2px] inline-flex items-center gap-1 cursor-pointer">
+                <Download className="w-3.5 h-3.5" /> {lang === 'pt' ? 'Modelo CSV' : 'CSV template'}
+              </button>
+              <button type="button" disabled={!customNozzles.length} onClick={() => baixarArquivo('pulverizacalc-catalogo-usuario.json', exportarCatalogoJson(customNozzles), 'application/json')} className="h-7 px-2.5 bg-[#FFFFFF] border border-[#D4D4DC] text-[11px] font-semibold rounded-[2px] inline-flex items-center gap-1 cursor-pointer disabled:opacity-50">
+                <Download className="w-3.5 h-3.5" /> JSON
+              </button>
+              <button type="button" disabled={!customNozzles.length} onClick={() => baixarArquivo('pulverizacalc-catalogo-usuario.csv', exportarCatalogoCsv(customNozzles), 'text/csv;charset=utf-8')} className="h-7 px-2.5 bg-[#FFFFFF] border border-[#D4D4DC] text-[11px] font-semibold rounded-[2px] inline-flex items-center gap-1 cursor-pointer disabled:opacity-50">
+                <Download className="w-3.5 h-3.5" /> CSV
+              </button>
+            </div>
+            {importMsg && <div className="text-[11px] text-[#3F3F46]">{importMsg}</div>}
+            <div className="text-[11px] text-[#555562]">
+              {lang === 'pt'
+                ? `${CATALOGO_TEEJET_AIXR.length} modelos TeeJet AIXR incorporados + ${CATALOGO_BICOS_PADRAO.length} referências ISO genéricas + ${customNozzles.length} bico(s) do usuário.`
+                : `${CATALOGO_TEEJET_AIXR.length} incorporated TeeJet AIXR models + ${CATALOGO_BICOS_PADRAO.length} generic ISO references + ${customNozzles.length} user tip(s).`}
+            </div>
+          </div>
+
+          <div className="p-2.5 bg-[#FFFFFF] border border-[#E2E2E8] rounded-[2px] space-y-2">
+            <div className="text-[11px] font-semibold text-[#1A1A1A]">
+              {lang === 'pt' ? 'Já tenho este bico' : 'I already have this tip'}
+            </div>
+            <select value={bicoAtual?.id ?? ''} onChange={(e) => setBicoAtualId(e.target.value)} className="w-full h-7 px-2 text-xs bg-[#FFFFFF] border border-[#D4D4DC] rounded-[2px]">
+              {todosBicos.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.fabricante} {b.modelo} · {b.origem ?? (b.custom ? 'usuario' : 'iso-generico')}
+                </option>
+              ))}
+            </select>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {[
+                [lang === 'pt' ? 'Pressão (bar)' : 'Pressure (bar)', pressaoAtual, setPressaoAtual],
+                [lang === 'pt' ? 'Velocidade (km/h)' : 'Speed (km/h)', velocidadeAtual, setVelocidadeAtual],
+                [lang === 'pt' ? 'Espaçamento (m)' : 'Spacing (m)', espacamentoAtual, setEspacamentoAtual],
+                [lang === 'pt' ? 'Taxa alvo (L/ha)' : 'Target rate (L/ha)', taxaAlvoAtual, setTaxaAlvoAtual],
+              ].map(([label, value, setter]) => (
+                <label key={label as string} className="text-[10px] text-[#555562]">
+                  {label as string}
+                  <input type="text" inputMode="decimal" value={value as string} onChange={(e) => (setter as (v: string) => void)(e.target.value)} className="w-full h-7 px-2 text-xs tabular-nums bg-[#FFFFFF] border border-[#D4D4DC] rounded-[2px]" />
+                </label>
+              ))}
+            </div>
+            {avaliacaoAtual ? (
+              <div className="text-[11px] text-[#3F3F46] space-y-1">
+                <div>
+                  {lang === 'pt' ? 'Vazão' : 'Flow'}: <strong>{formatNumber(avaliacaoAtual.vazaoLMin, lang, 2)} L/min</strong> · {lang === 'pt' ? 'Taxa resultante' : 'Resulting rate'}: <strong>{formatNumber(avaliacaoAtual.taxaLHa, lang, 1)} L/ha</strong> · {lang === 'pt' ? 'Pressão para a taxa alvo' : 'Pressure for target rate'}: <strong>{formatNumber(avaliacaoAtual.pressaoParaTaxaAlvoBar, lang, 2)} bar</strong>
+                </div>
+                <div>
+                  {lang === 'pt' ? 'Classe de gota' : 'Droplet class'}:{' '}
+                  <strong>{avaliacaoAtual.classe ?? avaliacaoAtual.classeFaixa ?? (lang === 'pt' ? 'confirmar no catálogo do fabricante' : 'confirm in manufacturer catalog')}</strong>
+                  {avaliacaoAtual.pontoProximo?.pctMenor141Um !== undefined && (
+                    <> · &lt;141 µm: <strong>{formatNumber(avaliacaoAtual.pontoProximo.pctMenor141Um, lang, 1)}%</strong></>
+                  )}
+                </div>
+                {bicoAtual?.fonteDetalhe && (
+                  <div>{lang === 'pt' ? 'Fonte' : 'Source'}: {bicoAtual.fonteDetalhe.documento}{bicoAtual.fonteDetalhe.pagina ? `, p. ${bicoAtual.fonteDetalhe.pagina}` : ''}</div>
+                )}
+                {avaliacaoAtual.avisos.map((aviso) => (
+                  <div key={aviso} className="text-[#A16207]">{aviso}</div>
+                ))}
+              </div>
+            ) : (
+              <div className="text-[11px] text-[#B91C1C]">{lang === 'pt' ? 'Confira os valores numéricos.' : 'Check numeric values.'}</div>
+            )}
+          </div>
         </div>
       )}
 

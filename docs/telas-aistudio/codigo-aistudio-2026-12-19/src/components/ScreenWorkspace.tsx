@@ -93,6 +93,7 @@ export interface ScreenWorkspaceProps {
   onChangeIsoNozzle: (isoCode: NozzleIsoCode) => void;
   onSelectCatalogNozzle: (bico: BicoCatalogo) => void;
   onAddCustomNozzle: (bico: BicoCatalogo) => void;
+  onImportCustomNozzles: (bicos: BicoCatalogo[]) => void;
   onRemoveCustomNozzle: (id: string) => void;
   onChangeProductUnit: (unit: ProductDoseUnit) => void;
   onChangeCaldaProdutos: (next: CaldaProdutoInput[]) => void;
@@ -181,6 +182,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
   onChangeIsoNozzle,
   onSelectCatalogNozzle,
   onAddCustomNozzle,
+  onImportCustomNozzles,
   onRemoveCustomNozzle,
   onChangeProductUnit,
   onChangeCaldaProdutos,
@@ -3124,6 +3126,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                 onSelectIsoCode={onChangeIsoNozzle}
                 onSelectCatalogNozzle={onSelectCatalogNozzle}
                 onAddCustomNozzle={onAddCustomNozzle}
+                onImportCustomNozzles={onImportCustomNozzles}
                 onRemoveCustomNozzle={onRemoveCustomNozzle}
                 onOpenFonte={onOpenFonte}
               />
