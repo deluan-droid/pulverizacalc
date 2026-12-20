@@ -42,6 +42,7 @@ import {
   ISO_10625,
 } from '../data/bicos';
 import { CATALOGO_TEEJET_AIXR } from '../data/catalogoFabricantes';
+import { CATALOGO_FABRICANTES_EXTRA } from '../data/catalogoFabricantesExtra';
 import { getCulturaPreset } from '../data/culturas';
 import { DEFAULT_LIMIARES, LimiaresMap } from '../data/limiares';
 import {
@@ -1380,7 +1381,7 @@ export function calculateNozzles(
 
   const recomendados = recomendarBicos({
     qAlvoLMin: requiredFlowPerNozzle,
-    catalogo: [...customNozzles, ...CATALOGO_TEEJET_AIXR, ...CATALOGO_BICOS_PADRAO],
+    catalogo: [...customNozzles, ...CATALOGO_TEEJET_AIXR, ...CATALOGO_FABRICANTES_EXTRA, ...CATALOGO_BICOS_PADRAO],
     limiares,
     classeGotaDesejada: inputs.desiredDropletClass || '',
   });

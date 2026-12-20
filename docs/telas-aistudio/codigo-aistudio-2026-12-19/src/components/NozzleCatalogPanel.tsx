@@ -17,6 +17,7 @@ import {
   MODELO_CSV_CATALOGO,
 } from '../data/catalogo';
 import { CATALOGO_TEEJET_AIXR } from '../data/catalogoFabricantes';
+import { CATALOGO_FABRICANTES_EXTRA } from '../data/catalogoFabricantesExtra';
 import {
   BicoRecomendadoItem,
   Language,
@@ -61,7 +62,7 @@ export const NozzleCatalogPanel: React.FC<NozzleCatalogPanelProps> = ({
   const [velocidadeAtual, setVelocidadeAtual] = useState(lang === 'pt' ? '12,0' : '12.0');
   const [espacamentoAtual, setEspacamentoAtual] = useState(lang === 'pt' ? '0,50' : '0.50');
   const [taxaAlvoAtual, setTaxaAlvoAtual] = useState('120');
-  const todosBicos = [...customNozzles, ...CATALOGO_TEEJET_AIXR, ...CATALOGO_BICOS_PADRAO];
+  const todosBicos = [...customNozzles, ...CATALOGO_TEEJET_AIXR, ...CATALOGO_FABRICANTES_EXTRA, ...CATALOGO_BICOS_PADRAO];
   const bicoAtual = todosBicos.find((b) => b.id === bicoAtualId) ?? todosBicos[0];
   const numsAtual = [pressaoAtual, velocidadeAtual, espacamentoAtual, taxaAlvoAtual].map((v) =>
     parseStrictNumber(v, lang)
@@ -357,7 +358,7 @@ export const NozzleCatalogPanel: React.FC<NozzleCatalogPanelProps> = ({
             {importMsg && <div className="text-[11px] text-[#3F3F46]">{importMsg}</div>}
             <div className="text-[11px] text-[#555562]">
               {lang === 'pt'
-                ? `${CATALOGO_TEEJET_AIXR.length} modelos TeeJet AIXR incorporados + ${CATALOGO_BICOS_PADRAO.length} referências ISO genéricas + ${customNozzles.length} bico(s) do usuário.`
+                ? `${CATALOGO_TEEJET_AIXR.length + CATALOGO_FABRICANTES_EXTRA.length} modelos de fabricantes incorporados (TeeJet, Magnojet, Lechler, Albuz, Wilger, Hypro, Arag/ASJ) + ${CATALOGO_BICOS_PADRAO.length} referências ISO genéricas + ${customNozzles.length} bico(s) do usuário.`
                 : `${CATALOGO_TEEJET_AIXR.length} incorporated TeeJet AIXR models + ${CATALOGO_BICOS_PADRAO.length} generic ISO references + ${customNozzles.length} user tip(s).`}
             </div>
           </div>

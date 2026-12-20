@@ -63,6 +63,7 @@ import {
   SemaforoBadge,
 } from './KnowledgeBadge';
 import { NozzleCatalogPanel } from './NozzleCatalogPanel';
+import { FerramentasProPanel } from './FerramentasProPanel';
 import { OperationHeatmap } from './OperationHeatmap';
 import { PaperUniformityExtras } from './PaperUniformityExtras';
 import {
@@ -2803,6 +2804,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                       )
                     )}
                   </select>
+                  <FerramentasProPanel lang={lang} />
                 </div>
               )}
 
