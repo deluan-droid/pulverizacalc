@@ -70,7 +70,8 @@ describe('T2 velocidade e coleta', () => {
   it('50 m em 15 s = 12 km/h; média das passadas; coleta por bico', () => {
     expect(meanPassSpeed_km_h(50, [15])).toBeCloseTo(12, 10);
     // média das velocidades por passada (definição única do núcleo): 3 passadas
-    expect(meanPassSpeed_km_h(50, [14, 15, 16])).toBeCloseTo((12.857142857 + 12 + 11.25) / 3, 6);
+    expect(meanPassSpeed_km_h(50, [14, 15, 16])).toBeCloseTo((3.6 * 150) / 45, 6);
+    expect(meanPassSpeed_km_h(100, [45, 16, 14])).toBeCloseTo(14.4, 6); // decisão do Alan 20/12: distância total ÷ tempo total
     expect(collectedFlow_L_min(600, 30)).toBeCloseTo(1.2, 12);
     expect(relativeDeviation_pct(1.08, 1.2)).toBeCloseTo(-10, 8);
     expect(relativeDeviation_pct(1.32, 1.2)).toBeCloseTo(10, 8);

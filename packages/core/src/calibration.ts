@@ -52,9 +52,9 @@ export const directedSpacing_m = (rowSpacing_m: number, nozzlesPerRow: number): 
 /** Velocidade [km/h] de uma passada: 3,6·d/t. */
 export const passSpeed_km_h = (distance_m: number, time_s: number): number => (3.6 * distance_m) / time_s;
 
-/** Média das velocidades [km/h] das passadas (1 a 3 repetições de cronômetro na mesma distância). */
+/** Velocidade média [km/h] das passadas na mesma distância: distância total ÷ tempo total (não a média das velocidades, que superestima). */
 export const meanPassSpeed_km_h = (distance_m: number, times_s: readonly number[]): number =>
-  times_s.reduce((a, t) => a + passSpeed_km_h(distance_m, t), 0) / times_s.length;
+  passSpeed_km_h(distance_m * times_s.length, times_s.reduce((a, t) => a + t, 0));
 
 /** Vazão [L/min] medida por coleta: mL em t segundos. */
 export const collectedFlow_L_min = (volume_mL: number, time_s: number): number => (volume_mL / 1000) * (60 / time_s);
@@ -147,7 +147,11 @@ export function speedFromStopwatch(i: { passes: readonly StopwatchPass[]; maxSpr
   if (c.failed) return fail(c.errors);
 
   const passSpeeds_km_h = i.passes.map((p) => passSpeed_km_h(p.distance_m, p.time_s));
-  const speed_km_h = passSpeeds_km_h.reduce((a, b) => a + b, 0) / passSpeeds_km_h.length;
+  // distância total ÷ tempo total: velocidade média real do percurso
+  const speed_km_h = passSpeed_km_h(
+    i.passes.reduce((a, p) => a + p.distance_m, 0),
+    i.passes.reduce((a, p) => a + p.time_s, 0),
+  );
   const spread_pct = ((Math.max(...passSpeeds_km_h) - Math.min(...passSpeeds_km_h)) / speed_km_h) * 100;
 
   checkSpeed(c, 'speed_km_h', speed_km_h);
