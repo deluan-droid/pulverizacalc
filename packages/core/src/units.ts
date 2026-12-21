@@ -34,3 +34,21 @@ export const lengthCm_to_m = (length_cm: number): number => length_cm / 100;
 /* volume */
 export const volumeML_to_L = (volume_mL: number): number => volume_mL / 1000;
 export const volumeL_to_mL = (volume_L: number): number => volume_L * 1000;
+
+/* vazão em mL/min */
+export const flowLmin_to_mLmin = (flow_L_min: number): number => flow_L_min * 1000;
+export const flowmLmin_to_Lmin = (flow_mL_min: number): number => flow_mL_min / 1000;
+
+/* taxa de aplicação: galões US por acre <-> L/ha */
+export const US_ACRE_M2 = 4046.8564224;
+export const rateGpa_to_L_ha = (rate_gal_acre: number): number => (rate_gal_acre * US_GALLON_L) / (US_ACRE_M2 / M2_PER_HA);
+export const rateL_ha_to_gpa = (rate_L_ha: number): number => (rate_L_ha * (US_ACRE_M2 / M2_PER_HA)) / US_GALLON_L;
+
+/* tempo */
+export const durationMin_to_h = (duration_min: number): number => duration_min / 60;
+export const durationH_to_min = (duration_h: number): number => duration_h * 60;
+export const durationMs_to_s = (duration_ms: number): number => duration_ms / 1000;
+
+/* percentual <-> fração */
+export const percent_to_fraction = (value_pct: number): number => value_pct / 100;
+export const fraction_to_percent = (fraction: number): number => fraction * 100;

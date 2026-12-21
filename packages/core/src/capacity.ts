@@ -16,16 +16,31 @@ export const CAP = {
 const EPS = 1e-9;
 export const DEFAULT_WORKDAY_H = 8;
 
+
+/** Ce [ha/h] = V·L·(ef/100)/10. Sem validação (o chamador valida). */
+export const fieldCapacity_ha_h = (speed_km_h: number, workingWidth_m: number, efficiency_pct: number): number =>
+  (speed_km_h * workingWidth_m * (efficiency_pct / 100)) / 10;
+
+/** Tempo [min] para tratar 1 ha à capacidade dada. */
+export const timePerHectare_min = (capacity_ha_h: number): number => 60 / capacity_ha_h;
+
+/** Área [ha] tratada em uma jornada de workday_h horas. */
+export const areaPerWorkday_ha = (capacity_ha_h: number, workday_h: number = DEFAULT_WORKDAY_H): number => capacity_ha_h * workday_h;
+
+/** Fração do tempo total gasta com abastecimento (0 a 1). total_h deve ser > 0. */
+export const refillTimeShare = (refillTime_h: number, total_h: number): number => refillTime_h / total_h;
+
 export function fieldCapacity(i: { speed_km_h: number; workingWidth_m: number; efficiency_pct: number }): Result<{ capacity_ha_h: number }> {
   const c = new Checker();
   checkSpeed(c, 'speed_km_h', i.speed_km_h);
   if (c.positive('workingWidth_m', i.workingWidth_m)) c.hard('workingWidth_m', i.workingWidth_m, LIMITS.workingWidth_m.hard);
   checkEfficiencyPct(c, 'efficiency_pct', i.efficiency_pct);
   if (c.failed) return fail(c.errors);
-  return ok({ capacity_ha_h: (i.speed_km_h * i.workingWidth_m * (i.efficiency_pct / 100)) / 10 }, c.warnings);
+  return ok({ capacity_ha_h: fieldCapacity_ha_h(i.speed_km_h, i.workingWidth_m, i.efficiency_pct) }, c.warnings);
 }
 
 export interface OperationPlan {
+  readonly totalSpray_L: number;
   readonly sprayTime_h: number;
   readonly loadCount: number;
   readonly refillCount: number;
@@ -73,6 +88,7 @@ export function operationPlan(i: {
   const autonomy_ha = i.tankCapacity_L / i.rate_L_ha;
   return ok(
     {
+      totalSpray_L: i.area_ha * i.rate_L_ha,
       sprayTime_h,
       loadCount,
       refillCount,

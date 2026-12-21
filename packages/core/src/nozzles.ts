@@ -8,6 +8,8 @@
  * q_i [L/min] = vol_mL/1000 · 60/t_s
  */
 import { fail, ok, type Result } from './result';
+import { pressureForFlow_bar } from './pressure';
+import { coefficientOfVariation_pct, relativeDeviation_pct } from './statistics';
 import { Checker, checkPressure } from './validation';
 
 export const NOZ = {
@@ -67,13 +69,16 @@ export interface CollectionResult {
   readonly thresholds: Required<NozzleThresholds>;
 }
 
+/** Parcela de bicos fora da tolerância [%] = fora / total · 100. */
+export const nozzlesOutsideShare_pct = (outsideCount: number, totalCount: number): number => (outsideCount / totalCount) * 100;
+
 export function median(values: readonly number[]): number {
   const s = [...values].sort((a, b) => a - b);
   const m = Math.floor(s.length / 2);
   return s.length % 2 === 1 ? (s[m] as number) : ((s[m - 1] as number) + (s[m] as number)) / 2;
 }
 
-const pct = (value: number, ref: number): number => ((value - ref) / ref) * 100;
+const pct = relativeDeviation_pct;
 
 export function nozzleCollection(i: {
   samples: readonly NozzleSample[];
@@ -109,8 +114,7 @@ export function nozzleCollection(i: {
   const validMedian = median(valid);
   let cv_pct: number | null = null;
   if (valid.length >= 2) {
-    const variance = valid.reduce((a, q) => a + (q - mean) ** 2, 0) / (valid.length - 1);
-    cv_pct = (Math.sqrt(variance) / mean) * 100;
+    cv_pct = coefficientOfVariation_pct(valid);
   } else {
     c.warn({ code: NOZ.FEW_SAMPLES_CV, field: 'samples' });
   }
@@ -170,7 +174,7 @@ export function nozzleSingleCheck(i: {
   if (c.failed) return fail(c.errors);
   const wear_pct = pct(i.measuredFlow_L_min, i.nominalFlow_L_min);
   const regulation_pct = pct(i.measuredFlow_L_min, i.requiredFlow_L_min);
-  const pressureForRequired_bar = i.measuredPressure_bar * (i.requiredFlow_L_min / i.measuredFlow_L_min) ** 2;
+  const pressureForRequired_bar = pressureForFlow_bar(i.measuredPressure_bar, i.measuredFlow_L_min, i.requiredFlow_L_min);
   const flags: string[] = [];
   if (Math.abs(wear_pct) > wearTol) flags.push(NOZ.WEAR_OUT);
   if (Math.abs(regulation_pct) > regTol) flags.push(NOZ.REGULATION_OUT);

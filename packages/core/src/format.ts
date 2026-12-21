@@ -23,3 +23,9 @@ export function hoursToHM(hours: number): { h: number; min: number } {
   const total = Math.round(hours * 60);
   return { h: Math.floor(total / 60), min: total % 60 };
 }
+
+/** Minutos decimais → { min, sec } inteiros; 59,6 s arredonda para o minuto seguinte (sem "60 s"). */
+export function minutesToMinSec(minutes: number): { min: number; sec: number } {
+  const total = Math.round(minutes * 60);
+  return { min: Math.floor(total / 60), sec: total % 60 };
+}
