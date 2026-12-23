@@ -304,7 +304,7 @@ export const DroneRegulatoryPanel: React.FC<DroneRegulatoryPanelProps> = ({
                   onChange={(e) =>
                     onChangeInput('droneLabelMinRate', e.target.value)
                   }
-                  placeholder="—"
+                  placeholder="-"
                   className="w-full h-7 px-2 text-xs tabular-nums bg-[#FFFFFF] border border-[#D4D4DC] rounded-[2px]"
                 />
               </div>
@@ -319,7 +319,7 @@ export const DroneRegulatoryPanel: React.FC<DroneRegulatoryPanelProps> = ({
                   onChange={(e) =>
                     onChangeInput('droneLabelHeight', e.target.value)
                   }
-                  placeholder="—"
+                  placeholder="-"
                   className="w-full h-7 px-2 text-xs tabular-nums bg-[#FFFFFF] border border-[#D4D4DC] rounded-[2px]"
                 />
               </div>
@@ -334,7 +334,7 @@ export const DroneRegulatoryPanel: React.FC<DroneRegulatoryPanelProps> = ({
                   onChange={(e) =>
                     onChangeInput('droneMeasuredSwath', e.target.value)
                   }
-                  placeholder="—"
+                  placeholder="-"
                   className="w-full h-7 px-2 text-xs tabular-nums bg-[#FFFFFF] border border-[#D4D4DC] rounded-[2px]"
                 />
               </div>
@@ -375,7 +375,7 @@ export const DroneRegulatoryPanel: React.FC<DroneRegulatoryPanelProps> = ({
                     <div className="font-bold tabular-nums">
                       {result.swathOverlapPct !== null
                         ? `${formatNumber(result.swathOverlapPct, lang, 1)}%`
-                        : '—'}
+                        : '-'}
                     </div>
                   </div>
                 </div>
@@ -395,8 +395,8 @@ export const DroneRegulatoryPanel: React.FC<DroneRegulatoryPanelProps> = ({
             <div className="flex items-center justify-between text-[11px] text-[#555562]">
               <span>
                 {lang === 'pt'
-                  ? 'Campos obrigatórios de registro por operação — Portaria MAPA nº 298/2021, Art. 10 (guarda por 2 anos).'
-                  : 'Mandatory operational record fields — MAPA Ordinance No. 298/2021, Art. 10 (2-year retention).'}
+                  ? 'Campos obrigatórios de registro por operação, Portaria MAPA nº 298/2021, Art. 10 (guarda por 2 anos).'
+                  : 'Mandatory operational record fields, MAPA Ordinance No. 298/2021, Art. 10 (2-year retention).'}
               </span>
               <KnowledgeTag
                 kind="fato"
@@ -413,7 +413,7 @@ export const DroneRegulatoryPanel: React.FC<DroneRegulatoryPanelProps> = ({
                   ['horaTermino', lang === 'pt' ? 'Hora término' : 'End time', '10:30'],
                   ['coordenadas', lang === 'pt' ? 'Coordenadas geográficas' : 'GPS coordinates', '-12.5432, -55.7210'],
                   ['tipoAtividade', lang === 'pt' ? 'Tipo de atividade' : 'Activity type', 'Pulverização foliar'],
-                  ['marcaComercial', lang === 'pt' ? 'Marca comercial (conforme bula)' : 'Commercial product (per label)', '—'],
+                  ['marcaComercial', lang === 'pt' ? 'Marca comercial (conforme bula)' : 'Commercial product (per label)', '-'],
                   ['identificacaoAnac', lang === 'pt' ? 'Identificação ANAC (AR-xxxxxxx)' : 'ANAC ID (AR-xxxxxxx)', 'AR-0000000'],
                   ['modeloPontaDrone', lang === 'pt' ? 'Ponta / atomizador instalado' : 'Installed nozzle/atomizer', 'LX8060SZ'],
                   ['anexoMapa', lang === 'pt' ? 'Ref. mapa de voo / KML' : 'Flight log / KML ref.', 'voo_talhao04.kml'],

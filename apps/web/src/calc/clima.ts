@@ -1,4 +1,5 @@
 import { atmosphericPressure_kPa, deltaTemperature_C, wetBulbPsychrometric_C } from 'pulverizacalc-core';
+import { decimaisPt } from '../utils/formatting';
 import type { LimiaresMap } from '../data/limiares';
 import type { Alerta, DirecaoVento, NivelSemaforo, PeriodoDia } from '../types/calculator';
 
@@ -80,7 +81,7 @@ export function avaliarClima(
     ventoAlerta = {
       nivel: 'vermelho',
       codigo: 'R12-V-LOW',
-      texto: `Vento abaixo de ${vInv.toFixed(1)} km/h (ar parado: risco de inversão térmica).`,
+      texto: decimaisPt(`Vento abaixo de ${vInv.toFixed(1)} km/h (ar parado: risco de inversão térmica).`),
       textoEn: `Wind below ${vInv.toFixed(1)} km/h (calm air: thermal inversion risk).`,
       fonteId: 'F-GRDC',
     };
@@ -88,31 +89,31 @@ export function avaliarClima(
     ventoAlerta = {
       nivel: 'verde',
       codigo: 'R12-V-OK',
-      texto: `Vento na faixa de referência (${vMin.toFixed(1)}–${vIdealMax.toFixed(1)} km/h).`,
-      textoEn: `Wind within reference band (${vMin.toFixed(1)}–${vIdealMax.toFixed(1)} km/h).`,
+      texto: decimaisPt(`Vento na faixa de referência (${vMin.toFixed(1)}-${vIdealMax.toFixed(1)} km/h).`),
+      textoEn: `Wind within reference band (${vMin.toFixed(1)}-${vIdealMax.toFixed(1)} km/h).`,
       fonteId: 'F-EMB477',
     };
   } else if (wind < vMin || wind <= vMaxBula) {
     ventoAlerta = {
       nivel: 'amarelo',
       codigo: 'R12-V-WARN',
-      texto: `Vento em faixa intermediária (3,0–${vMaxBula.toFixed(1)} km/h — verificar bula).`,
-      textoEn: `Wind in intermediate band (3.0–${vMaxBula.toFixed(1)} km/h — check product label).`,
+      texto: decimaisPt(`Vento em faixa intermediária (3,0-${vMaxBula.toFixed(1)} km/h: verificar bula).`),
+      textoEn: `Wind in intermediate band (3.0-${vMaxBula.toFixed(1)} km/h: check product label).`,
       fonteId: 'F-EMB78',
     };
   } else if (bicoIndAr && wind <= vIndArMax) {
     ventoAlerta = {
       nivel: 'amarelo',
       codigo: 'R12-V-AI',
-      texto: `Vento entre ${vMaxBula.toFixed(1)} e ${vIndArMax.toFixed(1)} km/h com bico de indução de ar (GRDC: aceitável 11–14 km/h com baixa deriva).`,
-      textoEn: `Wind between ${vMaxBula.toFixed(1)} and ${vIndArMax.toFixed(1)} km/h with air-induction nozzle (GRDC: 11–14 km/h acceptable with low-drift tips).`,
+      texto: decimaisPt(`Vento entre ${vMaxBula.toFixed(1)} e ${vIndArMax.toFixed(1)} km/h com bico de indução de ar (GRDC: aceitável 11-14 km/h com baixa deriva).`),
+      textoEn: `Wind between ${vMaxBula.toFixed(1)} and ${vIndArMax.toFixed(1)} km/h with air-induction nozzle (GRDC: 11-14 km/h acceptable with low-drift tips).`,
       fonteId: 'F-GRDC',
     };
   } else {
     ventoAlerta = {
       nivel: 'vermelho',
       codigo: 'R12-V-HIGH',
-      texto: `Vento acima do limite de referência (${bicoIndAr ? vIndArMax.toFixed(1) : vMaxBula.toFixed(1)} km/h): alto risco de deriva.`,
+      texto: decimaisPt(`Vento acima do limite de referência (${bicoIndAr ? vIndArMax.toFixed(1) : vMaxBula.toFixed(1)} km/h): alto risco de deriva.`),
       textoEn: `Wind above reference limit (${bicoIndAr ? vIndArMax.toFixed(1) : vMaxBula.toFixed(1)} km/h): high drift risk.`,
       fonteId: 'F-EMB78',
     };
@@ -126,7 +127,7 @@ export function avaliarClima(
     tempAlerta = {
       nivel: 'vermelho',
       codigo: 'R12-T-HIGH',
-      texto: `Temperatura acima de ${tMax.toFixed(0)} °C (risco de evaporação e fitotoxicidade).`,
+      texto: decimaisPt(`Temperatura acima de ${tMax.toFixed(0)} °C (risco de evaporação e fitotoxicidade).`),
       textoEn: `Temperature above ${tMax.toFixed(0)} °C (evaporation and phytotoxicity risk).`,
       fonteId: 'F-EMB477',
     };
@@ -134,16 +135,16 @@ export function avaliarClima(
     tempAlerta = {
       nivel: 'amarelo',
       codigo: 'R12-T-LOW',
-      texto: `Temperatura abaixo de ${tMin.toFixed(0)} °C (absorção pode ser prejudicada — Embrapa).`,
-      textoEn: `Temperature below ${tMin.toFixed(0)} °C (uptake may be impaired — Embrapa).`,
+      texto: decimaisPt(`Temperatura abaixo de ${tMin.toFixed(0)} °C (absorção pode ser prejudicada, Embrapa).`),
+      textoEn: `Temperature below ${tMin.toFixed(0)} °C (uptake may be impaired, Embrapa).`,
       fonteId: 'F-EMBAMEIXA',
     };
   } else {
     tempAlerta = {
       nivel: 'verde',
       codigo: 'R12-T-OK',
-      texto: `Temperatura na faixa de referência (${tMin.toFixed(0)}–${tMax.toFixed(0)} °C).`,
-      textoEn: `Temperature within reference band (${tMin.toFixed(0)}–${tMax.toFixed(0)} °C).`,
+      texto: decimaisPt(`Temperatura na faixa de referência (${tMin.toFixed(0)}-${tMax.toFixed(0)} °C).`),
+      textoEn: `Temperature within reference band (${tMin.toFixed(0)}-${tMax.toFixed(0)} °C).`,
       fonteId: 'F-EMB477',
     };
   }
@@ -156,7 +157,7 @@ export function avaliarClima(
     urAlerta = {
       nivel: 'verde',
       codigo: 'R12-UR-OK',
-      texto: `Umidade relativa ≥ ${urIdeal.toFixed(0)}% (referência Embrapa Doc. 477).`,
+      texto: decimaisPt(`Umidade relativa ≥ ${urIdeal.toFixed(0)}% (referência Embrapa Doc. 477).`),
       textoEn: `Relative humidity ≥ ${urIdeal.toFixed(0)}% (Embrapa Doc. 477 reference).`,
       fonteId: 'F-EMB477',
     };
@@ -164,7 +165,7 @@ export function avaliarClima(
     urAlerta = {
       nivel: 'amarelo',
       codigo: 'R12-UR-WARN',
-      texto: `Umidade relativa entre ${urMin.toFixed(0)}% e ${urIdeal.toFixed(0)}% (atenção à evaporação de gotas finas).`,
+      texto: decimaisPt(`Umidade relativa entre ${urMin.toFixed(0)}% e ${urIdeal.toFixed(0)}% (atenção à evaporação de gotas finas).`),
       textoEn: `Relative humidity between ${urMin.toFixed(0)}% and ${urIdeal.toFixed(0)}% (watch fine droplet evaporation).`,
       fonteId: 'F-EMB78',
     };
@@ -172,7 +173,7 @@ export function avaliarClima(
     urAlerta = {
       nivel: 'vermelho',
       codigo: 'R12-UR-LOW',
-      texto: `Umidade relativa < ${urMin.toFixed(0)}% (alta perda por evaporação).`,
+      texto: decimaisPt(`Umidade relativa < ${urMin.toFixed(0)}% (alta perda por evaporação).`),
       textoEn: `Relative humidity < ${urMin.toFixed(0)}% (high evaporation loss).`,
       fonteId: 'F-EMB78',
     };
@@ -187,23 +188,23 @@ export function avaliarClima(
     dtAlerta = {
       nivel: 'verde',
       codigo: 'R12-DT-OK',
-      texto: `Delta T na faixa de referência (${dtMin.toFixed(1)}–${dtIdealMax.toFixed(1)} °C — GRDC).`,
-      textoEn: `Delta T within reference band (${dtMin.toFixed(1)}–${dtIdealMax.toFixed(1)} °C — GRDC).`,
+      texto: decimaisPt(`Delta T na faixa de referência (${dtMin.toFixed(1)}-${dtIdealMax.toFixed(1)} °C: GRDC).`),
+      textoEn: `Delta T within reference band (${dtMin.toFixed(1)}-${dtIdealMax.toFixed(1)} °C: GRDC).`,
       fonteId: 'F-GRDC',
     };
   } else if (deltaT > dtLimMax) {
     dtAlerta = {
       nivel: 'vermelho',
       codigo: 'R12-DT-HIGH',
-      texto: `Delta T > ${dtLimMax.toFixed(1)} °C (evaporação muito rápida de gotas — GRDC).`,
-      textoEn: `Delta T > ${dtLimMax.toFixed(1)} °C (rapid droplet evaporation — GRDC).`,
+      texto: decimaisPt(`Delta T > ${dtLimMax.toFixed(1)} °C (evaporação muito rápida de gotas, GRDC).`),
+      textoEn: `Delta T > ${dtLimMax.toFixed(1)} °C (rapid droplet evaporation, GRDC).`,
       fonteId: 'F-GRDC',
     };
   } else if (deltaT < dtMin) {
     dtAlerta = {
       nivel: 'amarelo',
       codigo: 'R12-DT-LOW',
-      texto: `Delta T < ${dtMin.toFixed(1)} °C (baixa evaporação; avaliar risco de inversão térmica/orvalho).`,
+      texto: decimaisPt(`Delta T < ${dtMin.toFixed(1)} °C (baixa evaporação; avaliar risco de inversão térmica/orvalho).`),
       textoEn: `Delta T < ${dtMin.toFixed(1)} °C (low evaporation; check inversion/dew risk).`,
       fonteId: 'F-GRDC',
     };
@@ -211,8 +212,8 @@ export function avaliarClima(
     dtAlerta = {
       nivel: 'amarelo',
       codigo: 'R12-DT-MOD',
-      texto: `Delta T entre ${dtIdealMax.toFixed(1)} e ${dtLimMax.toFixed(1)} °C (faixa marginal — atenção à evaporação).`,
-      textoEn: `Delta T between ${dtIdealMax.toFixed(1)} and ${dtLimMax.toFixed(1)} °C (marginal — monitor evaporation).`,
+      texto: decimaisPt(`Delta T entre ${dtIdealMax.toFixed(1)} e ${dtLimMax.toFixed(1)} °C (faixa marginal: atenção à evaporação).`),
+      textoEn: `Delta T between ${dtIdealMax.toFixed(1)} and ${dtLimMax.toFixed(1)} °C (marginal: monitor evaporation).`,
       fonteId: 'F-GRDC',
     };
   }
@@ -225,8 +226,8 @@ export function avaliarClima(
       ? {
           nivel: 'vermelho',
           codigo: 'R12-INV',
-          texto: 'Provável inversão térmica — não pulverize sob inversão (GRDC).',
-          textoEn: 'Probable thermal inversion — do not spray under inversion (GRDC).',
+          texto: 'Provável inversão térmica, não pulverize sob inversão (GRDC).',
+          textoEn: 'Probable thermal inversion, do not spray under inversion (GRDC).',
           fonteId: 'F-GRDC',
         }
       : null;

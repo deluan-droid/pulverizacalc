@@ -128,7 +128,7 @@ export function runGoldenTests(lang: Language = 'pt'): GoldenTestResult[] {
       namePt: 'Nominal 1,00 @ 3,0 bar, P_trab 3,0 bar, req 1,00',
       nameEn: 'Nominal 1.00 @ 3.0 bar, P_work 3.0 bar, req 1.00',
       expected: 'Reg. 0,0% · P_nec 3,00 bar · 48 bicos',
-      actual: `Reg. ${f(res.regulationDeviationPct, 1)}% · P_nec ${f(res.requiredPressure, 2)} bar · ${res.nozzleCount ?? '—'}`,
+      actual: `Reg. ${f(res.regulationDeviationPct, 1)}% · P_nec ${f(res.requiredPressure, 2)} bar · ${res.nozzleCount ?? '-'}`,
       passed: pass,
     });
   }
@@ -175,7 +175,7 @@ export function runGoldenTests(lang: Language = 'pt'): GoldenTestResult[] {
       namePt: 'Desgaste +14,0% (medida 1,14 vs nom. corr. 1,00)',
       nameEn: 'Wear +14.0% (measured 1.14 vs corr. nom. 1.00)',
       expected: '+14,0% (trocar)',
-      actual: `${res.wearPct !== null ? (res.wearPct > 0 ? '+' : '') + f(res.wearPct, 1) : '—'}% (${res.needsReplacement ? 'trocar' : 'ok'})`,
+      actual: `${res.wearPct !== null ? (res.wearPct > 0 ? '+' : '') + f(res.wearPct, 1) : '-'}% (${res.needsReplacement ? 'trocar' : 'ok'})`,
       passed: pass,
     });
   }
@@ -203,7 +203,7 @@ export function runGoldenTests(lang: Language = 'pt'): GoldenTestResult[] {
       namePt: '2,5 L/ha, 150 L/ha, 100 ha, tanque 2000 L',
       nameEn: '2.5 L/ha, 150 L/ha, 100 ha, 2000 L tank',
       expected: '15.000 L · 250 L · 14.750 L · 8 cargas',
-      actual: `${f(res.totalSprayMix, 0)} L · ${f(res.totalProduct, 0)} L · ${f(res.totalWater, 0)} L · ${res.totalLoadsCount ?? '—'}`,
+      actual: `${f(res.totalSprayMix, 0)} L · ${f(res.totalProduct, 0)} L · ${f(res.totalWater, 0)} L · ${res.totalLoadsCount ?? '-'}`,
       passed: pass,
     });
   }
@@ -290,7 +290,7 @@ export function runGoldenTests(lang: Language = 'pt'): GoldenTestResult[] {
       namePt: '100 ha, 150 L/ha, tanque 2000 L, Ce 13,44 ha/h, 20 min',
       nameEn: '100 ha, 150 L/ha, 2000 L tank, Ce 13.44 ha/h, 20 min',
       expected: '7 reabast. · 7,44 h aplic. · 9,77 h total',
-      actual: `${res.refillStops ?? '—'} reabast. · ${f(res.applicationTimeHours, 2)} h · ${f(res.totalTimeHours, 2)} h`,
+      actual: `${res.refillStops ?? '-'} reabast. · ${f(res.applicationTimeHours, 2)} h · ${f(res.totalTimeHours, 2)} h`,
       passed: pass,
     });
   }
@@ -329,8 +329,8 @@ export function runGoldenTests(lang: Language = 'pt'): GoldenTestResult[] {
     results.push({
       id: 'GT-10',
       category: lang === 'pt' ? 'Parser/Validação' : 'Parser/Validation',
-      namePt: 'Parser estrito PT/EN e códigos E001–E005',
-      nameEn: 'Strict PT/EN parser and E001–E005 error codes',
+      namePt: 'Parser estrito PT/EN e códigos E001-E005',
+      nameEn: 'Strict PT/EN parser and E001-E005 error codes',
       expected: 'E001/E002/E005 ok',
       actual: pass ? 'E001/E002/E005 ok' : 'Falha / Fail',
       passed: pass,
@@ -572,7 +572,7 @@ export function runGoldenTests(lang: Language = 'pt'): GoldenTestResult[] {
       namePt: '5 cartões (45, 52, 38, 60, 30) fungicida sistêmico + D1',
       nameEn: '5 cards (45, 52, 38, 60, 30) systemic fungicide + D1',
       expected: 'x̄=45,0 · s=11,70 · CV=26,0% · D1(#5)',
-      actual: `x̄=${f(st.mean, 1)} · s=${f(st.stdDev, 2)} · CV=${f(st.cvPct, 1)}% · D1=${hasD1Card5 ? '#5' : '—'}`,
+      actual: `x̄=${f(st.mean, 1)} · s=${f(st.stdDev, 2)} · CV=${f(st.cvPct, 1)}% · D1=${hasD1Card5 ? '#5' : '-'}`,
       passed: pass,
     });
   }
@@ -813,7 +813,7 @@ export function runGoldenTests(lang: Language = 'pt'): GoldenTestResult[] {
       actual:
         hm && hm.valid
           ? `CV ${f(hm.cvPct, 1)}% · Média ${f(hm.meanPct, 1)}%`
-          : '—',
+          : '-',
       passed: pass,
     });
   }
@@ -843,7 +843,7 @@ export function runGoldenTests(lang: Language = 'pt'): GoldenTestResult[] {
       actual:
         hm && hm.valid
           ? `Média ${f(hm.meanPct, 1)}% · CV ${f(hm.cvPct, 1)}% (passo ${f(hm.dxStepM, 3)} m)`
-          : '—',
+          : '-',
       passed: pass,
     });
   }

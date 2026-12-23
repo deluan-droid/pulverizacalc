@@ -1,3 +1,4 @@
+import type { FolgaPneu } from '../calc/tireClearance';
 import type { BicoCatalogo, ClasseGotaCode } from '../data/bicos';
 import type { AlvoAplicacao, TipoProdutoAplicacao } from '../data/culturas';
 import type { LimiaresMap } from '../data/limiares';
@@ -320,6 +321,8 @@ export interface CalibrationResult {
   deviationPct: number | null;
   requiredNozzleFlow: number | null;
   withinTolerance: boolean | null;
+  /** Selo da calibração, pelos limiares calibracaoDesvioVerdePct e calibracaoDesvioAmareloPct. */
+  nivel: 'verde' | 'amarelo' | 'vermelho' | null;
   alertas: Alerta[];
   alturaAnalise: {
     wM: number | null;
@@ -458,6 +461,10 @@ export interface OperationSimResult {
   autonomyAreaPerTank: number | null;
   autonomyTimePerTankMin: number | null;
   heatmap: SimHeatmapOutput | null;
+  /** Campos de outras telas que o mapa de uniformidade exige e que estão vazios ou inválidos. */
+  heatmapFaltam: NumericInputKey[];
+  /** Valores lidos de outras telas para o mapa (de onde vieram aparece na tela). */
+  heatmapEntradas: { nozzleSpacingM: number; boomHeightM: number; boomWidthM: number; fanAngleDeg: number } | null;
 }
 
 export interface DroneSprayerResult {
@@ -548,6 +555,8 @@ export type DropletSampleValidationMap = Record<
 >;
 
 export interface AllCalculatedResults {
+  /** Folga pneu x linha: uma só entrada para tela, croqui e relatório. */
+  tireClearance: FolgaPneu;
   calibration: CalibrationResult;
   speedCapacity: SpeedCapacityResult;
   nozzles: NozzlesResult;

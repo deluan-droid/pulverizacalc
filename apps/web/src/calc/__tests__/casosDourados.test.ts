@@ -12,7 +12,7 @@ describe('casos dourados do app: auditoria e comparação com referência', () =
   it('pacote de auditoria declara fórmulas e limites', () => {
     const p = pacoteAuditoria([], ['teejet-aixr11003']);
     expect(p.schema).toBe('pulverizacalc-auditoria-v1');
-    expect(p.limites.join(' ')).toContain('Nao recomenda produto');
+    expect(p.limites.join(' ')).toContain('Nao indica produto');
     expect(p.formulas.deltaT).toContain('FAO-56');
   });
 });

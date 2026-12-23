@@ -4033,7 +4033,7 @@ export const CATALOGO_FABRICANTES_EXTRA: BicoCatalogo[] = [
         "classe": "F"
       }
     ],
-    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; PWM Approved.",
+    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; selo PWM do fabricante.",
     "fonteId": "F-WILGER-ER",
     "fonteDetalhe": {
       "documento": "Wilger Combo-Jet Spray Tip Charts metric Mar 2022",
@@ -4137,7 +4137,7 @@ export const CATALOGO_FABRICANTES_EXTRA: BicoCatalogo[] = [
         "classe": "F"
       }
     ],
-    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; PWM Approved.",
+    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; selo PWM do fabricante.",
     "fonteId": "F-WILGER-SR",
     "fonteDetalhe": {
       "documento": "Wilger Combo-Jet Spray Tip Charts metric Mar 2022",
@@ -4241,7 +4241,7 @@ export const CATALOGO_FABRICANTES_EXTRA: BicoCatalogo[] = [
         "classe": "F"
       }
     ],
-    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; PWM Approved.",
+    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; selo PWM do fabricante.",
     "fonteId": "F-WILGER-MR",
     "fonteDetalhe": {
       "documento": "Wilger Combo-Jet Spray Tip Charts metric Mar 2022",
@@ -4345,7 +4345,7 @@ export const CATALOGO_FABRICANTES_EXTRA: BicoCatalogo[] = [
         "classe": "M"
       }
     ],
-    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; PWM Approved.",
+    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; selo PWM do fabricante.",
     "fonteId": "F-WILGER-DR",
     "fonteDetalhe": {
       "documento": "Wilger Combo-Jet Spray Tip Charts metric Mar 2022",
@@ -4449,7 +4449,7 @@ export const CATALOGO_FABRICANTES_EXTRA: BicoCatalogo[] = [
         "classe": "F"
       }
     ],
-    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; PWM Approved.",
+    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; selo PWM do fabricante.",
     "fonteId": "F-WILGER-ER",
     "fonteDetalhe": {
       "documento": "Wilger Combo-Jet Spray Tip Charts metric Mar 2022",
@@ -4553,7 +4553,7 @@ export const CATALOGO_FABRICANTES_EXTRA: BicoCatalogo[] = [
         "classe": "F"
       }
     ],
-    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; PWM Approved.",
+    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; selo PWM do fabricante.",
     "fonteId": "F-WILGER-SR",
     "fonteDetalhe": {
       "documento": "Wilger Combo-Jet Spray Tip Charts metric Mar 2022",
@@ -4657,7 +4657,7 @@ export const CATALOGO_FABRICANTES_EXTRA: BicoCatalogo[] = [
         "classe": "F"
       }
     ],
-    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; PWM Approved.",
+    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; selo PWM do fabricante.",
     "fonteId": "F-WILGER-MR",
     "fonteDetalhe": {
       "documento": "Wilger Combo-Jet Spray Tip Charts metric Mar 2022",
@@ -4761,7 +4761,7 @@ export const CATALOGO_FABRICANTES_EXTRA: BicoCatalogo[] = [
         "classe": "M"
       }
     ],
-    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; PWM Approved.",
+    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; selo PWM do fabricante.",
     "fonteId": "F-WILGER-DR",
     "fonteDetalhe": {
       "documento": "Wilger Combo-Jet Spray Tip Charts metric Mar 2022",
@@ -4853,7 +4853,7 @@ export const CATALOGO_FABRICANTES_EXTRA: BicoCatalogo[] = [
         "classe": "F"
       }
     ],
-    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; PWM Approved.",
+    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; selo PWM do fabricante.",
     "fonteId": "F-WILGER-ER",
     "fonteDetalhe": {
       "documento": "Wilger Combo-Jet Spray Tip Charts metric Mar 2022",
@@ -4945,7 +4945,7 @@ export const CATALOGO_FABRICANTES_EXTRA: BicoCatalogo[] = [
         "classe": "F"
       }
     ],
-    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; PWM Approved.",
+    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; selo PWM do fabricante.",
     "fonteId": "F-WILGER-SR",
     "fonteDetalhe": {
       "documento": "Wilger Combo-Jet Spray Tip Charts metric Mar 2022",
@@ -5037,7 +5037,7 @@ export const CATALOGO_FABRICANTES_EXTRA: BicoCatalogo[] = [
         "classe": "M"
       }
     ],
-    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; PWM Approved.",
+    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; selo PWM do fabricante.",
     "fonteId": "F-WILGER-MR",
     "fonteDetalhe": {
       "documento": "Wilger Combo-Jet Spray Tip Charts metric Mar 2022",
@@ -5129,7 +5129,7 @@ export const CATALOGO_FABRICANTES_EXTRA: BicoCatalogo[] = [
         "classe": "M"
       }
     ],
-    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; PWM Approved.",
+    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; selo PWM do fabricante.",
     "fonteId": "F-WILGER-DR",
     "fonteDetalhe": {
       "documento": "Wilger Combo-Jet Spray Tip Charts metric Mar 2022",
@@ -5211,7 +5211,7 @@ export const CATALOGO_FABRICANTES_EXTRA: BicoCatalogo[] = [
         "classe": "VC"
       }
     ],
-    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; PWM Approved.",
+    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; selo PWM do fabricante.",
     "fonteId": "F-WILGER-UR",
     "fonteDetalhe": {
       "documento": "Wilger Combo-Jet Spray Tip Charts metric Mar 2022",
@@ -5315,7 +5315,7 @@ export const CATALOGO_FABRICANTES_EXTRA: BicoCatalogo[] = [
         "classe": "F"
       }
     ],
-    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; PWM Approved.",
+    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; selo PWM do fabricante.",
     "fonteId": "F-WILGER-ER",
     "fonteDetalhe": {
       "documento": "Wilger Combo-Jet Spray Tip Charts metric Mar 2022",
@@ -5419,7 +5419,7 @@ export const CATALOGO_FABRICANTES_EXTRA: BicoCatalogo[] = [
         "classe": "F"
       }
     ],
-    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; PWM Approved.",
+    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; selo PWM do fabricante.",
     "fonteId": "F-WILGER-SR",
     "fonteDetalhe": {
       "documento": "Wilger Combo-Jet Spray Tip Charts metric Mar 2022",
@@ -5511,7 +5511,7 @@ export const CATALOGO_FABRICANTES_EXTRA: BicoCatalogo[] = [
         "classe": "M"
       }
     ],
-    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; PWM Approved.",
+    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; selo PWM do fabricante.",
     "fonteId": "F-WILGER-MR",
     "fonteDetalhe": {
       "documento": "Wilger Combo-Jet Spray Tip Charts metric Mar 2022",
@@ -5603,7 +5603,7 @@ export const CATALOGO_FABRICANTES_EXTRA: BicoCatalogo[] = [
         "classe": "C"
       }
     ],
-    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; PWM Approved.",
+    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; selo PWM do fabricante.",
     "fonteId": "F-WILGER-DR",
     "fonteDetalhe": {
       "documento": "Wilger Combo-Jet Spray Tip Charts metric Mar 2022",
@@ -5685,7 +5685,7 @@ export const CATALOGO_FABRICANTES_EXTRA: BicoCatalogo[] = [
         "classe": "XC"
       }
     ],
-    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; PWM Approved.",
+    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; selo PWM do fabricante.",
     "fonteId": "F-WILGER-UR",
     "fonteDetalhe": {
       "documento": "Wilger Combo-Jet Spray Tip Charts metric Mar 2022",
@@ -5777,7 +5777,7 @@ export const CATALOGO_FABRICANTES_EXTRA: BicoCatalogo[] = [
         "classe": "F"
       }
     ],
-    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; PWM Approved.",
+    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; selo PWM do fabricante.",
     "fonteId": "F-WILGER-ER",
     "fonteDetalhe": {
       "documento": "Wilger Combo-Jet Spray Tip Charts metric Mar 2022",
@@ -5869,7 +5869,7 @@ export const CATALOGO_FABRICANTES_EXTRA: BicoCatalogo[] = [
         "classe": "F"
       }
     ],
-    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; PWM Approved.",
+    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; selo PWM do fabricante.",
     "fonteId": "F-WILGER-SR",
     "fonteDetalhe": {
       "documento": "Wilger Combo-Jet Spray Tip Charts metric Mar 2022",
@@ -5961,7 +5961,7 @@ export const CATALOGO_FABRICANTES_EXTRA: BicoCatalogo[] = [
         "classe": "M"
       }
     ],
-    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; PWM Approved.",
+    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; selo PWM do fabricante.",
     "fonteId": "F-WILGER-MR",
     "fonteDetalhe": {
       "documento": "Wilger Combo-Jet Spray Tip Charts metric Mar 2022",
@@ -6053,7 +6053,7 @@ export const CATALOGO_FABRICANTES_EXTRA: BicoCatalogo[] = [
         "classe": "C"
       }
     ],
-    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; PWM Approved.",
+    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; selo PWM do fabricante.",
     "fonteId": "F-WILGER-DR",
     "fonteDetalhe": {
       "documento": "Wilger Combo-Jet Spray Tip Charts metric Mar 2022",
@@ -6135,7 +6135,7 @@ export const CATALOGO_FABRICANTES_EXTRA: BicoCatalogo[] = [
         "classe": "UC"
       }
     ],
-    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; PWM Approved.",
+    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; selo PWM do fabricante.",
     "fonteId": "F-WILGER-UR",
     "fonteDetalhe": {
       "documento": "Wilger Combo-Jet Spray Tip Charts metric Mar 2022",
@@ -6227,7 +6227,7 @@ export const CATALOGO_FABRICANTES_EXTRA: BicoCatalogo[] = [
         "classe": "F"
       }
     ],
-    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; PWM Approved.",
+    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; selo PWM do fabricante.",
     "fonteId": "F-WILGER-ER",
     "fonteDetalhe": {
       "documento": "Wilger Combo-Jet Spray Tip Charts metric Mar 2022",
@@ -6319,7 +6319,7 @@ export const CATALOGO_FABRICANTES_EXTRA: BicoCatalogo[] = [
         "classe": "F"
       }
     ],
-    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; PWM Approved.",
+    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; selo PWM do fabricante.",
     "fonteId": "F-WILGER-SR",
     "fonteDetalhe": {
       "documento": "Wilger Combo-Jet Spray Tip Charts metric Mar 2022",
@@ -6411,7 +6411,7 @@ export const CATALOGO_FABRICANTES_EXTRA: BicoCatalogo[] = [
         "classe": "M"
       }
     ],
-    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; PWM Approved.",
+    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; selo PWM do fabricante.",
     "fonteId": "F-WILGER-MR",
     "fonteDetalhe": {
       "documento": "Wilger Combo-Jet Spray Tip Charts metric Mar 2022",
@@ -6503,7 +6503,7 @@ export const CATALOGO_FABRICANTES_EXTRA: BicoCatalogo[] = [
         "classe": "VC"
       }
     ],
-    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; PWM Approved.",
+    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; selo PWM do fabricante.",
     "fonteId": "F-WILGER-DR",
     "fonteDetalhe": {
       "documento": "Wilger Combo-Jet Spray Tip Charts metric Mar 2022",
@@ -6585,7 +6585,7 @@ export const CATALOGO_FABRICANTES_EXTRA: BicoCatalogo[] = [
         "classe": "UC"
       }
     ],
-    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; PWM Approved.",
+    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; selo PWM do fabricante.",
     "fonteId": "F-WILGER-UR",
     "fonteDetalhe": {
       "documento": "Wilger Combo-Jet Spray Tip Charts metric Mar 2022",
@@ -6677,7 +6677,7 @@ export const CATALOGO_FABRICANTES_EXTRA: BicoCatalogo[] = [
         "classe": "F"
       }
     ],
-    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; PWM Approved.",
+    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; selo PWM do fabricante.",
     "fonteId": "F-WILGER-ER",
     "fonteDetalhe": {
       "documento": "Wilger Combo-Jet Spray Tip Charts metric Mar 2022",
@@ -6769,7 +6769,7 @@ export const CATALOGO_FABRICANTES_EXTRA: BicoCatalogo[] = [
         "classe": "M"
       }
     ],
-    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; PWM Approved.",
+    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; selo PWM do fabricante.",
     "fonteId": "F-WILGER-SR",
     "fonteDetalhe": {
       "documento": "Wilger Combo-Jet Spray Tip Charts metric Mar 2022",
@@ -6861,7 +6861,7 @@ export const CATALOGO_FABRICANTES_EXTRA: BicoCatalogo[] = [
         "classe": "C"
       }
     ],
-    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; PWM Approved.",
+    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; selo PWM do fabricante.",
     "fonteId": "F-WILGER-MR",
     "fonteDetalhe": {
       "documento": "Wilger Combo-Jet Spray Tip Charts metric Mar 2022",
@@ -6953,7 +6953,7 @@ export const CATALOGO_FABRICANTES_EXTRA: BicoCatalogo[] = [
         "classe": "VC"
       }
     ],
-    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; PWM Approved.",
+    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; selo PWM do fabricante.",
     "fonteId": "F-WILGER-DR",
     "fonteDetalhe": {
       "documento": "Wilger Combo-Jet Spray Tip Charts metric Mar 2022",
@@ -7035,7 +7035,7 @@ export const CATALOGO_FABRICANTES_EXTRA: BicoCatalogo[] = [
         "classe": "UC"
       }
     ],
-    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; PWM Approved.",
+    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; selo PWM do fabricante.",
     "fonteId": "F-WILGER-UR",
     "fonteDetalhe": {
       "documento": "Wilger Combo-Jet Spray Tip Charts metric Mar 2022",
@@ -7127,7 +7127,7 @@ export const CATALOGO_FABRICANTES_EXTRA: BicoCatalogo[] = [
         "classe": "F"
       }
     ],
-    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; PWM Approved.",
+    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; selo PWM do fabricante.",
     "fonteId": "F-WILGER-ER",
     "fonteDetalhe": {
       "documento": "Wilger Combo-Jet Spray Tip Charts metric Mar 2022",
@@ -7219,7 +7219,7 @@ export const CATALOGO_FABRICANTES_EXTRA: BicoCatalogo[] = [
         "classe": "M"
       }
     ],
-    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; PWM Approved.",
+    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; selo PWM do fabricante.",
     "fonteId": "F-WILGER-SR",
     "fonteDetalhe": {
       "documento": "Wilger Combo-Jet Spray Tip Charts metric Mar 2022",
@@ -7311,7 +7311,7 @@ export const CATALOGO_FABRICANTES_EXTRA: BicoCatalogo[] = [
         "classe": "C"
       }
     ],
-    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; PWM Approved.",
+    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; selo PWM do fabricante.",
     "fonteId": "F-WILGER-MR",
     "fonteDetalhe": {
       "documento": "Wilger Combo-Jet Spray Tip Charts metric Mar 2022",
@@ -7403,7 +7403,7 @@ export const CATALOGO_FABRICANTES_EXTRA: BicoCatalogo[] = [
         "classe": "VC"
       }
     ],
-    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; PWM Approved.",
+    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; selo PWM do fabricante.",
     "fonteId": "F-WILGER-DR",
     "fonteDetalhe": {
       "documento": "Wilger Combo-Jet Spray Tip Charts metric Mar 2022",
@@ -7485,7 +7485,7 @@ export const CATALOGO_FABRICANTES_EXTRA: BicoCatalogo[] = [
         "classe": "UC"
       }
     ],
-    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; PWM Approved.",
+    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; selo PWM do fabricante.",
     "fonteId": "F-WILGER-UR",
     "fonteDetalhe": {
       "documento": "Wilger Combo-Jet Spray Tip Charts metric Mar 2022",
@@ -7577,7 +7577,7 @@ export const CATALOGO_FABRICANTES_EXTRA: BicoCatalogo[] = [
         "classe": "F"
       }
     ],
-    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; PWM Approved.",
+    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; selo PWM do fabricante.",
     "fonteId": "F-WILGER-ER",
     "fonteDetalhe": {
       "documento": "Wilger Combo-Jet Spray Tip Charts metric Mar 2022",
@@ -7669,7 +7669,7 @@ export const CATALOGO_FABRICANTES_EXTRA: BicoCatalogo[] = [
         "classe": "M"
       }
     ],
-    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; PWM Approved.",
+    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; selo PWM do fabricante.",
     "fonteId": "F-WILGER-SR",
     "fonteDetalhe": {
       "documento": "Wilger Combo-Jet Spray Tip Charts metric Mar 2022",
@@ -7761,7 +7761,7 @@ export const CATALOGO_FABRICANTES_EXTRA: BicoCatalogo[] = [
         "classe": "C"
       }
     ],
-    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; PWM Approved.",
+    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; selo PWM do fabricante.",
     "fonteId": "F-WILGER-MR",
     "fonteDetalhe": {
       "documento": "Wilger Combo-Jet Spray Tip Charts metric Mar 2022",
@@ -7853,7 +7853,7 @@ export const CATALOGO_FABRICANTES_EXTRA: BicoCatalogo[] = [
         "classe": "XC"
       }
     ],
-    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; PWM Approved.",
+    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; selo PWM do fabricante.",
     "fonteId": "F-WILGER-DR",
     "fonteDetalhe": {
       "documento": "Wilger Combo-Jet Spray Tip Charts metric Mar 2022",
@@ -7935,7 +7935,7 @@ export const CATALOGO_FABRICANTES_EXTRA: BicoCatalogo[] = [
         "classe": "UC"
       }
     ],
-    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; PWM Approved.",
+    "observacoes": "Classe ASABE S572.1, VMD e finos da tabela oficial; selo PWM do fabricante.",
     "fonteId": "F-WILGER-UR",
     "fonteDetalhe": {
       "documento": "Wilger Combo-Jet Spray Tip Charts metric Mar 2022",

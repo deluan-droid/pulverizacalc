@@ -84,8 +84,8 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
           <div className="flex items-center justify-between border-b border-[#E2E2E8] pb-2">
             <h2 className="text-xs font-bold text-[#2F7D32] uppercase tracking-wide">
               {lang === 'pt'
-                ? `Seção 13 — Fontes Estruturadas F-* (${filteredFontes.length}/${FONTES.length})`
-                : `Section 13 — Structured F-* Sources (${filteredFontes.length}/${FONTES.length})`}
+                ? `Seção 13: Fontes Estruturadas F-* (${filteredFontes.length}/${FONTES.length})`
+                : `Section 13: Structured F-* Sources (${filteredFontes.length}/${FONTES.length})`}
             </h2>
             <span className="text-[11px] text-[#555562]">
               {lang === 'pt' ? 'Clique para inspecionar' : 'Click to inspect'}

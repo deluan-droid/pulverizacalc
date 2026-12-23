@@ -40,7 +40,7 @@ interface NozzleCatalogPanelProps {
   onOpenFonte: (fonteId: string) => void;
 }
 
-type NozzleTab = 'recommender' | 'catalogo' | 'iso' | 'families' | 'droplets' | 'custom';
+type NozzleTab = 'compativeis' | 'catalogo' | 'iso' | 'families' | 'droplets' | 'custom';
 
 export const NozzleCatalogPanel: React.FC<NozzleCatalogPanelProps> = ({
   lang,
@@ -55,7 +55,7 @@ export const NozzleCatalogPanel: React.FC<NozzleCatalogPanelProps> = ({
   onRemoveCustomNozzle,
   onOpenFonte,
 }) => {
-  const [tab, setTab] = useState<NozzleTab>('recommender');
+  const [tab, setTab] = useState<NozzleTab>('compativeis');
   const [importMsg, setImportMsg] = useState<string | null>(null);
   const [bicoAtualId, setBicoAtualId] = useState('');
   const [pressaoAtual, setPressaoAtual] = useState(lang === 'pt' ? '3,0' : '3.0');
@@ -145,9 +145,15 @@ export const NozzleCatalogPanel: React.FC<NozzleCatalogPanelProps> = ({
     ) {
       setCustomErr(
         lang === 'pt'
-          ? 'Verifique faixas numéricas (qRef 0,05–40; PRef 0,5–20; Pmin < Pmax).'
-          : 'Check numeric ranges (qRef 0.05–40; PRef 0.5–20; Pmin < Pmax).'
+          ? 'Verifique faixas numéricas (qRef 0,05-40; PRef 0,5-20; Pmin < Pmax).'
+          : 'Check numeric ranges (qRef 0.05-40; PRef 0.5-20; Pmin < Pmax).'
       );
+      return;
+    }
+
+    const anguloNum = parseStrictNumber(angulo, lang);
+    if (!anguloNum.ok || anguloNum.value <= 0) {
+      setCustomErr(lang === 'pt' ? 'Informe o ângulo do leque.' : 'Enter the spray angle.');
       return;
     }
 
@@ -166,7 +172,7 @@ export const NozzleCatalogPanel: React.FC<NozzleCatalogPanelProps> = ({
       fabricante: fab.trim(),
       modelo: modelo.trim(),
       tipo,
-      angulo: Number(angulo) || 110,
+      angulo: anguloNum.value,
       tamanhoIso: 'custom',
       corIsoHex: '#6B7280',
       qRef: pq.value,
@@ -196,9 +202,9 @@ export const NozzleCatalogPanel: React.FC<NozzleCatalogPanelProps> = ({
         <div className="flex items-center gap-1 flex-wrap">
           {(
             [
-              ['recommender', lang === 'pt' ? 'Recomendador Top-5' : 'Top-5 Recommender'],
+              ['compativeis', lang === 'pt' ? 'Pontas compatíveis (5 mais próximas)' : 'Compatible tips (5 closest)'],
               ['catalogo', lang === 'pt' ? 'Catálogo v1' : 'Catalog v1'],
-              ['iso', 'ISO 10625 (0050–18)'],
+              ['iso', 'ISO 10625 (0050-18)'],
               ['families', lang === 'pt' ? '7 Famílias' : '7 Families'],
               ['droplets', 'ASABE S572.3 / ISO 25358'],
               ['custom', lang === 'pt' ? `Próprios (${customNozzles.length})` : `Custom (${customNozzles.length})`],
@@ -227,13 +233,13 @@ export const NozzleCatalogPanel: React.FC<NozzleCatalogPanelProps> = ({
       </div>
 
       {/* TAB 1: TOP-5 RECOMMENDER */}
-      {tab === 'recommender' && (
+      {tab === 'compativeis' && (
         <div className="space-y-2.5">
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div className="text-[11px] text-[#555562]">
               {lang === 'pt'
-                ? 'Seção 4.5 — Ordenado por aderência à pressão ótima e proximidade ao centro da faixa operacional.'
-                : 'Section 4.5 — Ranked by fit within working pressure limits and distance to midpoint.'}
+                ? 'Seção 4.5: Ordenado por aderência à pressão ótima e proximidade ao centro da faixa operacional.'
+                : 'Section 4.5: Ranked by fit within working pressure limits and distance to midpoint.'}
             </div>
             <div className="flex items-center gap-1.5">
               <span className="text-[11px] font-medium text-[#3F3F46]">
@@ -251,7 +257,7 @@ export const NozzleCatalogPanel: React.FC<NozzleCatalogPanelProps> = ({
                 </option>
                 {CLASSES_GOTA.map((c) => (
                   <option key={c.code} value={c.code}>
-                    {c.code} — {lang === 'pt' ? c.nomePt : c.nomeEn}
+                    {c.code} - {lang === 'pt' ? c.nomePt : c.nomeEn}
                   </option>
                 ))}
               </select>
@@ -261,8 +267,8 @@ export const NozzleCatalogPanel: React.FC<NozzleCatalogPanelProps> = ({
           {recomendados.length === 0 ? (
             <div className="p-3 bg-[#F6F6F8] border border-[#E2E2E8] rounded-[2px] text-xs text-[#555562]">
               {lang === 'pt'
-                ? 'Preencha os dados válidos de vazão requerida para ver recomendações.'
-                : 'Enter valid required flow inputs to display recommendations.'}
+                ? 'Preencha os dados válidos de vazão requerida para ver as pontas compatíveis.'
+                : 'Enter valid required flow inputs to display the compatible tips.'}
             </div>
           ) : (
             <div className="space-y-1.5">
@@ -292,7 +298,7 @@ export const NozzleCatalogPanel: React.FC<NozzleCatalogPanelProps> = ({
                       </strong>{' '}
                       ({formatNumber(item.pNecPsi, lang, 0)} psi) ·{' '}
                       {lang === 'pt' ? 'Faixa:' : 'Range:'}{' '}
-                      {formatNumber(item.bico.Pmin, lang, 1)}–
+                      {formatNumber(item.bico.Pmin, lang, 1)}-
                       {formatNumber(item.bico.Pmax, lang, 1)} bar · Score:{' '}
                       {formatNumber(item.score, lang, 0)}
                     </div>
@@ -419,8 +425,8 @@ export const NozzleCatalogPanel: React.FC<NozzleCatalogPanelProps> = ({
           <div className="flex items-center justify-between text-[11px] text-[#555562]">
             <span>
               {lang === 'pt'
-                ? 'ISO 10625:2018 Tabela 1 — 19 códigos de cor a 3,0 bar (clique em um código para preencher as entradas).'
-                : 'ISO 10625:2018 Table 1 — 19 color codes @ 3.0 bar (click a code to apply).'}
+                ? 'ISO 10625:2018 Tabela 1, 19 códigos de cor a 3,0 bar (clique em um código para preencher as entradas).'
+                : 'ISO 10625:2018 Table 1, 19 color codes @ 3.0 bar (click a code to apply).'}
             </span>
             <KnowledgeTag
               kind="fato"
@@ -489,8 +495,8 @@ export const NozzleCatalogPanel: React.FC<NozzleCatalogPanelProps> = ({
           <div className="flex items-center justify-between text-[11px] text-[#555562]">
             <span>
               {lang === 'pt'
-                ? 'Seção 4.2 — Famílias hidráulicas e referências de pressão / deriva.'
-                : 'Section 4.2 — Hydraulic nozzle families, pressure ranges & drift risk.'}
+                ? 'Seção 4.2: Famílias hidráulicas e referências de pressão / deriva.'
+                : 'Section 4.2: Hydraulic nozzle families, pressure ranges & drift risk.'}
             </span>
             <KnowledgeTag
               kind="fato"
@@ -521,7 +527,7 @@ export const NozzleCatalogPanel: React.FC<NozzleCatalogPanelProps> = ({
                   {lang === 'pt' ? 'Pressão:' : 'Pressure:'}{' '}
                   <strong>
                     {fam.pressaoMinBar !== null
-                      ? `${formatNumber(fam.pressaoMinBar, lang, 1)}–${formatNumber(fam.pressaoMaxBar, lang, 1)} bar`
+                      ? `${formatNumber(fam.pressaoMinBar, lang, 1)}-${formatNumber(fam.pressaoMaxBar, lang, 1)} bar`
                       : lang === 'pt'
                         ? fam.faixaPressaoTextoPt
                         : fam.faixaPressaoTextoEn}
@@ -545,8 +551,8 @@ export const NozzleCatalogPanel: React.FC<NozzleCatalogPanelProps> = ({
             <div className="flex items-center justify-between gap-2">
               <strong className="text-[#A16207]">
                 {lang === 'pt'
-                  ? 'Aviso de norma — S572.1 vs S572.3 / ISO 25358'
-                  : 'Standard notice — S572.1 vs S572.3 / ISO 25358'}
+                  ? 'Aviso de norma, S572.1 vs S572.3 / ISO 25358'
+                  : 'Standard notice, S572.1 vs S572.3 / ISO 25358'}
               </strong>
               <KnowledgeTag
                 kind="fato"
@@ -557,8 +563,8 @@ export const NozzleCatalogPanel: React.FC<NozzleCatalogPanelProps> = ({
             </div>
             <p>
               {lang === 'pt'
-                ? 'As cores seguem a revisão atual ASABE S572.3 / ISO 25358. Os limites numéricos C/VC (Grossa/Muito Grossa) podem variar entre ASABE S572.1 e a revisão mais recente — confirme sempre na curva oficial do fabricante da ponta.'
-                : 'Colors follow ASABE S572.3 / ISO 25358. Exact C/VC numerical thresholds differ slightly between ASABE S572.1 and newer revisions — always verify with the nozzle manufacturer chart.'}
+                ? 'As cores seguem a revisão atual ASABE S572.3 / ISO 25358. Os limites numéricos C/VC (Grossa/Muito Grossa) podem variar entre ASABE S572.1 e a revisão mais recente, confirme sempre na curva oficial do fabricante da ponta.'
+                : 'Colors follow ASABE S572.3 / ISO 25358. Exact C/VC numerical thresholds differ slightly between ASABE S572.1 and newer revisions, always verify with the nozzle manufacturer chart.'}
             </p>
           </div>
 
@@ -782,7 +788,7 @@ export const NozzleCatalogPanel: React.FC<NozzleCatalogPanelProps> = ({
                     </strong>{' '}
                     <span className="text-[#555562]">
                       ({formatNumber(cn.qRef, lang, 2)} L/min @{' '}
-                      {formatNumber(cn.PRef, lang, 1)} bar · {cn.Pmin}–
+                      {formatNumber(cn.PRef, lang, 1)} bar · {cn.Pmin}-
                       {cn.Pmax} bar)
                     </span>
                   </div>

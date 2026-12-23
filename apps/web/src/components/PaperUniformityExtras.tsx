@@ -121,8 +121,8 @@ export const PaperUniformityExtras: React.FC<PaperUniformityExtrasProps> = ({
               </li>
               <li>
                 {lang === 'pt'
-                  ? 'Fotografar/escanear imediatamente após secagem em escala conhecida (1 cm²) — o PulverizaCalc não realiza leitura automática de imagem.'
-                  : 'Photograph/scan promptly after drying against a known 1 cm² scale — PulverizaCalc does not process raw images.'}
+                  ? 'Fotografar/escanear imediatamente após secagem em escala conhecida (1 cm²), o PulverizaCalc não realiza leitura automática de imagem.'
+                  : 'Photograph/scan promptly after drying against a known 1 cm² scale, PulverizaCalc does not process raw images.'}
               </li>
             </ul>
           </div>
@@ -269,8 +269,8 @@ export const PaperUniformityExtras: React.FC<PaperUniformityExtrasProps> = ({
           <div className="flex items-center justify-between text-xs font-semibold text-[#1A1A1A]">
             <span>
               {lang === 'pt'
-                ? 'Diagnóstico automático de deposição (Regras D1–D7)'
-                : 'Automatic deposition diagnostics (Rules D1–D7)'}
+                ? 'Diagnóstico automático de deposição (Regras D1-D7)'
+                : 'Automatic deposition diagnostics (Rules D1-D7)'}
             </span>
             <KnowledgeTag
               kind="padrao"
@@ -285,8 +285,8 @@ export const PaperUniformityExtras: React.FC<PaperUniformityExtrasProps> = ({
               <CheckCircle2 className="w-4 h-4 shrink-0" />
               <span>
                 {lang === 'pt'
-                  ? 'Nenhum desvio padrão D1–D7 disparado para as amostras informadas.'
-                  : 'No D1–D7 pattern anomalies triggered for the entered cards.'}
+                  ? 'Nenhum desvio padrão D1-D7 disparado para as amostras informadas.'
+                  : 'No D1-D7 pattern anomalies triggered for the entered cards.'}
               </span>
             </div>
           ) : (

@@ -86,8 +86,8 @@ export const SpeedStopwatchPanel: React.FC<SpeedStopwatchProps> = ({
             <Timer className="w-3.5 h-3.5 text-[#2F7D32]" />
             <span>
               {lang === 'pt'
-                ? 'Cronômetro de pista (F3 — até 3 repetições)'
-                : 'Course Stopwatch (F3 — up to 3 reps)'}
+                ? 'Cronômetro de pista (F3: até 3 repetições)'
+                : 'Course Stopwatch (F3: up to 3 reps)'}
             </span>
           </div>
           <KnowledgeTag
@@ -186,7 +186,7 @@ export const SpeedStopwatchPanel: React.FC<SpeedStopwatchProps> = ({
             inputMode="decimal"
             value={inputs.timeSecRep2}
             onChange={(e) => onChangeInput('timeSecRep2', e.target.value)}
-            placeholder="—"
+            placeholder="-"
             className="w-full h-7 px-2 text-xs tabular-nums bg-[#FFFFFF] border border-[#D4D4DC] focus:border-[#2F7D32] rounded-[2px] outline-none"
           />
         </div>
@@ -199,7 +199,7 @@ export const SpeedStopwatchPanel: React.FC<SpeedStopwatchProps> = ({
             inputMode="decimal"
             value={inputs.timeSecRep3}
             onChange={(e) => onChangeInput('timeSecRep3', e.target.value)}
-            placeholder="—"
+            placeholder="-"
             className="w-full h-7 px-2 text-xs tabular-nums bg-[#FFFFFF] border border-[#D4D4DC] focus:border-[#2F7D32] rounded-[2px] outline-none"
           />
         </div>
@@ -210,8 +210,8 @@ export const SpeedStopwatchPanel: React.FC<SpeedStopwatchProps> = ({
         <div>
           <label className="block text-[11px] font-medium text-[#3F3F46] mb-1">
             {lang === 'pt'
-              ? 'Vel. máx. recomendada da máquina (km/h, opc. R3)'
-              : 'Max recommended machine speed (km/h, opt. R3)'}
+              ? 'Vel. máx. da máquina, informada por você (km/h, opc. R3)'
+              : 'Max machine speed, entered by you (km/h, opt. R3)'}
           </label>
           <input
             type="text"
@@ -332,8 +332,8 @@ export const CollectionTimerPanel: React.FC<CollectionTimerPanelProps> = ({
             <Timer className="w-3.5 h-3.5 text-[#2F7D32]" />
             <span>
               {lang === 'pt'
-                ? 'Timer regressivo de coleta (≥ 8 bicos — F6/F7)'
-                : 'Collection countdown timer (≥ 8 nozzles — F6/F7)'}
+                ? 'Timer regressivo de coleta (≥ 8 bicos, F6/F7)'
+                : 'Collection countdown timer (≥ 8 nozzles, F6/F7)'}
             </span>
           </div>
           <KnowledgeTag
@@ -482,17 +482,17 @@ export const CollectionTimerPanel: React.FC<CollectionTimerPanelProps> = ({
                       />
                     </td>
                     <td className="py-1 px-2 text-right tabular-nums font-medium">
-                      {rowCalc ? formatNumber(rowCalc.qLMin, lang, 2) : '—'}
+                      {rowCalc ? formatNumber(rowCalc.qLMin, lang, 2) : '-'}
                     </td>
                     <td className="py-1 px-2 text-right tabular-nums">
                       {rowCalc
                         ? `${formatNumber(rowCalc.dNomPct, lang, 1, { signed: true })}%`
-                        : '—'}
+                        : '-'}
                     </td>
                     <td className="py-1 px-2 text-right tabular-nums">
                       {rowCalc
                         ? `${formatNumber(rowCalc.dMedPct, lang, 1, { signed: true })}%`
-                        : '—'}
+                        : '-'}
                     </td>
                     <td className="py-1 px-2 text-center">
                       {rowCalc &&
@@ -610,8 +610,8 @@ export const BoomHeightPanel: React.FC<BoomHeightPanelProps> = ({
             />
             <span>
               {lang === 'pt'
-                ? 'F4 — Aplicação dirigida na linha (e = E_linha / n_bicos)'
-                : 'F4 — Directed row application (e = row_spacing / n_nozzles)'}
+                ? 'F4: Aplicação dirigida na linha (e = E_linha / n_bicos)'
+                : 'F4: Directed row application (e = row_spacing / n_nozzles)'}
             </span>
           </label>
           <KnowledgeTag
@@ -657,8 +657,8 @@ export const BoomHeightPanel: React.FC<BoomHeightPanelProps> = ({
         <div className="flex items-center justify-between gap-2">
           <div className="text-xs font-semibold text-[#1A1A1A]">
             {lang === 'pt'
-              ? 'F10/F11 — Altura da barra, largura do jato e sobreposição'
-              : 'F10/F11 — Boom height, fan width & overlap'}
+              ? 'F10/F11: Altura da barra, largura do jato e sobreposição'
+              : 'F10/F11: Boom height, fan width & overlap'}
           </div>
           <KnowledgeTag
             kind="fato"
@@ -728,8 +728,8 @@ export const BoomHeightPanel: React.FC<BoomHeightPanelProps> = ({
             <div className="px-2.5 py-1.5 flex justify-between">
               <span className="text-[#555562]">
                 {lang === 'pt'
-                  ? 'Altura recomendada catálogo (h_rec)'
-                  : 'Catalog recommended height (h_rec)'}
+                  ? 'Altura do catálogo (h_rec)'
+                  : 'Catalog height (h_rec)'}
               </span>
               <span className="font-semibold text-[#2F7D32] tabular-nums">
                 {formatNumber(alt.hRecM, lang, 2)} m

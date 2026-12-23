@@ -31,6 +31,8 @@ const GROUPS: {
   { id: 'papel', pt: 'Papel Hidrossensível', en: 'Water-Sensitive Paper' },
   { id: 'drone', pt: 'Drone Pulverizador (RPA)', en: 'Spray Drone (RPA)' },
   { id: 'clima', pt: 'Clima, Vento e Delta T', en: 'Weather, Wind & Delta T' },
+  { id: 'operacao', pt: 'Velocidade, Eficiência e Operação', en: 'Speed, Efficiency & Operation' },
+  { id: 'operacao', pt: 'Velocidade, Eficiência e Operação', en: 'Speed, Efficiency & Operation' },
 ];
 
 export const SettingsView: React.FC<SettingsViewProps> = ({

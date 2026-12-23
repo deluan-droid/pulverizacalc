@@ -15,10 +15,10 @@ interface OperationHeatmapProps {
 
 const HEATMAP_BANDS = [
   { max: 70, fill: '#B91C1C', label: '< 70%' },
-  { max: 90, fill: '#EA580C', label: '70–90%' },
-  { max: 110, fill: '#2F7D32', label: '90–110%' },
-  { max: 130, fill: '#EAB308', label: '110–130%' },
-  { max: 160, fill: '#D97706', label: '130–160%' },
+  { max: 90, fill: '#EA580C', label: '70-90%' },
+  { max: 110, fill: '#2F7D32', label: '90-110%' },
+  { max: 130, fill: '#EAB308', label: '110-130%' },
+  { max: 160, fill: '#D97706', label: '130-160%' },
   { max: Infinity, fill: '#991B1B', label: '> 160%' },
 ] as const;
 
@@ -447,8 +447,8 @@ export const OperationHeatmap: React.FC<OperationHeatmapProps> = ({
               fill="#555562"
             >
               {lang === 'pt'
-                ? 'Perfil transversal (% do alvo — centro e junções P1–P4)'
-                : 'Transverse rate profile (% of target — passes & junctions P1–P4)'}
+                ? 'Perfil transversal (% do alvo, centro e junções P1-P4)'
+                : 'Transverse rate profile (% of target, passes & junctions P1-P4)'}
             </text>
           </g>
 

@@ -18,7 +18,7 @@ export function pacoteAuditoria(registros: unknown[], favoritos: string[]) {
       cv: 'CV = desvio-padrao amostral / media * 100',
     },
     limites: [
-      'Nao recomenda produto nem dose.',
+      'Nao indica produto nem dose.',
       'Nao substitui bula, receituario ou responsavel tecnico.',
       'Classe de gota entre pontos diferentes da tabela nao e inventada.',
       'Dados de fabricantes exibem fonte e aguardam autorizacao para distribuicao publica ampla.',

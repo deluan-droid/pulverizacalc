@@ -275,7 +275,7 @@ export const HelpModals: React.FC<HelpModalsProps> = ({
                 </div>
               ) : (
                 <div className="p-3 bg-[#F6F6F8] border border-[#E2E2E8] rounded-[2px] text-[#555562]">
-                  {sourceId || '—'}
+                  {sourceId || '-'}
                 </div>
               )}
             </div>

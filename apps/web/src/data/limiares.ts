@@ -2,7 +2,7 @@ export type KnowledgeTag = 'fonte' | 'padraoApp';
 
 export interface LimiarItem {
   id: LimiarKey;
-  grupo: 'barra' | 'bicos' | 'calda' | 'papel' | 'drone' | 'clima';
+  grupo: 'barra' | 'bicos' | 'calda' | 'papel' | 'drone' | 'clima' | 'operacao';
   labelPt: string;
   labelEn: string;
   valor: number;
@@ -47,6 +47,14 @@ export type LimiarKey =
   | 'diagD3GradientePct'
   | 'diagD7BordaDronePct'
   | 'droneBombaMaxLMin'
+  | 'velocidadeAvisoKmH'
+  | 'eficienciaCampoAvisoPct'
+  | 'regulacaoDesvioAvisoPct'
+  | 'autonomiaTanqueAvisoMin'
+  | 'recargaParcelaMaxPct'
+  | 'droneVolumeAvisoLHa'
+  | 'droneVelocidadeAvisoKmH'
+  | 'droneTempoTanqueAvisoMin'
   | 'climaVentoMinKmH'
   | 'climaVentoIdealMaxKmH'
   | 'climaVentoMaxBulaKmH'
@@ -179,7 +187,7 @@ export const DEFAULT_LIMIARES: LimiaresMap = {
     id: 'alturaToleranciaCm',
     grupo: 'barra',
     labelPt: 'Tolerância em torno de hRec (verde)',
-    labelEn: 'Tolerance around recommended boom height (green)',
+    labelEn: 'Tolerance around catalog boom height (green)',
     valor: 5,
     unidade: 'cm',
     tipo: 'padraoApp',
@@ -206,8 +214,8 @@ export const DEFAULT_LIMIARES: LimiaresMap = {
   densMinHerbPre: {
     id: 'densMinHerbPre',
     grupo: 'papel',
-    labelPt: 'Herbicida pré-emergente — densidade mín.',
-    labelEn: 'Pre-emergence herbicide — min density',
+    labelPt: 'Herbicida pré-emergente, densidade mín.',
+    labelEn: 'Pre-emergence herbicide, min density',
     valor: 20,
     unidade: 'gotas/cm²',
     tipo: 'fonte',
@@ -220,8 +228,8 @@ export const DEFAULT_LIMIARES: LimiaresMap = {
   densMaxHerbPre: {
     id: 'densMaxHerbPre',
     grupo: 'papel',
-    labelPt: 'Herbicida pré-emergente — densidade alvo (verde)',
-    labelEn: 'Pre-emergence herbicide — target density (green)',
+    labelPt: 'Herbicida pré-emergente, densidade alvo (verde)',
+    labelEn: 'Pre-emergence herbicide, target density (green)',
     valor: 30,
     unidade: 'gotas/cm²',
     tipo: 'fonte',
@@ -234,8 +242,8 @@ export const DEFAULT_LIMIARES: LimiaresMap = {
   densMinHerbPosSist: {
     id: 'densMinHerbPosSist',
     grupo: 'papel',
-    labelPt: 'Herbicida pós sistêmico — densidade mín.',
-    labelEn: 'Post systemic herbicide — min density',
+    labelPt: 'Herbicida pós sistêmico, densidade mín.',
+    labelEn: 'Post systemic herbicide, min density',
     valor: 20,
     unidade: 'gotas/cm²',
     tipo: 'fonte',
@@ -248,8 +256,8 @@ export const DEFAULT_LIMIARES: LimiaresMap = {
   densMaxHerbPosSist: {
     id: 'densMaxHerbPosSist',
     grupo: 'papel',
-    labelPt: 'Herbicida pós sistêmico — densidade alvo (verde)',
-    labelEn: 'Post systemic herbicide — target density (green)',
+    labelPt: 'Herbicida pós sistêmico, densidade alvo (verde)',
+    labelEn: 'Post systemic herbicide, target density (green)',
     valor: 30,
     unidade: 'gotas/cm²',
     tipo: 'fonte',
@@ -262,8 +270,8 @@ export const DEFAULT_LIMIARES: LimiaresMap = {
   densMinHerbPosCont: {
     id: 'densMinHerbPosCont',
     grupo: 'papel',
-    labelPt: 'Herbicida pós de contato — densidade mín.',
-    labelEn: 'Post contact herbicide — min density',
+    labelPt: 'Herbicida pós de contato, densidade mín.',
+    labelEn: 'Post contact herbicide, min density',
     valor: 30,
     unidade: 'gotas/cm²',
     tipo: 'fonte',
@@ -276,8 +284,8 @@ export const DEFAULT_LIMIARES: LimiaresMap = {
   densMaxHerbPosCont: {
     id: 'densMaxHerbPosCont',
     grupo: 'papel',
-    labelPt: 'Herbicida pós de contato — densidade alvo (verde)',
-    labelEn: 'Post contact herbicide — target density (green)',
+    labelPt: 'Herbicida pós de contato, densidade alvo (verde)',
+    labelEn: 'Post contact herbicide, target density (green)',
     valor: 40,
     unidade: 'gotas/cm²',
     tipo: 'fonte',
@@ -290,8 +298,8 @@ export const DEFAULT_LIMIARES: LimiaresMap = {
   densMinInsetSist: {
     id: 'densMinInsetSist',
     grupo: 'papel',
-    labelPt: 'Inseticida sistêmico — densidade mín.',
-    labelEn: 'Systemic insecticide — min density',
+    labelPt: 'Inseticida sistêmico, densidade mín.',
+    labelEn: 'Systemic insecticide, min density',
     valor: 20,
     unidade: 'gotas/cm²',
     tipo: 'fonte',
@@ -304,8 +312,8 @@ export const DEFAULT_LIMIARES: LimiaresMap = {
   densMaxInsetSist: {
     id: 'densMaxInsetSist',
     grupo: 'papel',
-    labelPt: 'Inseticida sistêmico — densidade alvo (verde)',
-    labelEn: 'Systemic insecticide — target density (green)',
+    labelPt: 'Inseticida sistêmico, densidade alvo (verde)',
+    labelEn: 'Systemic insecticide, target density (green)',
     valor: 30,
     unidade: 'gotas/cm²',
     tipo: 'fonte',
@@ -318,8 +326,8 @@ export const DEFAULT_LIMIARES: LimiaresMap = {
   densMinInsetCont: {
     id: 'densMinInsetCont',
     grupo: 'papel',
-    labelPt: 'Inseticida de contato — densidade mín. (conservador)',
-    labelEn: 'Contact insecticide — min density (conservative)',
+    labelPt: 'Inseticida de contato, densidade mín. (conservador)',
+    labelEn: 'Contact insecticide, min density (conservative)',
     valor: 50,
     unidade: 'gotas/cm²',
     tipo: 'padraoApp',
@@ -332,8 +340,8 @@ export const DEFAULT_LIMIARES: LimiaresMap = {
   densMaxInsetCont: {
     id: 'densMaxInsetCont',
     grupo: 'papel',
-    labelPt: 'Inseticida de contato — densidade alvo (verde)',
-    labelEn: 'Contact insecticide — target density (green)',
+    labelPt: 'Inseticida de contato, densidade alvo (verde)',
+    labelEn: 'Contact insecticide, target density (green)',
     valor: 70,
     unidade: 'gotas/cm²',
     tipo: 'padraoApp',
@@ -346,8 +354,8 @@ export const DEFAULT_LIMIARES: LimiaresMap = {
   densMinFungSist: {
     id: 'densMinFungSist',
     grupo: 'papel',
-    labelPt: 'Fungicida sistêmico — densidade mín.',
-    labelEn: 'Systemic fungicide — min density',
+    labelPt: 'Fungicida sistêmico, densidade mín.',
+    labelEn: 'Systemic fungicide, min density',
     valor: 50,
     unidade: 'gotas/cm²',
     tipo: 'fonte',
@@ -360,8 +368,8 @@ export const DEFAULT_LIMIARES: LimiaresMap = {
   densMaxFungSist: {
     id: 'densMaxFungSist',
     grupo: 'papel',
-    labelPt: 'Fungicida sistêmico — densidade alvo (verde)',
-    labelEn: 'Systemic fungicide — target density (green)',
+    labelPt: 'Fungicida sistêmico, densidade alvo (verde)',
+    labelEn: 'Systemic fungicide, target density (green)',
     valor: 70,
     unidade: 'gotas/cm²',
     tipo: 'fonte',
@@ -374,8 +382,8 @@ export const DEFAULT_LIMIARES: LimiaresMap = {
   densMinFungCont: {
     id: 'densMinFungCont',
     grupo: 'papel',
-    labelPt: 'Fungicida de contato — densidade mín. (verde ≥)',
-    labelEn: 'Contact fungicide — min density (green ≥)',
+    labelPt: 'Fungicida de contato, densidade mín. (verde ≥)',
+    labelEn: 'Contact fungicide, min density (green ≥)',
     valor: 70,
     unidade: 'gotas/cm²',
     tipo: 'fonte',
@@ -444,8 +452,8 @@ export const DEFAULT_LIMIARES: LimiaresMap = {
   diagD1QuedaLocalPct: {
     id: 'diagD1QuedaLocalPct',
     grupo: 'papel',
-    labelPt: 'Diagnóstico D1 — queda localizada abaixo da média',
-    labelEn: 'Diagnostic D1 — localized drop below mean',
+    labelPt: 'Diagnóstico D1, queda localizada abaixo da média',
+    labelEn: 'Diagnostic D1: localized drop below mean',
     valor: 30,
     unidade: '%',
     tipo: 'padraoApp',
@@ -458,8 +466,8 @@ export const DEFAULT_LIMIARES: LimiaresMap = {
   diagD3GradientePct: {
     id: 'diagD3GradientePct',
     grupo: 'papel',
-    labelPt: 'Diagnóstico D3 — gradiente lateral entre extremos',
-    labelEn: 'Diagnostic D3 — lateral gradient across ends',
+    labelPt: 'Diagnóstico D3, gradiente lateral entre extremos',
+    labelEn: 'Diagnostic D3: lateral gradient across ends',
     valor: 30,
     unidade: '%',
     tipo: 'padraoApp',
@@ -472,8 +480,8 @@ export const DEFAULT_LIMIARES: LimiaresMap = {
   diagD7BordaDronePct: {
     id: 'diagD7BordaDronePct',
     grupo: 'papel',
-    labelPt: 'Diagnóstico D7 — bordas da faixa de drone abaixo do centro',
-    labelEn: 'Diagnostic D7 — drone swath edges below center',
+    labelPt: 'Diagnóstico D7, bordas da faixa de drone abaixo do centro',
+    labelEn: 'Diagnostic D7: drone swath edges below center',
     valor: 50,
     unidade: '%',
     tipo: 'padraoApp',
@@ -598,8 +606,8 @@ export const DEFAULT_LIMIARES: LimiaresMap = {
   climaUrIdealMinPct: {
     id: 'climaUrIdealMinPct',
     grupo: 'clima',
-    labelPt: 'Umidade relativa mínima ideal (verde ≥)',
-    labelEn: 'Min ideal relative humidity (green ≥)',
+    labelPt: 'Umidade relativa mínima definida (verde ≥)',
+    labelEn: 'Min defined relative humidity (green ≥)',
     valor: 55,
     unidade: '%',
     tipo: 'fonte',
@@ -626,8 +634,8 @@ export const DEFAULT_LIMIARES: LimiaresMap = {
   climaDeltaTMinC: {
     id: 'climaDeltaTMinC',
     grupo: 'clima',
-    labelPt: 'Delta T mínimo ideal (verde ≥)',
-    labelEn: 'Min ideal Delta T (green ≥)',
+    labelPt: 'Delta T mínimo definido (verde ≥)',
+    labelEn: 'Min defined Delta T (green ≥)',
     valor: 2,
     unidade: '°C',
     tipo: 'fonte',
@@ -640,8 +648,8 @@ export const DEFAULT_LIMIARES: LimiaresMap = {
   climaDeltaTIdealMaxC: {
     id: 'climaDeltaTIdealMaxC',
     grupo: 'clima',
-    labelPt: 'Delta T máximo ideal (verde ≤)',
-    labelEn: 'Max ideal Delta T (green ≤)',
+    labelPt: 'Delta T máximo definido (verde ≤)',
+    labelEn: 'Max defined Delta T (green ≤)',
     valor: 8,
     unidade: '°C',
     tipo: 'fonte',
@@ -664,6 +672,118 @@ export const DEFAULT_LIMIARES: LimiaresMap = {
     min: 6,
     max: 18,
     step: 0.5,
+  },
+  velocidadeAvisoKmH: {
+    id: 'velocidadeAvisoKmH',
+    grupo: 'operacao',
+    labelPt: 'Velocidade de trabalho: aviso acima de',
+    labelEn: 'Working speed: warning above',
+    valor: 14,
+    unidade: 'km/h',
+    tipo: 'padraoApp',
+    fonteId: 'F-NDSU',
+    editavel: true,
+    min: 5,
+    max: 30,
+    step: 1,
+  },
+  eficienciaCampoAvisoPct: {
+    id: 'eficienciaCampoAvisoPct',
+    grupo: 'operacao',
+    labelPt: 'Eficiência de campo: aviso abaixo de',
+    labelEn: 'Field efficiency: warning below',
+    valor: 55,
+    unidade: '%',
+    tipo: 'padraoApp',
+    fonteId: 'F-NDSU',
+    editavel: true,
+    min: 10,
+    max: 100,
+    step: 1,
+  },
+  regulacaoDesvioAvisoPct: {
+    id: 'regulacaoDesvioAvisoPct',
+    grupo: 'operacao',
+    labelPt: 'Desvio de regulagem da pressão: destaque acima de',
+    labelEn: 'Pressure regulation deviation: highlight above',
+    valor: 5,
+    unidade: '%',
+    tipo: 'padraoApp',
+    fonteId: 'F-NDSU',
+    editavel: true,
+    min: 1,
+    max: 30,
+    step: 0.5,
+  },
+  autonomiaTanqueAvisoMin: {
+    id: 'autonomiaTanqueAvisoMin',
+    grupo: 'operacao',
+    labelPt: 'Autonomia por tanque: aviso abaixo de',
+    labelEn: 'Tank autonomy: warning below',
+    valor: 20,
+    unidade: 'min',
+    tipo: 'padraoApp',
+    fonteId: 'F-NDSU',
+    editavel: true,
+    min: 5,
+    max: 120,
+    step: 1,
+  },
+  recargaParcelaMaxPct: {
+    id: 'recargaParcelaMaxPct',
+    grupo: 'operacao',
+    labelPt: 'Tempo de reabastecimento: aviso acima de (% do total)',
+    labelEn: 'Refill time: warning above (% of total)',
+    valor: 35,
+    unidade: '%',
+    tipo: 'padraoApp',
+    fonteId: 'F-NDSU',
+    editavel: true,
+    min: 5,
+    max: 80,
+    step: 1,
+  },
+  droneVolumeAvisoLHa: {
+    id: 'droneVolumeAvisoLHa',
+    grupo: 'drone',
+    labelPt: 'Drone, volume-alvo: aviso abaixo de',
+    labelEn: 'Drone target volume: warning below',
+    valor: 10,
+    unidade: 'L/ha',
+    tipo: 'padraoApp',
+    fonteId: 'F-DJI',
+    editavel: true,
+    min: 1,
+    max: 50,
+    step: 1,
+  },
+  droneVelocidadeAvisoKmH: {
+    id: 'droneVelocidadeAvisoKmH',
+    grupo: 'drone',
+    labelPt: 'Drone, velocidade de voo: aviso acima de',
+    labelEn: 'Drone flight speed: warning above',
+    valor: 30,
+    unidade: 'km/h',
+    tipo: 'padraoApp',
+    fonteId: 'F-DJI',
+    editavel: true,
+    min: 5,
+    max: 54,
+    step: 1,
+  },
+  droneTempoTanqueAvisoMin: {
+    id: 'droneTempoTanqueAvisoMin',
+    grupo: 'drone',
+    labelPt: 'Drone, tempo de pulverização por tanque: aviso abaixo de',
+    labelEn: 'Drone spray time per tank: warning below',
+    valor: 8,
+    unidade: 'min',
+    tipo: 'padraoApp',
+    fonteId: 'F-DJI',
+    editavel: true,
+    min: 1,
+    max: 60,
+    step: 1,
   },
 };
 

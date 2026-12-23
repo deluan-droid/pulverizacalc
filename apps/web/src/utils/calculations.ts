@@ -1,6 +1,7 @@
 import {
   areaPerWorkday_ha,
   atmosphericPressure_kPa,
+  lengthCm_to_m,
   deltaTemperature_C,
   nozzleCountRatio,
   nozzlesOutsideShare_pct,
@@ -40,7 +41,7 @@ import {
   calcPressaoNecessaria,
   calcSimulacaoMapa,
   calcTaxa,
-  calcTireRowClearance,
+  folgaPneu,
   calcVazaoBico,
   calcVazaoColeta,
   calcVazaoPorPressao,
@@ -90,7 +91,8 @@ import {
   WeatherDeltaTResult,
 } from '../types/calculator';
 import { desembrulhar } from '../calc/nucleo';
-import { formatNumber, parseStrictNumber } from './formatting';
+import type { FolgaPneu } from '../calc/tireClearance';
+import { decimaisPt, formatNumber, parseStrictNumber } from './formatting';
 
 export const APP_VERSION = '2.0.0';
 export const SCHEMA_VERSION = 7;
@@ -506,8 +508,8 @@ export function getInitialExampleInputs(lang: Language): CalculatorInputs {
         id: 's1',
         position:
           lang === 'pt'
-            ? 'Barra esquerda – topo da planta'
-            : 'Left boom – canopy top',
+            ? 'Barra esquerda, topo da planta'
+            : 'Left boom: canopy top',
         posicaoX: sep('0,0'),
         estrato: 'superior',
         repeticao: '1',
@@ -522,8 +524,8 @@ export function getInitialExampleInputs(lang: Language): CalculatorInputs {
         id: 's2',
         position:
           lang === 'pt'
-            ? 'Barra centro-esq. – topo da planta'
-            : 'Center-left – canopy top',
+            ? 'Barra centro-esq., topo da planta'
+            : 'Center-left: canopy top',
         posicaoX: sep('1,0'),
         estrato: 'superior',
         repeticao: '1',
@@ -538,8 +540,8 @@ export function getInitialExampleInputs(lang: Language): CalculatorInputs {
         id: 's3',
         position:
           lang === 'pt'
-            ? 'Barra centro-dir. – terço médio'
-            : 'Center-right – mid canopy',
+            ? 'Barra centro-dir., terço médio'
+            : 'Center-right: mid canopy',
         posicaoX: sep('2,0'),
         estrato: 'medio',
         repeticao: '1',
@@ -554,8 +556,8 @@ export function getInitialExampleInputs(lang: Language): CalculatorInputs {
         id: 's4',
         position:
           lang === 'pt'
-            ? 'Barra direita – terço médio'
-            : 'Right boom – mid canopy',
+            ? 'Barra direita: terço médio'
+            : 'Right boom: mid canopy',
         posicaoX: sep('3,0'),
         estrato: 'medio',
         repeticao: '1',
@@ -874,8 +876,9 @@ export function validateInputs(
   const dose = numericValues.productDose;
   const sprayVol = numericValues.sprayVolume;
   const tankCap = numericValues.tankCapacity;
-  const utilPct = numericValues.usableTankPct ?? 100;
-  const usableTank = tankCap !== undefined ? usableTankVolume_L(tankCap, utilPct) : undefined;
+  const utilPct = numericValues.usableTankPct;
+  const usableTank =
+    tankCap !== undefined && utilPct !== undefined ? usableTankVolume_L(tankCap, utilPct) : undefined;
   if (
     inputs.productDoseUnit === 'L/ha' &&
     dose !== undefined &&
@@ -886,8 +889,8 @@ export function validateInputs(
     if (dose >= sprayVol || doseNoTanque >= usableTank) {
       const msg =
         lang === 'pt'
-          ? 'E005: Combinação inválida — produto líquido por tanque iguala ou excede o volume útil do tanque.'
-          : 'E005: Invalid combination — liquid product per tank equals or exceeds usable tank volume.';
+          ? 'E005: Combinação inválida, produto líquido por tanque iguala ou excede o volume útil do tanque.'
+          : 'E005: Invalid combination, liquid product per tank equals or exceeds usable tank volume.';
       errors.productDose = { code: 'E005', message: msg };
     }
   }
@@ -897,8 +900,8 @@ export function validateInputs(
   if (boomW !== undefined && spacing !== undefined && boomW < spacing) {
     const msg =
       lang === 'pt'
-        ? 'E005: Combinação inválida — largura da barra menor que o espaçamento entre bicos.'
-        : 'E005: Invalid combination — boom width is smaller than nozzle spacing.';
+        ? 'E005: Combinação inválida, largura da barra menor que o espaçamento entre bicos.'
+        : 'E005: Invalid combination, boom width is smaller than nozzle spacing.';
     errors.boomWidth = { code: 'E005', message: msg };
   }
 
@@ -1106,6 +1109,7 @@ export function calculateCalibration(
       deviationPct: null,
       requiredNozzleFlow: null,
       withinTolerance: null,
+      nivel: null,
       alertas: [],
       alturaAnalise: emptyAltura,
       coletaAnalise: null,
@@ -1133,6 +1137,8 @@ export function calculateCalibration(
   const requiredNozzleFlow = calcVazaoBico(target, v, e);
   const withinTolerance =
     Math.abs(deviationPct) <= limiares.calibracaoDesvioVerdePct.valor;
+  const nivel =
+    withinTolerance ? 'verde' : Math.abs(deviationPct) <= limiares.calibracaoDesvioAmareloPct.valor ? 'amarelo' : 'vermelho';
 
   const alertas: Alerta[] = [];
   alertas.push(avaliarRegraR4TaxaReal(actualVolume, target, limiares));
@@ -1217,7 +1223,7 @@ export function calculateCalibration(
         coletaAlertas.push({
           nivel: 'vermelho',
           codigo: 'R5-FULL',
-          texto: `${pctFora10.toFixed(0)}% dos bicos fora de ±${limiares.coletaBicoAmareloPct.valor}% (> ${limiares.coletaMaxBicosForaPct.valor}%): substitua o jogo completo de pontas.`,
+          texto: decimaisPt(`${pctFora10.toFixed(0)}% dos bicos fora de ±${limiares.coletaBicoAmareloPct.valor}% (> ${limiares.coletaMaxBicosForaPct.valor}%): substitua o jogo completo de pontas.`),
           textoEn: `${pctFora10.toFixed(0)}% of nozzles outside ±${limiares.coletaBicoAmareloPct.valor}% (> ${limiares.coletaMaxBicosForaPct.valor}%): replace the full nozzle set.`,
           fonteId: 'F-IDR',
         });
@@ -1227,8 +1233,8 @@ export function calculateCalibration(
         coletaAlertas.push({
           nivel: 'amarelo',
           codigo: 'R5-MIN',
-          texto: `Amostragem com ${flows.length} bico(s): o IDR-Paraná recomenda coletar pelo menos ${limiares.coletaMinBicos.valor} pontas (2 por seção).`,
-          textoEn: `Sample has ${flows.length} nozzle(s): IDR-Paraná recommends measuring at least ${limiares.coletaMinBicos.valor} tips (2 per boom section).`,
+          texto: decimaisPt(`Amostragem com ${flows.length} bico(s): o IDR-Paraná orienta coletar pelo menos ${limiares.coletaMinBicos.valor} pontas (2 por seção).`),
+          textoEn: `Sample has ${flows.length} nozzle(s): IDR-Paraná advises measuring at least ${limiares.coletaMinBicos.valor} tips (2 per boom section).`,
           fonteId: 'F-IDR',
         });
       }
@@ -1252,6 +1258,7 @@ export function calculateCalibration(
     deviationPct,
     requiredNozzleFlow,
     withinTolerance,
+    nivel,
     alertas,
     alturaAnalise,
     coletaAnalise,
@@ -1452,7 +1459,7 @@ export function calculateDilutionTank(
   const sprayVol = getValidNumber(inputs, 'sprayVolume', lang, errors)!;
   const area = getValidNumber(inputs, 'area', lang, errors)!;
   const tankCap = getValidNumber(inputs, 'tankCapacity', lang, errors)!;
-  const utilPct = getValidNumber(inputs, 'usableTankPct', lang, errors) ?? 100;
+  const utilPct = getValidNumber(inputs, 'usableTankPct', lang, errors)!;
 
   // Build product list coupled with primary dose
   const rawList: CaldaProdutoInput[] =
@@ -1615,6 +1622,20 @@ export function calculateWeatherDeltaT(
   };
 }
 
+/** Folga pneu x linha a partir dos campos de contexto; sem valor padrão (campo vazio bloqueia). */
+export function calculateTireClearance(inputs: CalculatorInputs, lang: Language): FolgaPneu {
+  const num = (raw: string) => {
+    const p = parseStrictNumber(raw, lang);
+    return p.ok ? p.value : null;
+  };
+  const tw = num(inputs.tireWidth);
+  return folgaPneu({
+    rowSpacingM: num(inputs.cropRowSpacing),
+    trackWidthM: num(inputs.trackWidth),
+    tireWidthM: tw !== null && inputs.tireWidthUnit === 'cm' ? lengthCm_to_m(tw) : tw,
+  });
+}
+
 export function calculateOperationSim(
   inputs: CalculatorInputs,
   lang: Language,
@@ -1632,6 +1653,8 @@ export function calculateOperationSim(
       autonomyAreaPerTank: null,
       autonomyTimePerTankMin: null,
       heatmap: null,
+      heatmapFaltam: [],
+      heatmapEntradas: null,
     };
   }
 
@@ -1644,13 +1667,16 @@ export function calculateOperationSim(
   const passOverlapPct = getValidNumber(inputs, 'simPassOverlapPct', lang, errors)!;
   const guidanceErrM = getValidNumber(inputs, 'simGuidanceError', lang, errors)!;
 
-  const boomWidthM =
-    getValidNumber(inputs, 'boomWidth', lang, errors) ?? passWidthM;
-  const nozzleSpacingM =
-    getValidNumber(inputs, 'nozzleSpacing', lang, errors) ?? 0.5;
-  const boomHeightM =
-    getValidNumber(inputs, 'boomHeight', lang, errors) ?? 0.5;
-  const fanAngleDeg = Number(inputs.fanAngle) || 110;
+  // Sem valor padrão: largura da barra, espaçamento entre bicos, altura da barra e ângulo do leque
+  // vêm das telas Velocidade e capacidade, Calibração e Bicos. Se faltar um, o mapa fica bloqueado.
+  const boomWidthM = getValidNumber(inputs, 'boomWidth', lang, errors);
+  const nozzleSpacingM = getValidNumber(inputs, 'nozzleSpacing', lang, errors);
+  const boomHeightM = getValidNumber(inputs, 'boomHeight', lang, errors);
+  const fanAngleDeg = Number(inputs.fanAngle);
+  const heatmapFaltam: NumericInputKey[] = [];
+  if (boomWidthM === null) heatmapFaltam.push('boomWidth');
+  if (nozzleSpacingM === null) heatmapFaltam.push('nozzleSpacing');
+  if (boomHeightM === null) heatmapFaltam.push('boomHeight');
 
   const plan = desembrulhar(
     operationPlan({
@@ -1664,10 +1690,13 @@ export function calculateOperationSim(
     'simulacaoOperacao'
   );
 
-  const heatmap = calcSimulacaoMapa({
-    larguraBarraM: boomWidthM,
-    espacamentoBicosM: nozzleSpacingM,
-    alturaBarraM: boomHeightM,
+  const heatmap =
+    heatmapFaltam.length > 0 || !Number.isFinite(fanAngleDeg)
+      ? null
+      : calcSimulacaoMapa({
+    larguraBarraM: boomWidthM!,
+    espacamentoBicosM: nozzleSpacingM!,
+    alturaBarraM: boomHeightM!,
     anguloLequeGraus: fanAngleDeg,
     perfil: inputs.simNozzleProfile || 'trapezoidal',
     larguraPassadaM: passWidthM,
@@ -1687,6 +1716,10 @@ export function calculateOperationSim(
     autonomyAreaPerTank: plan.autonomy_ha,
     autonomyTimePerTankMin: plan.autonomy_min,
     heatmap,
+    heatmapFaltam,
+    heatmapEntradas: heatmap
+      ? { nozzleSpacingM: nozzleSpacingM!, boomHeightM: boomHeightM!, boomWidthM: boomWidthM!, fanAngleDeg }
+      : null,
   };
 }
 
@@ -1717,10 +1750,10 @@ export function calculateDroneSprayer(
   const speed = getValidNumber(inputs, 'droneSpeed', lang, errors)!;
   const swath = getValidNumber(inputs, 'droneSwathWidth', lang, errors)!;
   const tank = getValidNumber(inputs, 'droneTankCapacity', lang, errors)!;
-  const numAtom = getValidNumber(inputs, 'droneNumAtomizers', lang, errors) ?? 2;
-  const maxFlow = getValidNumber(inputs, 'droneMaxSystemFlow', lang, errors) ?? 16;
-  const area = getValidNumber(inputs, 'droneArea', lang, errors) ?? 50;
-  const flightH = getValidNumber(inputs, 'droneFlightHeight', lang, errors) ?? 3;
+  const numAtom = getValidNumber(inputs, 'droneNumAtomizers', lang, errors)!;
+  const maxFlow = getValidNumber(inputs, 'droneMaxSystemFlow', lang, errors)!;
+  const area = getValidNumber(inputs, 'droneArea', lang, errors)!;
+  const flightH = getValidNumber(inputs, 'droneFlightHeight', lang, errors)!;
 
   const pMeasuredSwath = parseStrictNumber(inputs.droneMeasuredSwath || '', lang);
   const pure = calcDronePulverizador({
@@ -1752,7 +1785,7 @@ export function calculateDroneSprayer(
     alertas.push({
       nivel: 'vermelho',
       codigo: 'R8-PUMP',
-      texto: `Vazão por atomizador (${pure.qaLMin.toFixed(2)} L/min) excede o limite de ${limiares.droneBombaMaxLMin.valor} L/min por bomba do T50.`,
+      texto: decimaisPt(`Vazão por atomizador (${pure.qaLMin.toFixed(2)} L/min) excede o limite de ${limiares.droneBombaMaxLMin.valor} L/min por bomba do T50.`),
       textoEn: `Flow per atomizer (${pure.qaLMin.toFixed(2)} L/min) exceeds the ${limiares.droneBombaMaxLMin.valor} L/min pump limit on T50.`,
       fonteId: 'F-DJI',
     });
@@ -1777,8 +1810,8 @@ export function calculateDroneSprayer(
     alertas.push({
       nivel: 'amarelo',
       codigo: 'DRONE-H-BULA',
-      texto: `Altura de voo (${flightH.toFixed(1)} m) difere da recomendada na bula (${pLabelH.value.toFixed(1)} m).`,
-      textoEn: `Flight height (${flightH.toFixed(1)} m) differs from label recommendation (${pLabelH.value.toFixed(1)} m).`,
+      texto: decimaisPt(`Altura de voo (${flightH.toFixed(1)} m) difere da informada na bula (${pLabelH.value.toFixed(1)} m).`),
+      textoEn: `Flight height (${flightH.toFixed(1)} m) differs from the label value (${pLabelH.value.toFixed(1)} m).`,
       fonteId: 'F-MAPA298',
     });
   }
@@ -1788,8 +1821,8 @@ export function calculateDroneSprayer(
     alertas.push({
       nivel: 'amarelo',
       codigo: 'DRONE-S-BULA',
-      texto: `Faixa informada (${swath.toFixed(1)} m) difere da recomendada na bula (${pLabelS.value.toFixed(1)} m).`,
-      textoEn: `Swath width (${swath.toFixed(1)} m) differs from label recommendation (${pLabelS.value.toFixed(1)} m).`,
+      texto: decimaisPt(`Faixa informada (${swath.toFixed(1)} m) difere da informada na bula (${pLabelS.value.toFixed(1)} m).`),
+      textoEn: `Swath width (${swath.toFixed(1)} m) differs from the label value (${pLabelS.value.toFixed(1)} m).`,
       fonteId: 'F-MAPA298',
     });
   }
@@ -2037,6 +2070,7 @@ export function calculateAll(
       limiares
     ),
     dilutionTank: calculateDilutionTank(inputs, lang, errors, limiares),
+    tireClearance: calculateTireClearance(inputs, lang),
     weatherDeltaT: calculateWeatherDeltaT(inputs, lang, errors, limiares),
     operationSim: calculateOperationSim(inputs, lang, errors),
     droneSprayer: calculateDroneSprayer(inputs, lang, errors, limiares),

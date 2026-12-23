@@ -100,7 +100,7 @@ function validarPonto(raw: unknown, rotulo: string, erros: string[]): PontoTabel
   };
   for (const [campo, valor] of Object.entries(ponto)) {
     if (campo.startsWith('pct') && valor !== undefined && (valor < 0 || valor > 100)) {
-      erros.push(`${rotulo}: ${campo} fora de 0–100%.`);
+      erros.push(`${rotulo}: ${campo} fora de 0-100%.`);
       return null;
     }
   }
@@ -121,8 +121,8 @@ export function validarBicoCatalogo(raw: unknown, indice = 0): { bico?: BicoCata
   const Pmax = numero(r.Pmax ?? r.pressaoMaxBar ?? r.pressao_max_bar);
   if (!fabricante || !modelo) erros.push(`${rotulo}: fabricante e modelo são obrigatórios.`);
   if (!FAMILIAS.includes(tipo)) erros.push(`${rotulo}: família inválida (${tipo || 'vazia'}).`);
-  if (!qRef || qRef < 0.05 || qRef > 40) erros.push(`${rotulo}: vazão de referência fora de 0,05–40 L/min.`);
-  if (!PRef || PRef < 0.5 || PRef > 20) erros.push(`${rotulo}: pressão de referência fora de 0,5–20 bar.`);
+  if (!qRef || qRef < 0.05 || qRef > 40) erros.push(`${rotulo}: vazão de referência fora de 0,05-40 L/min.`);
+  if (!PRef || PRef < 0.5 || PRef > 20) erros.push(`${rotulo}: pressão de referência fora de 0,5-20 bar.`);
   if (!Pmin || !Pmax || Pmin <= 0 || Pmax > 30 || Pmin >= Pmax) {
     erros.push(`${rotulo}: faixa de pressão inválida.`);
   }
@@ -452,7 +452,7 @@ export function avaliarBicoAtual(params: {
   const classe = classeNaPressao(bico, pressaoBar);
   const avisos: string[] = [];
   if (pressaoBar < bico.Pmin || pressaoBar > bico.Pmax) {
-    avisos.push(`Pressão fora da faixa cadastrada (${bico.Pmin}–${bico.Pmax} bar).`);
+    avisos.push(`Pressão fora da faixa cadastrada (${bico.Pmin}-${bico.Pmax} bar).`);
   }
   if (
     bico.inducaoAr &&

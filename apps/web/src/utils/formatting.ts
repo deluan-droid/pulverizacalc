@@ -73,7 +73,7 @@ export function formatNumber(
   options?: { signed?: boolean; trimTrailingZeros?: boolean }
 ): string {
   if (value === null || value === undefined || !Number.isFinite(value)) {
-    return '—';
+    return '-';
   }
 
   const locale = lang === 'pt' ? 'pt-BR' : 'en-US';
@@ -116,7 +116,7 @@ export function formatHoursMinutes(
   _lang: Language
 ): string {
   if (hours === null || hours === undefined || !Number.isFinite(hours) || hours < 0) {
-    return '—';
+    return '-';
   }
   const totalMinutes = Math.round(hours * 60);
   const h = Math.floor(totalMinutes / 60);
@@ -130,4 +130,14 @@ export function formatDateTime(date: Date, lang: Language): string {
     dateStyle: 'short',
     timeStyle: 'short',
   }).format(date);
+}
+
+/** Texto de alerta montado com toFixed ou número solto: troca o ponto decimal por vírgula (só PT). */
+export function decimaisPt(texto: string): string {
+  return texto.replace(/(\d)\.(\d)/g, '$1,$2');
+}
+
+/** Troca {v} do texto pelo limiar vigente (editável em Configurações), no formato do idioma. */
+export function comLimiar(texto: string, valor: number, lang: Language): string {
+  return texto.split('{v}').join(formatNumber(valor, lang, 1, { trimTrailingZeros: true }));
 }

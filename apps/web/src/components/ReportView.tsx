@@ -25,14 +25,16 @@ import {
   NumericInputKey,
   RegistroHistorico,
 } from '../types/calculator';
-import { calcTireRowClearance } from '../calc';
+import { juntaNomes, rotuloCampo } from '../utils/rotulos';
 import { APP_VERSION, FIELD_SPECS, SCHEMA_VERSION } from '../utils/calculations';
 import {
   formatDateTime,
+  comLimiar,
   formatHoursMinutes,
   formatNumber,
   parseStrictNumber,
 } from '../utils/formatting';
+import type { LimiaresMap } from '../data/limiares';
 import { ReportHeaderEmblem } from './croqui/SvgPrimitives';
 import { PermanentDisclaimerFooter } from './KnowledgeBadge';
 
@@ -40,6 +42,7 @@ interface ReportViewProps {
   lang: Language;
   inputs: CalculatorInputs;
   results: AllCalculatedResults;
+  limiares: LimiaresMap;
   historico: RegistroHistorico[];
   onCopySuccess: () => void;
   onSaveToHistory: () => void;
@@ -53,6 +56,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
   lang,
   inputs,
   results,
+  limiares,
   historico,
   onCopySuccess,
   onSaveToHistory,
@@ -77,7 +81,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
     const parsed = parseStrictNumber(inputs[key], lang, {
       allowNegative: FIELD_SPECS[key].allowNegative,
     });
-    if (!parsed.ok) return '—';
+    if (!parsed.ok) return '-';
     return formatNumber(parsed.value, lang, dec, { trimTrailingZeros: true });
   };
 
@@ -222,8 +226,8 @@ export const ReportView: React.FC<ReportViewProps> = ({
       '========================================',
       '',
       t.report.sectionContext,
-      `  ${t.context.cropLabel}: ${cropDisplay} | ${t.extras.contextExtra.stageLabel}: ${inputs.estadio || '—'} | ${t.context.fieldPlotLabel}: ${inputs.fieldPlotId || '—'}`,
-      `  ${t.extras.contextExtra.operatorLabel}: ${inputs.operador || '—'} | ${t.extras.contextExtra.rtLabel}: ${inputs.responsavelTecnico || '—'}`,
+      `  ${t.context.cropLabel}: ${cropDisplay} | ${t.extras.contextExtra.stageLabel}: ${inputs.estadio || '-'} | ${t.context.fieldPlotLabel}: ${inputs.fieldPlotId || '-'}`,
+      `  ${t.extras.contextExtra.operatorLabel}: ${inputs.operador || '-'} | ${t.extras.contextExtra.rtLabel}: ${inputs.responsavelTecnico || '-'}`,
       '',
       t.report.sectionCalibration,
     ];
@@ -437,7 +441,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
                     </div>
                     <div className="text-[11px] text-[#555562] tabular-nums">
                       {formatDateTime(new Date(rec.dataHora), lang)} ·{' '}
-                      {rec.cultura} · {rec.talhao || '—'}
+                      {rec.cultura} · {rec.talhao || '-'}
                     </div>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
@@ -480,41 +484,30 @@ export const ReportView: React.FC<ReportViewProps> = ({
               outputsCol={lang === 'pt' ? 'Equipamento (Usuário)' : 'Equipment (User)'}
               inputsList={[
                 [t.context.cropLabel, cropDisplay],
-                [t.extras.contextExtra.stageLabel, inputs.estadio.trim() || '—'],
-                [t.context.fieldPlotLabel, inputs.fieldPlotId.trim() || '—'],
-                [t.extras.contextExtra.operatorLabel, inputs.operador.trim() || '—'],
-                [t.extras.contextExtra.rtLabel, inputs.responsavelTecnico.trim() || '—'],
+                [t.extras.contextExtra.stageLabel, inputs.estadio.trim() || '-'],
+                [t.context.fieldPlotLabel, inputs.fieldPlotId.trim() || '-'],
+                [t.extras.contextExtra.operatorLabel, inputs.operador.trim() || '-'],
+                [t.extras.contextExtra.rtLabel, inputs.responsavelTecnico.trim() || '-'],
               ]}
               outputsList={[
                 [t.context.equipmentTypeLabel, t.context.equipmentTypes[inputs.sprayerEquipment]],
-                [t.context.sprayerModelLabel, inputs.sprayerModel.trim() || '—'],
+                [t.context.sprayerModelLabel, inputs.sprayerModel.trim() || '-'],
                 [t.context.cropRowSpacingLabel, `${rawFmt('cropRowSpacing', 2)} m`],
                 [t.inputs.nozzleSpacing, `${rawFmt('nozzleSpacing', 2)} m`],
                 [t.context.boomHeightLabel, `${rawFmt('boomHeight', 2)} m`],
                 [t.context.plantHeightLabel, `${rawFmt('plantHeight', 2)} m`],
                 [t.context.trackWidthLabel, `${rawFmt('trackWidth', 2)} m`],
-                [t.context.tireSpecLabel, inputs.tireSpec.trim() || '—'],
+                [t.context.tireSpecLabel, inputs.tireSpec.trim() || '-'],
                 ...(() => {
-                  const pRow = parseStrictNumber(inputs.cropRowSpacing, lang);
-                  const pTrk = parseStrictNumber(inputs.trackWidth, lang);
-                  const pTw = parseStrictNumber(inputs.tireWidth, lang);
-                  const twM = pTw.ok
-                    ? inputs.tireWidthUnit === 'cm'
-                      ? lengthCm_to_m(pTw.value)
-                      : pTw.value
-                    : null;
+                  const tcr = results.tireClearance;
                   const rows: [string, string][] = [
                     [
                       t.context.tireWidthLabel,
-                      twM !== null ? `${f(twM, 2)} m` : '—',
+                      tcr.ok ? `${f(tcr.resultado.tireWidthM, 2)} m` : '-',
                     ],
                   ];
-                  if (pRow.ok && pTrk.ok && twM !== null) {
-                    const tc = calcTireRowClearance({
-                      rowSpacingM: pRow.value,
-                      trackWidthM: pTrk.value,
-                      tireWidthM: twM,
-                    });
+                  if (tcr.ok) {
+                    const tc = tcr.resultado;
                     rows.push([
                       `${t.context.leftMinClearanceLabel} / ${t.context.rightMinClearanceLabel}`,
                       `${f(tc.leftMinClearanceCm, 1)} cm / ${f(tc.rightMinClearanceCm, 1)} cm${
@@ -528,6 +521,12 @@ export const ReportView: React.FC<ReportViewProps> = ({
                       `${f(tc.centeredSideClearanceCm, 1)} cm`,
                     ]);
                     rows.push([t.context.hypothesisLabel, t.context.hypothesisText]);
+                  } else {
+                    const nomes = juntaNomes(tcr.faltam.map((k) => rotuloCampo(k, lang)), lang);
+                    rows.push([
+                      `${t.context.leftMinClearanceLabel} / ${t.context.rightMinClearanceLabel}`,
+                      lang === 'pt' ? `bloqueada: preencha ${nomes}` : `blocked: fill in ${nomes}`,
+                    ]);
                   }
                   return rows;
                 })(),
@@ -604,9 +603,9 @@ export const ReportView: React.FC<ReportViewProps> = ({
             statusBadge={
               results.nozzles.valid ? (
                 results.nozzles.needsReplacement ? (
-                  <Badge tone="amber" text={t.results.nozzles.statusReplace} />
+                  <Badge tone="amber" text={comLimiar(t.results.nozzles.statusReplace, limiares.coletaBicoAmareloPct.valor, lang)} />
                 ) : results.nozzles.possibleClog ? (
-                  <Badge tone="amber" text={t.results.nozzles.statusClog} />
+                  <Badge tone="amber" text={comLimiar(t.results.nozzles.statusClog, limiares.coletaBicoAmareloPct.valor, lang)} />
                 ) : (
                   <Badge tone="ok" text={t.results.nozzles.statusOk} />
                 )
@@ -622,7 +621,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
               results.nozzles.valid
                 ? [
                     [t.results.nozzles.requiredFlow, `${f(results.nozzles.requiredFlowPerNozzle, 2)} L/min`],
-                    [t.results.nozzles.rowsCovered, results.nozzles.rowsCoveredByBoom !== null ? `${f(results.nozzles.rowsCoveredByBoom, 1, { trimTrailingZeros: true })} ${t.results.nozzles.rowsUnit}` : '—'],
+                    [t.results.nozzles.rowsCovered, results.nozzles.rowsCoveredByBoom !== null ? `${f(results.nozzles.rowsCoveredByBoom, 1, { trimTrailingZeros: true })} ${t.results.nozzles.rowsUnit}` : '-'],
                     [t.results.nozzles.correctedNominal, `${f(results.nozzles.correctedNominalFlow, 2)} L/min`],
                     [t.results.nozzles.requiredPressure, `${f(results.nozzles.requiredPressure, 2)} bar`],
                     [t.results.nozzles.wearPct, `${f(results.nozzles.wearPct, 1, { signed: true })}%`],
@@ -646,9 +645,9 @@ export const ReportView: React.FC<ReportViewProps> = ({
               results.dropletUniformity.valid
                 ? [
                     [t.results.dropletUniformity.densityMean, `${f(results.dropletUniformity.densityMean, 2)} ${t.results.dropletUniformity.densityUnit}`],
-                    [t.results.dropletUniformity.densityCv, results.dropletUniformity.densityCvPct !== null ? `${f(results.dropletUniformity.densityCvPct, 1)}%` : '—'],
+                    [t.results.dropletUniformity.densityCv, results.dropletUniformity.densityCvPct !== null ? `${f(results.dropletUniformity.densityCvPct, 1)}%` : '-'],
                     [t.results.dropletUniformity.coverageMean, `${f(results.dropletUniformity.coverageMean, 2)}%`],
-                    ['Diagnósticos D1–D7', results.dropletUniformity.diagnosticos.length > 0 ? results.dropletUniformity.diagnosticos.map((d) => d.codigo).join(', ') : 'OK'],
+                    ['Diagnósticos D1-D7', results.dropletUniformity.diagnosticos.length > 0 ? results.dropletUniformity.diagnosticos.map((d) => d.codigo).join(', ') : 'OK'],
                   ]
                 : []
             }
@@ -745,7 +744,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
               [t.inputs.droneTargetVolume, `${rawFmt('droneTargetVolume', 1)} L/ha`],
               [t.inputs.droneSpeed, `${rawFmt('droneSpeed', 1)} km/h`],
               [t.inputs.droneSwathWidth, `${rawFmt('droneSwathWidth', 1)} m`],
-              ['ANAC / SIPEAGRO', inputs.droneMapa298.identificacaoAnac || '—'],
+              ['ANAC / SIPEAGRO', inputs.droneMapa298.identificacaoAnac || '-'],
               ['Checklist MAPA 298', `${checklistCheckedCount}/12`],
             ]}
             outputsList={

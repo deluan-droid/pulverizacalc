@@ -631,9 +631,9 @@ export default function App() {
       id: `hist_${Date.now()}`,
       dataHora: new Date().toISOString(),
       modulo: activeScreen,
-      resumoTitulo: `${cropLabel} · ${inputs.fieldPlotId.trim() || (lang === 'pt' ? 'Sem talhão' : 'No field')} · ${inputs.targetVolume || '—'} L/ha`,
+      resumoTitulo: `${cropLabel} · ${inputs.fieldPlotId.trim() || (lang === 'pt' ? 'Sem talhão' : 'No field')} · ${inputs.targetVolume || '-'} L/ha`,
       cultura: cropLabel,
-      talhao: inputs.fieldPlotId.trim() || '—',
+      talhao: inputs.fieldPlotId.trim() || '-',
       inputs: cloneInputs(inputs),
       alertas: collectedAlerts.slice(0, 20),
       observacoes: inputs.paperObservation || '',
@@ -781,6 +781,7 @@ export default function App() {
               lang={lang}
               inputs={inputs}
               results={results}
+              limiares={limiares}
               historico={historico}
               onCopySuccess={() => triggerToast(t.status.toastCopied)}
               onSaveToHistory={handleSaveToHistory}
@@ -810,6 +811,7 @@ export default function App() {
               errors={errors}
               sampleErrors={sampleErrors}
               customNozzles={customNozzles}
+              limiares={limiares}
               showCroqui={showCroqui}
               showNotes={showNotes}
               howCalculatedOpen={howCalculatedOpen}

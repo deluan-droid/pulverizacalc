@@ -508,7 +508,7 @@ export const TRANSLATIONS: Record<
       syncCapacityPrefix: 'Usar Ce calculada',
       syncTargetVolumePrefix: 'Usar volume-alvo',
       simulationBanner:
-        'Simulação — não substitui o receituário agronômico, a bula do produto nem a orientação do Responsável Técnico (RT). Confira dose registrada, EPI e condições no momento da aplicação.',
+        'Simulação: não substitui o receituário agronômico, a bula do produto nem a orientação do Responsável Técnico (RT). Confira dose registrada, EPI e condições no momento da aplicação.',
     },
     status: {
       ready: 'Pronto',
@@ -564,8 +564,8 @@ export const TRANSLATIONS: Record<
       droneTankCapacity: 'Capacidade do tanque do drone',
     },
     context: {
-      panelTitle: 'Cultura e equipamento — especificações do usuário',
-      panelHint: 'Contexto compartilhado (sem recomendação agronômica de dose)',
+      panelTitle: 'Cultura e equipamento, especificações do usuário',
+      panelHint: 'Contexto compartilhado (sem indicação de produto ou dose)',
       cropLabel: 'Cultura',
       customCropLabel: 'Cultura informada pelo usuário',
       customCropPlaceholder: 'Ex.: Sorgo, Girassol...',
@@ -598,7 +598,7 @@ export const TRANSLATIONS: Record<
       crushingSafeBadge: 'Sem sobreposição à linha',
       crushingRiskBadge: 'Risco de amassamento',
       crushingOverlapText:
-        'Sobreposição geométrica de {cm} cm sobre a linha da cultura — risco de amassamento (análise geométrica, sem recomendação agronômica).',
+        'Sobreposição geométrica de {cm} cm sobre a linha da cultura, risco de amassamento (análise geométrica, sem indicação de produto ou dose).',
       groundClearanceLabel: 'Vão livre',
       crops: {
         soybean: 'Soja',
@@ -639,7 +639,7 @@ export const TRANSLATIONS: Record<
       isoColors: Object.fromEntries(
         ISO_10625.map((item) => [
           item.tamanho,
-          `${item.tamanho} ${item.corPt} — ${item.vazao3BarLMin.toFixed(2).replace('.', ',')} L/min @ 3 bar`,
+          `${item.tamanho} ${item.corPt}: ${item.vazao3BarLMin.toFixed(2).replace('.', ',')} L/min @ 3 bar`,
         ])
       ) as Record<Exclude<NozzleIsoCode, 'custom'>, string>,
       isoCustomOption: 'Personalizada (especificação do usuário)',
@@ -655,9 +655,9 @@ export const TRANSLATIONS: Record<
         title: 'Calibração do Pulverizador',
         subtitle:
           'Verificação da taxa de aplicação atual em campo frente ao volume-alvo.',
-        croquiTitle: 'Croqui esquemático — Barra e coleta de vazão por bico',
+        croquiTitle: 'Croqui esquemático, Barra e coleta de vazão por bico',
         formulaRef:
-          'FAO / Embrapa / ASABE EP389 — Equação fundamental de calibração de barras hidráulicas.',
+          'FAO / Embrapa / ASABE EP389, Equação fundamental de calibração de barras hidráulicas.',
         observations: [
           'Colete a vazão de pelo menos 4 bicos ao longo da barra por 60 segundos com água limpa e rotação nominal da TDP/bomba.',
           'Meça a velocidade real no próprio talhão em condição de solo e carga representativas da operação.',
@@ -686,9 +686,9 @@ export const TRANSLATIONS: Record<
         subtitle:
           'Determinação da velocidade real de deslocamento e do rendimento operacional efetivo.',
         croquiTitle:
-          'Croqui esquemático — Pista cronometrada e faixa de trabalho da barra',
+          'Croqui esquemático, Pista cronometrada e faixa de trabalho da barra',
         formulaRef:
-          'ASABE EP496.3 / Mialhe — Capacidade de campo efetiva de máquinas agrícolas.',
+          'ASABE EP496.3 / Mialhe, Capacidade de campo efetiva de máquinas agrícolas.',
         observations: [
           'Demarque uma pista plana ou representativa do talhão (ex.: 50 m ou 100 m) e cronometre o conjunto já embalado antes da marca inicial.',
           'A eficiência de campo contempla manobras de cabeceira e sobreposição de passadas (valores típicos entre 65% e 80% para barras).',
@@ -713,16 +713,16 @@ export const TRANSLATIONS: Record<
         ],
       },
       nozzles: {
-        title: 'Bicos — Regulagem e Desgaste',
+        title: 'Bicos: Regulagem e Desgaste',
         subtitle:
           'Separação entre regulagem (requerida × nominal corrigida por pressão) e desgaste (medida × nominal corrigida).',
         croquiTitle:
-          'Croqui esquemático — Pontas na barra, pressão de trabalho e inspeção de vazão',
+          'Croqui esquemático, Pontas na barra, pressão de trabalho e inspeção de vazão',
         formulaRef:
-          'ISO 10625 / ANDEF / Embrapa — Relação vazão-pressão em pontas hidráulicas (q₂ = q₁·√(P₂/P₁)) e critério de desgaste de +10%.',
+          'ISO 10625 / ANDEF / Embrapa, Relação vazão-pressão em pontas hidráulicas (q₂ = q₁·√(P₂/P₁)) e critério de desgaste de +10%.',
         observations: [
           'Regulagem compara a vazão requerida para o alvo contra a vazão nominal da ponta corrigida para a pressão de trabalho atual.',
-          'Desgaste compara a vazão medida do bico usado contra a vazão nominal corrigida à mesma pressão de trabalho — evitando confundir erro de regulagem com desgaste de orifício.',
+          'Desgaste compara a vazão medida do bico usado contra a vazão nominal corrigida à mesma pressão de trabalho, evitando confundir erro de regulagem com desgaste de orifício.',
           'Substitua o conjunto de pontas quando o desgaste superar +10%; vazões abaixo de −10% indicam possível entupimento de bico/pré-filtro ou erro de manômetro.',
         ],
         concepts: [
@@ -748,7 +748,7 @@ export const TRANSLATIONS: Record<
         subtitle:
           'Estatística descritiva de densidade, cobertura e dispersão amostral entre cartões informados pelo usuário.',
         croquiTitle:
-          'Croqui esquemático — Cartões na planta, manchas e área de 1 cm² na lupa',
+          'Croqui esquemático, Cartões na planta, manchas e área de 1 cm² na lupa',
         formulaRef:
           'Estatística descritiva amostral (n − 1) para densidade (gotas/cm²), cobertura (%) e coeficiente de variação (CV%).',
         observations: [
@@ -781,13 +781,13 @@ export const TRANSLATIONS: Record<
         subtitle:
           'Cálculo separado para formulações líquidas (L/ha) e sólidas (kg/ha), com água exata por carga.',
         croquiTitle:
-          'Croqui esquemático — Preparo de calda, tanque e fracionamento de cargas',
+          'Croqui esquemático, Preparo de calda, tanque e fracionamento de cargas',
         formulaRef:
-          'Estequiometria volumétrica de calda — dose e volume definidos pelo receituário agronômico e bula.',
+          'Estequiometria volumétrica de calda, dose e volume definidos pelo receituário agronômico e bula.',
         observations: [
           'A dose do produto e o volume de calda devem seguir estritamente o receituário agronômico, a bula do fabricante e a orientação do Responsável Técnico (RT).',
           'Em formulações líquidas (L/ha), o volume de água descontado corresponde ao volume do produto adicionado; em formulações sólidas (kg/ha), o deslocamento volumétrico do sólido é desprezado (água ≈ calda).',
-          'Em cargas parciais, confira o visor de nível do tanque antes da adição do produto e respeite a sequência recomendada de mistura e uso de EPI.',
+          'Em cargas parciais, confira o visor de nível do tanque antes da adição do produto e respeite a sequência de mistura da bula e uso de EPI.',
         ],
         concepts: [
           {
@@ -812,7 +812,7 @@ export const TRANSLATIONS: Record<
         subtitle:
           'Pressão atmosférica pela altitude, bulbo úmido psicrométrico (FAO-56) e comparação com faixas de referência.',
         croquiTitle:
-          'Croqui esquemático — Altitude, pressão atmosférica, psicrometria e vento na barra',
+          'Croqui esquemático, Altitude, pressão atmosférica, psicrometria e vento na barra',
         formulaRef:
           'Psicrometria FAO-56: pressão atmosférica pela altitude, pressão de vapor de saturação e equação psicrométrica resolvida por bisseção.',
         observations: [
@@ -843,9 +843,9 @@ export const TRANSLATIONS: Record<
         subtitle:
           'Estimativa logística de reabastecimentos, autonomia por tanque e tempo total com paradas.',
         croquiTitle:
-          'Croqui esquemático — Ciclo operacional de campo e logística de reabastecimento',
+          'Croqui esquemático, Ciclo operacional de campo e logística de reabastecimento',
         formulaRef:
-          'Balanço logístico operacional — tempos produtivos de aplicação vs. paradas de abastecimento.',
+          'Balanço logístico operacional, tempos produtivos de aplicação vs. paradas de abastecimento.',
         observations: [
           'Esta simulação estima apenas tempos e número de cargas para apoio ao planejamento logístico.',
           'Reduzir o tempo de parada com apoio de abastecimento próximo ao talhão impacta diretamente o tempo total da operação.',
@@ -874,7 +874,7 @@ export const TRANSLATIONS: Record<
         subtitle:
           'Dimensionamento de vazão requerida, autonomia por tanque e capacidade teórica em aplicações com drone.',
         croquiTitle:
-          'Croqui esquemático — Aeronave RPA, downwash, leques e faixa efetiva',
+          'Croqui esquemático, Aeronave RPA, downwash, leques e faixa efetiva',
         formulaRef:
           'Portaria MAPA nº 298/2021 / ANAC RBAC-E nº 94 / Equação de vazão em faixa efetiva de aplicação aérea.',
         observations: [
@@ -920,9 +920,9 @@ export const TRANSLATIONS: Record<
         timePerHa: 'Tempo por hectare',
         areaIn8h: 'Área estimada em jornada de 8 h',
         warnHighSpeed:
-          'Velocidade acima de 14 km/h eleva o risco de oscilação vertical da barra e deriva em terreno irregular.',
+          'Velocidade acima de {v} km/h eleva o risco de oscilação vertical da barra e deriva em terreno irregular.',
         warnLowEff:
-          'Eficiência de campo abaixo de 55% indica perda elevada em manobras ou talhões muito curtos.',
+          'Eficiência de campo abaixo de {v}% indica perda elevada em manobras ou talhões muito curtos.',
       },
       nozzles: {
         sizingTitle: 'Dimensionamento da barra',
@@ -939,14 +939,14 @@ export const TRANSLATIONS: Record<
         requiredPressure: 'Pressão necessária para o alvo',
         wearPct: 'Desgaste do bico medido vs. nom. corrigida',
         statusOk: 'Dentro do padrão de desgaste (±10%)',
-        statusReplace: 'Desgaste acima de +10% — Substituir bico',
-        statusClog: 'Subvazão abaixo de −10% — Verificar entupimento/filtro',
+        statusReplace: 'Desgaste acima de +{v}%, Substituir bico',
+        statusClog: 'Subvazão abaixo de −{v}%, Verificar entupimento/filtro',
         warnRegulationRange:
-          'Confira no catálogo do fabricante se a pressão necessária calculada está dentro da faixa recomendada de trabalho da ponta.',
+          'Confira no catálogo do fabricante se a pressão necessária calculada está dentro da faixa de trabalho informada pelo fabricante para a ponta.',
         warnReplace:
-          'Desgaste acima de +10% em relação à vazão nominal corrigida à pressão de trabalho. Recomenda-se a troca da ponta (ou do jogo completo).',
+          'Vazão acima do limite de desgaste definido (+{v}% sobre a vazão nominal corrigida à pressão de trabalho): conferir a ponta (ou o jogo completo).',
         warnClog:
-          'Vazão medida mais de 10% abaixo da nominal corrigida. Verifique entupimento parcial na ponta, pré-filtro obstruído ou pressão na barra.',
+          'Vazão medida mais de {v}% abaixo da nominal corrigida. Verifique entupimento parcial na ponta, pré-filtro obstruído ou pressão na barra.',
         warnSpacingMismatch:
           'A largura da barra não é múltiplo exato do espaçamento entre bicos. Verifique o número inteiro de pontas instaladas.',
       },
@@ -975,24 +975,24 @@ export const TRANSLATIONS: Record<
         deltaT: 'Delta T (T − Tw)',
         referenceBandsTitle: 'Comparação com faixas de referência',
         referenceBandsSummary:
-          'Referências usuais: ΔT 2–8 °C · UR ≥ 55% · Vento 3–10 km/h',
+          'Referências usuais: ΔT 2-8 °C · UR ≥ 55% · Vento 3-10 km/h',
         neutralWithin:
-          'Parâmetros dentro das faixas de referência — a decisão de aplicar cabe ao responsável técnico e ao receituário.',
+          'Parâmetros dentro das faixas de referência, a decisão de aplicar cabe ao responsável técnico e ao receituário.',
         neutralOutside:
-          'Parâmetros fora das faixas de referência — a decisão de aplicar cabe ao responsável técnico e ao receituário.',
+          'Parâmetros fora das faixas de referência, a decisão de aplicar cabe ao responsável técnico e ao receituário.',
         reasons: {
           allWithinBand:
-            'Delta T (2–8 °C), umidade relativa (≥ 55%) e vento (3–10 km/h) encontram-se nas faixas usuais de referência.',
+            'Delta T (2-8 °C), umidade relativa (≥ 55%) e vento (3-10 km/h) encontram-se nas faixas usuais de referência.',
           deltaTLow:
             'Delta T < 2 °C: risco elevado de inversão térmica e permanência de gotas finas em suspensão.',
           deltaTHighSevere:
             'Delta T > 10 °C: risco severo de evaporação rápida das gotas antes de atingir o alvo.',
           deltaTHighModerate:
-            'Delta T entre 8 e 10 °C: demanda evaporativa elevada em relação à faixa de referência (2–8 °C).',
+            'Delta T entre 8 e 10 °C: demanda evaporativa elevada em relação à faixa de referência (2-8 °C).',
           windTooHigh:
             'Vento > 12 km/h: risco severo de deriva para áreas adjacentes.',
           windModerateHigh:
-            'Vento entre 10 e 12 km/h: acima da faixa usual de referência (3–10 km/h), com risco aumentado de deriva.',
+            'Vento entre 10 e 12 km/h: acima da faixa usual de referência (3-10 km/h), com risco aumentado de deriva.',
           windTooLow:
             'Vento < 3 km/h (ar calmo): atenção ao risco de inversão térmica.',
           humidityVeryLow:
@@ -1011,9 +1011,9 @@ export const TRANSLATIONS: Record<
         autonomyArea: 'Autonomia por tanque (área)',
         autonomyTime: 'Autonomia por tanque (tempo)',
         warnLowAutonomy:
-          'Autonomia inferior a 20 minutos por tanque implica elevada frequência de paradas para reabastecimento.',
+          'Autonomia inferior a {v} minutos por tanque implica elevada frequência de paradas para reabastecimento.',
         warnHighDowntime:
-          'O tempo estimado em reabastecimentos supera 35% do tempo total da operação.',
+          'O tempo estimado em reabastecimentos supera {v}% do tempo total da operação.',
       },
       droneSprayer: {
         totalRequiredFlow: 'Vazão total requerida (bomba / bicos)',
@@ -1021,17 +1021,17 @@ export const TRANSLATIONS: Record<
         sprayTimePerTank: 'Tempo de pulverização por tanque',
         theoreticalCapacity: 'Capacidade operacional teórica',
         neutralNotice:
-          'Parâmetros teóricos de referência — a operação com drone (RPA) deve seguir o receituário agronômico, a bula, as normas MAPA/ANAC/DECEA e a avaliação do Responsável Técnico (RT).',
+          'Parâmetros teóricos de referência, a operação com drone (RPA) deve seguir o receituário agronômico, a bula, as normas MAPA/ANAC/DECEA e a avaliação do Responsável Técnico (RT).',
         warnLowVolume:
-          'Volume-alvo abaixo de 10 L/ha (baixo/ultrabaixo volume): exige controle rigoroso do espectro de gotas, umidade relativa e adjuvantes antievaporantes.',
+          'Volume-alvo abaixo de {v} L/ha (baixo/ultrabaixo volume): exige controle rigoroso do espectro de gotas, umidade relativa e adjuvantes antievaporantes.',
         warnHighSpeed:
-          'Velocidade de voo acima de 30 km/h pode distorcer o padrão de downwash e reduzir a penetração de gotas no dossel.',
+          'Velocidade de voo acima de {v} km/h pode distorcer o padrão de downwash e reduzir a penetração de gotas no dossel.',
         warnShortTankTime:
-          'Tempo de pulverização por tanque inferior a 8 minutos exige logística ágil de mistura e troca de baterias na cabeceira.',
+          'Tempo de pulverização por tanque inferior a {v} minutos exige logística ágil de mistura e troca de baterias na cabeceira.',
       },
       dropletUniformity: {
         neutralBadge:
-          'Estatística descritiva das amostras informadas — sem diagnóstico',
+          'Estatística descritiva das amostras informadas, sem diagnóstico',
         densityUnit: 'gotas/cm²',
         sampleCountLabel: 'Amostras válidas',
         densityBlockTitle: 'Densidade de manchas/gotas (gotas/cm²)',
@@ -1044,7 +1044,7 @@ export const TRANSLATIONS: Record<
         coverageMinMax: 'Mínima / Máxima',
         coverageStdDev: 'Desvio-padrão amostral (n − 1)',
         coverageCv: 'CV da cobertura',
-        stainBlockTitle: 'Diâmetro médio das manchas (mm — sem conversão para DMV)',
+        stainBlockTitle: 'Diâmetro médio das manchas (mm: sem conversão para DMV)',
         stainMean: 'Média das manchas informadas',
         stainMinMax: 'Mínima / Máxima',
         stainNone: 'Não informado (campo opcional)',
@@ -1054,8 +1054,8 @@ export const TRANSLATIONS: Record<
         targetDensityDiff: 'Diferença da densidade média vs. meta',
         targetCoverageDiff: 'Diferença da cobertura média vs. meta',
         targetDiffSuffix: 'em relação à meta informada pelo usuário/RT',
-        requiresTwoSamples: '— (requer ≥ 2 amostras)',
-        cvZeroMeanNote: '— (média igual a zero)',
+        requiresTwoSamples: '- (requer ≥ 2 amostras)',
+        cvZeroMeanNote: '- (média igual a zero)',
         perSampleTableTitle: 'Densidade calculada por amostra',
         colSample: 'Amostra',
         colPosition: 'Posição / identificação',
@@ -1084,7 +1084,7 @@ export const TRANSLATIONS: Record<
       removeSampleTitle: 'Remover amostra',
       colNum: '#',
       colPosition: 'Posição / identificação',
-      positionPlaceholder: 'Ex.: Barra esquerda – topo da planta',
+      positionPlaceholder: 'Ex.: Barra esquerda: topo da planta',
       colCount: 'Contagem',
       colArea: 'Área (cm²)',
       colCoverage: 'Cobertura (%)',
@@ -1107,7 +1107,7 @@ export const TRANSLATIONS: Record<
       copiedBtn: 'Resumo copiado',
       sectionCalibration: '1. Calibração',
       sectionSpeed: '2. Velocidade e Capacidade',
-      sectionNozzles: '3. Bicos — Regulagem e Desgaste',
+      sectionNozzles: '3. Bicos: Regulagem e Desgaste',
       sectionUniformity: '4. Uniformidade e Gotas (Papel Sensível)',
       sectionDilution: '5. Diluição e Tanque',
       sectionWeather: '6. Clima e Delta T',
@@ -1115,7 +1115,7 @@ export const TRANSLATIONS: Record<
       sectionDrone: '8. Drone Pulverizador',
       sectionContext: '0. Cultura e Equipamento (Especificações do Usuário)',
       incompleteSection: 'Parâmetros ausentes ou com erro de validação nesta seção.',
-      summaryHeader: 'RESUMO TÉCNICO — PULVERIZACALC',
+      summaryHeader: 'RESUMO TÉCNICO, PULVERIZACALC',
       inputsCol: 'Entradas',
       outputsCol: 'Resultados calculados',
     },
@@ -1130,11 +1130,11 @@ export const TRANSLATIONS: Record<
       aboutOfflineNotice: 'Funciona offline; nenhum dado sai do navegador.',
       aboutBullets: [
         'Cálculos determinísticos locais e testes dourados executados automaticamente.',
-        'Validação estrita por idioma (vírgula em PT-BR, ponto em EN) com códigos de erro E001–E005.',
+        'Validação estrita por idioma (vírgula em PT-BR, ponto em EN) com códigos de erro E001-E005.',
         'Persistência local versionada (schema_version) em localStorage.',
       ],
-      conceptsTitle: 'Conceitos Técnicos — ',
-      howCalculatedTitle: 'Detalhamento dos Cálculos — ',
+      conceptsTitle: 'Conceitos Técnicos, ',
+      howCalculatedTitle: 'Detalhamento dos Cálculos, ',
       goldenTestsTitle: 'Testes Dourados de Verificação',
       goldenTestsSummary: 'Resultado da bateria de verificação automática',
       colCase: 'Caso de teste',
@@ -1152,7 +1152,7 @@ export const TRANSLATIONS: Record<
     },
     knowledge: {
       factSource: 'FATO/FONTE',
-      appDefaultEditable: 'PADRÃO DO APP – editável',
+      appDefaultEditable: 'PADRÃO DO APP, editável',
       safetyAlert: 'ALERTA DE SEGURANÇA',
       viewSource: 'Ver fonte',
       footerDisclaimer:
@@ -1182,9 +1182,9 @@ export const TRANSLATIONS: Record<
       paperLimitsTitle: 'Limites do papel hidrossensível [ALERTA DE SEGURANÇA]',
       paperLimitsBody:
         'Gotas < 50 µm (ou < 100 µm conforme umidade) podem não deixar mancha visível; gotas > 500 µm respingam ou coalescem; cobertura > 20% aumenta sobreposição de manchas e reduz precisão; cobertura > 50% perde confiabilidade quantitativa; UR > 85% escurece o papel pela umidade do ar. Avaliação em papel é referência de distribuição, nunca aprovação isolada de eficiência.',
-      settingsTitle: 'Configurações — Limiares Editáveis e Exibição',
+      settingsTitle: 'Configurações: Limiares Editáveis e Exibição',
       settingsSubtitle:
-        'Ajuste os limiares padrão do app. Valores com tag [FATO/FONTE] exibem a fonte original; valores [PADRÃO DO APP – editável] podem ser adaptados ao protocolo da propriedade.',
+        'Ajuste os limiares padrão do app. Valores com tag [FATO/FONTE] exibem a fonte original; valores [PADRÃO DO APP, editável] podem ser adaptados ao protocolo da propriedade.',
       sourcesTitle: 'Fontes Técnicas e Referências Bibliográficas',
       sourcesSubtitle:
         'Catálogo completo das fontes verificáveis utilizadas nas fórmulas, tabelas ISO/ASABE, protocolos de papel, normas de drone e psicrometria (0 chamadas externas em tempo de execução).',
@@ -1198,7 +1198,7 @@ export const TRANSLATIONS: Record<
         technical: 'Desenho técnico',
         expand: 'Ampliar croqui',
         closeModal: 'Fechar',
-        perspectiveNote: 'Ilustração de referência (perspectiva 3/4 — cotas apenas no desenho ortográfico)',
+        perspectiveNote: 'Ilustração de referência (perspectiva 3/4, cotas apenas no desenho ortográfico)',
         isoNote: 'Vista isométrica de apoio visual (barra/faixa e alturas proporcionais; sem escala de cota)',
       },
       simHeatmap: {
@@ -1207,11 +1207,11 @@ export const TRANSLATIONS: Record<
         profiles: {
           triangular: 'Triangular (leque padrão)',
           trapezoidal: 'Trapezoidal (platô 50%)',
-          uniforme: 'Uniforme (faixa ideal)',
+          uniforme: 'Uniforme (faixa dos seus limites)',
         },
         syncBoomWidth: 'Usar L da barra',
-        mapTitle: 'Mapa simulado de taxa aplicada (% do alvo) — 4 passadas',
-        disclaimer: 'Simulação calculada do modelo de sobreposição — não é medição de campo',
+        mapTitle: 'Mapa simulado de taxa aplicada (% do alvo), 4 passadas',
+        disclaimer: 'Simulação calculada do modelo de sobreposição, não é medição de campo',
         headlandLabel: 'Cabeceira',
         refillPointLabel: 'Ponto de reabast.',
         passPrefix: 'P',
@@ -1222,12 +1222,12 @@ export const TRANSLATIONS: Record<
         minRateLabel: 'Mínima (interior)',
         maxRateLabel: 'Máxima (interior)',
         comparisonTitle: 'Comparação descritiva: CV simulado vs. papel sensível',
-        simCvRow: 'CV simulado — interior (junções entre passadas)',
-        simTotalCvRow: 'CV simulado — talhão inteiro (inclui bordas)',
+        simCvRow: 'CV simulado: interior (junções entre passadas)',
+        simTotalCvRow: 'CV simulado: talhão inteiro (inclui bordas)',
         paperCvRow: 'CV medido em papel sensível (Uniformidade)',
         paperUnavailable: 'Sem leitura válida (≥ 3 cartões em Uniformidade e gotas)',
         comparisonNote:
-          'Comparação puramente descritiva entre o modelo geométrico de sobreposição e a variabilidade medida nos cartões informados — sem diagnóstico automático.',
+          'Comparação puramente descritiva entre o modelo geométrico de sobreposição e a variabilidade medida nos cartões informados, sem diagnóstico automático.',
       },
     },
   },
@@ -1291,7 +1291,7 @@ export const TRANSLATIONS: Record<
       syncCapacityPrefix: 'Use calculated Ce',
       syncTargetVolumePrefix: 'Use target volume',
       simulationBanner:
-        'Simulation — does not replace the agronomic prescription, product label, or Technical Advisor (RT) guidance. Verify registered dose, PPE, and field conditions at application time.',
+        'Simulation: does not replace the agronomic prescription, product label, or Technical Advisor (RT) guidance. Verify registered dose, PPE, and field conditions at application time.',
     },
     status: {
       ready: 'Ready',
@@ -1347,8 +1347,8 @@ export const TRANSLATIONS: Record<
       droneTankCapacity: 'Drone tank capacity',
     },
     context: {
-      panelTitle: 'Crop & equipment — user specifications',
-      panelHint: 'Shared context (no dose or product recommendations)',
+      panelTitle: 'Crop & equipment, user specifications',
+      panelHint: 'Shared context (no product or dose indication)',
       cropLabel: 'Crop',
       customCropLabel: 'User-entered crop',
       customCropPlaceholder: 'e.g. Sorghum, Sunflower...',
@@ -1381,7 +1381,7 @@ export const TRANSLATIONS: Record<
       crushingSafeBadge: 'No row overlap',
       crushingRiskBadge: 'Crushing risk',
       crushingOverlapText:
-        'Geometric overlap of {cm} cm on the crop row — crushing risk (pure geometric calculation, no agronomic recommendation).',
+        'Geometric overlap of {cm} cm on the crop row, crushing risk (pure geometric calculation, no product or dose indication).',
       groundClearanceLabel: 'Ground clearance',
       crops: {
         soybean: 'Soybean',
@@ -1422,7 +1422,7 @@ export const TRANSLATIONS: Record<
       isoColors: Object.fromEntries(
         ISO_10625.map((item) => [
           item.tamanho,
-          `${item.tamanho} ${item.corEn} — ${item.vazao3BarLMin.toFixed(2)} L/min @ 3 bar`,
+          `${item.tamanho} ${item.corEn}: ${item.vazao3BarLMin.toFixed(2)} L/min @ 3 bar`,
         ])
       ) as Record<Exclude<NozzleIsoCode, 'custom'>, string>,
       isoCustomOption: 'Custom (user specification)',
@@ -1438,9 +1438,9 @@ export const TRANSLATIONS: Record<
         title: 'Sprayer Calibration',
         subtitle:
           'Verify actual field application rate against the target spray volume.',
-        croquiTitle: 'Schematic diagram — Spray boom and nozzle flow collection',
+        croquiTitle: 'Schematic diagram, Spray boom and nozzle flow collection',
         formulaRef:
-          'FAO / Embrapa / ASABE EP389 — Fundamental hydraulic boom calibration equation.',
+          'FAO / Embrapa / ASABE EP389, Fundamental hydraulic boom calibration equation.',
         observations: [
           'Collect output from at least 4 nozzles across the boom for 60 seconds using clean water at rated PTO/pump RPM.',
           'Measure actual travel speed inside the field under representative soil and load conditions.',
@@ -1467,12 +1467,12 @@ export const TRANSLATIONS: Record<
         title: 'Speed & Field Capacity',
         subtitle:
           'Determine true ground speed and effective operational field capacity.',
-        croquiTitle: 'Schematic diagram — Timed course and effective boom swath',
+        croquiTitle: 'Schematic diagram, Timed course and effective boom swath',
         formulaRef:
-          'ASABE EP496.3 — Agricultural machinery effective field capacity.',
+          'ASABE EP496.3: Agricultural machinery effective field capacity.',
         observations: [
           'Mark a representative test course (e.g., 50 m or 100 m) and cross the start marker already at steady operating speed.',
-          'Field efficiency accounts for headland turns and pass overlap (typically 65%–80% for boom sprayers).',
+          'Field efficiency accounts for headland turns and pass overlap (typically 65%-80% for boom sprayers).',
           'Speeds above 14 km/h without active boom suspension increase vertical boom bounce and drift potential.',
         ],
         concepts: [
@@ -1494,16 +1494,16 @@ export const TRANSLATIONS: Record<
         ],
       },
       nozzles: {
-        title: 'Nozzles — Regulation & Wear',
+        title: 'Nozzles: Regulation & Wear',
         subtitle:
           'Separate regulation (required vs. pressure-corrected nominal) from tip wear (measured vs. corrected nominal).',
         croquiTitle:
-          'Schematic diagram — Boom tips, working pressure, and flow inspection',
+          'Schematic diagram, Boom tips, working pressure, and flow inspection',
         formulaRef:
-          'ISO 10625 / Standard Spray Engineering — Orifice flow-pressure law (q₂ = q₁·√(P₂/P₁)) and +10% wear threshold.',
+          'ISO 10625 / Standard Spray Engineering, Orifice flow-pressure law (q₂ = q₁·√(P₂/P₁)) and +10% wear threshold.',
         observations: [
           'Regulation compares required flow against catalog nominal flow corrected to current working pressure.',
-          'Wear compares measured flow of the used tip against corrected nominal flow at the same working pressure—preventing regulation errors from being masked as wear.',
+          'Wear compares measured flow of the used tip against corrected nominal flow at the same working pressure-preventing regulation errors from being masked as wear.',
           'Replace tips when wear exceeds +10%; flows below −10% suggest partial tip/strainer clogging or pressure gauge discrepancy.',
         ],
         concepts: [
@@ -1529,7 +1529,7 @@ export const TRANSLATIONS: Record<
         subtitle:
           'Descriptive statistics for density, coverage, and sample dispersion across user-entered cards.',
         croquiTitle:
-          'Schematic diagram — Cards in canopy, spots, and 1 cm² area under magnifier',
+          'Schematic diagram, Cards in canopy, spots, and 1 cm² area under magnifier',
         formulaRef:
           'Sample descriptive statistics (n − 1) for density (drops/cm²), coverage (%), and coefficient of variation (CV%).',
         observations: [
@@ -1562,9 +1562,9 @@ export const TRANSLATIONS: Record<
         subtitle:
           'Distinct handling of liquid (L/ha) vs. solid (kg/ha) doses with exact water per tank load.',
         croquiTitle:
-          'Schematic diagram — Tank mix preparation and load breakdown',
+          'Schematic diagram, Tank mix preparation and load breakdown',
         formulaRef:
-          'Volumetric tank-mix proportioning — dose and volume set by agronomic prescription and product label.',
+          'Volumetric tank-mix proportioning, dose and volume set by agronomic prescription and product label.',
         observations: [
           'Product dose and spray volume must strictly follow the agronomic prescription, product label, and Technical Advisor (RT) guidance.',
           'For liquid formulations (L/ha), product volume is subtracted from spray mix to obtain carrier water; for solid formulations (kg/ha), solid displacement is neglected (water ≈ spray mix).',
@@ -1593,13 +1593,13 @@ export const TRANSLATIONS: Record<
         subtitle:
           'Atmospheric pressure from altitude, psychrometric wet-bulb temperature (FAO-56), and reference band comparison.',
         croquiTitle:
-          'Schematic diagram — Site altitude, atmospheric pressure, psychrometry, and wind',
+          'Schematic diagram, Site altitude, atmospheric pressure, psychrometry, and wind',
         formulaRef:
           'FAO-56 psychrometry: atmospheric pressure from altitude, saturation vapor pressure, and psychrometric equation solved by bisection.',
         observations: [
           'Displayed parameters are physical evaporation and drift indicators only; any decision to spray belongs exclusively to the Technical Advisor (RT), agronomic prescription, and product label.',
           'Site altitude lowers barometric pressure and alters the psychrometric constant (γ = 0.000665·P), shifting wet-bulb temperature and Delta T.',
-          'Common technical reference bands: Delta T 2–8 °C, relative humidity ≥ 55%, and wind 3–10 km/h.',
+          'Common technical reference bands: Delta T 2-8 °C, relative humidity ≥ 55%, and wind 3-10 km/h.',
         ],
         concepts: [
           {
@@ -1623,9 +1623,9 @@ export const TRANSLATIONS: Record<
         title: 'Operation Logistics Simulation',
         subtitle:
           'Estimate refill stops, per-tank autonomy, and total duration including stops.',
-        croquiTitle: 'Schematic diagram — Field cycle and tank refill logistics',
+        croquiTitle: 'Schematic diagram, Field cycle and tank refill logistics',
         formulaRef:
-          'Operational logistics balance — productive spraying hours vs. refill downtime.',
+          'Operational logistics balance, productive spraying hours vs. refill downtime.',
         observations: [
           'This simulation estimates time and tank loads for logistical planning only.',
           'Reducing refill turnaround with nurse-tank support near the field strongly impacts total shift time.',
@@ -1654,7 +1654,7 @@ export const TRANSLATIONS: Record<
         subtitle:
           'Calculate required pump/nozzle flow, per-tank autonomy, and theoretical field capacity for drone spraying.',
         croquiTitle:
-          'Schematic diagram — Agricultural RPA, downwash, spray fans, and effective swath',
+          'Schematic diagram, Agricultural RPA, downwash, spray fans, and effective swath',
         formulaRef:
           'Aerial / RPA swath-flow calibration equation (Q = V × v × W / 600) and theoretical swath capacity.',
         observations: [
@@ -1700,9 +1700,9 @@ export const TRANSLATIONS: Record<
         timePerHa: 'Time per hectare',
         areaIn8h: 'Estimated area in 8 h shift',
         warnHighSpeed:
-          'Ground speed above 14 km/h increases vertical boom oscillation and off-target drift risk.',
+          'Ground speed above {v} km/h increases vertical boom oscillation and off-target drift risk.',
         warnLowEff:
-          'Field efficiency below 55% indicates high turning losses or very short passes.',
+          'Field efficiency below {v}% indicates high turning losses or very short passes.',
       },
       nozzles: {
         sizingTitle: 'Boom sizing',
@@ -1719,14 +1719,14 @@ export const TRANSLATIONS: Record<
         requiredPressure: 'Required pressure for target',
         wearPct: 'Measured tip wear vs. corrected nominal',
         statusOk: 'Within wear service band (±10%)',
-        statusReplace: 'Wear > +10% — Replace nozzle',
-        statusClog: 'Under-delivery < −10% — Check clog/strainer',
+        statusReplace: 'Wear > +{v}%, Replace nozzle',
+        statusClog: 'Under-delivery < −{v}%, Check clog/strainer',
         warnRegulationRange:
-          'Verify in the nozzle manufacturer catalog that the calculated required pressure lies within the tip’s recommended pressure range.',
+          'Verify in the nozzle manufacturer catalog that the calculated required pressure lies within the tip’s manufacturer-listed pressure range.',
         warnReplace:
-          'Wear exceeds +10% relative to pressure-corrected nominal flow. Tip replacement (or full set replacement) is recommended.',
+          'Flow above the defined wear limit (+{v}% over pressure-corrected nominal flow): check the tip (or the full set).',
         warnClog:
-          'Measured flow is more than 10% below corrected nominal flow. Inspect tip orifice, nozzle strainer, or boom pressure.',
+          'Measured flow is more than {v}% below corrected nominal flow. Inspect tip orifice, nozzle strainer, or boom pressure.',
         warnSpacingMismatch:
           'Boom width is not an exact multiple of nozzle spacing. Verify the integer number of installed tips.',
       },
@@ -1755,23 +1755,23 @@ export const TRANSLATIONS: Record<
         deltaT: 'Delta T (T − Tw)',
         referenceBandsTitle: 'Reference band comparison',
         referenceBandsSummary:
-          'Common references: ΔT 2–8 °C · RH ≥ 55% · Wind 3–10 km/h',
+          'Common references: ΔT 2-8 °C · RH ≥ 55% · Wind 3-10 km/h',
         neutralWithin:
-          'Parameters within reference ranges — the decision to spray rests with the technical advisor (RT) and prescription.',
+          'Parameters within reference ranges, the decision to spray rests with the technical advisor (RT) and prescription.',
         neutralOutside:
-          'Parameters outside reference ranges — the decision to spray rests with the technical advisor (RT) and prescription.',
+          'Parameters outside reference ranges, the decision to spray rests with the technical advisor (RT) and prescription.',
         reasons: {
           allWithinBand:
-            'Delta T (2–8 °C), relative humidity (≥ 55%), and wind (3–10 km/h) are within standard reference bands.',
+            'Delta T (2-8 °C), relative humidity (≥ 55%), and wind (3-10 km/h) are within standard reference bands.',
           deltaTLow:
             'Delta T < 2 °C: high risk of thermal inversion and suspended fine-droplet drift.',
           deltaTHighSevere:
             'Delta T > 10 °C: severe risk of rapid droplet evaporation before reaching the target.',
           deltaTHighModerate:
-            'Delta T between 8 and 10 °C: elevated evaporative demand relative to the 2–8 °C reference band.',
+            'Delta T between 8 and 10 °C: elevated evaporative demand relative to the 2-8 °C reference band.',
           windTooHigh: 'Wind > 12 km/h: severe off-target drift hazard.',
           windModerateHigh:
-            'Wind between 10 and 12 km/h: above the 3–10 km/h reference band, with elevated drift risk.',
+            'Wind between 10 and 12 km/h: above the 3-10 km/h reference band, with elevated drift risk.',
           windTooLow:
             'Wind < 3 km/h (calm air): watch for thermal inversion risk.',
           humidityVeryLow:
@@ -1790,9 +1790,9 @@ export const TRANSLATIONS: Record<
         autonomyArea: 'Autonomy per tank (area)',
         autonomyTime: 'Autonomy per tank (time)',
         warnLowAutonomy:
-          'Tank autonomy below 20 minutes implies frequent refill stops.',
+          'Tank autonomy below {v} minutes implies frequent refill stops.',
         warnHighDowntime:
-          'Estimated refill downtime exceeds 35% of total operation time.',
+          'Estimated refill downtime exceeds {v}% of total operation time.',
       },
       droneSprayer: {
         totalRequiredFlow: 'Total required flow (pump / nozzles)',
@@ -1800,17 +1800,17 @@ export const TRANSLATIONS: Record<
         sprayTimePerTank: 'Spraying time per tank',
         theoreticalCapacity: 'Theoretical operational capacity',
         neutralNotice:
-          'Theoretical reference parameters — spray drone (RPA) operation must follow the agronomic prescription, product label, applicable aviation/agricultural regulations, and Technical Advisor (RT) review.',
+          'Theoretical reference parameters, spray drone (RPA) operation must follow the agronomic prescription, product label, applicable aviation/agricultural regulations, and Technical Advisor (RT) review.',
         warnLowVolume:
-          'Target volume below 10 L/ha (low/ultra-low volume): requires strict control of droplet spectrum, relative humidity, and anti-evaporant adjuvants.',
+          'Target volume below {v} L/ha (low/ultra-low volume): requires strict control of droplet spectrum, relative humidity, and anti-evaporant adjuvants.',
         warnHighSpeed:
-          'Flight speed above 30 km/h may distort rotor downwash and reduce canopy droplet penetration.',
+          'Flight speed above {v} km/h may distort rotor downwash and reduce canopy droplet penetration.',
         warnShortTankTime:
-          'Spraying time per tank below 8 minutes requires fast headland refill and battery-swap logistics.',
+          'Spraying time per tank below {v} minutes requires fast headland refill and battery-swap logistics.',
       },
       dropletUniformity: {
         neutralBadge:
-          'Descriptive statistics of entered samples — no diagnosis',
+          'Descriptive statistics of entered samples, no diagnosis',
         densityUnit: 'drops/cm²',
         sampleCountLabel: 'Valid samples',
         densityBlockTitle: 'Spot / droplet density (drops/cm²)',
@@ -1823,7 +1823,7 @@ export const TRANSLATIONS: Record<
         coverageMinMax: 'Min / Max',
         coverageStdDev: 'Sample std. dev. (n − 1)',
         coverageCv: 'Coverage CV',
-        stainBlockTitle: 'Mean stain diameter (mm — no VMD conversion)',
+        stainBlockTitle: 'Mean stain diameter (mm: no VMD conversion)',
         stainMean: 'Mean of entered stains',
         stainMinMax: 'Min / Max',
         stainNone: 'Not entered (optional field)',
@@ -1833,8 +1833,8 @@ export const TRANSLATIONS: Record<
         targetDensityDiff: 'Mean density diff. vs. target',
         targetCoverageDiff: 'Mean coverage diff. vs. target',
         targetDiffSuffix: 'relative to user/RT-entered target',
-        requiresTwoSamples: '— (requires ≥ 2 samples)',
-        cvZeroMeanNote: '— (mean equals zero)',
+        requiresTwoSamples: '- (requires ≥ 2 samples)',
+        cvZeroMeanNote: '- (mean equals zero)',
         perSampleTableTitle: 'Calculated density per sample',
         colSample: 'Sample',
         colPosition: 'Position / ID',
@@ -1863,7 +1863,7 @@ export const TRANSLATIONS: Record<
       removeSampleTitle: 'Remove sample',
       colNum: '#',
       colPosition: 'Position / ID',
-      positionPlaceholder: 'e.g. Left boom – canopy top',
+      positionPlaceholder: 'e.g. Left boom: canopy top',
       colCount: 'Count',
       colArea: 'Area (cm²)',
       colCoverage: 'Coverage (%)',
@@ -1886,7 +1886,7 @@ export const TRANSLATIONS: Record<
       copiedBtn: 'Summary copied',
       sectionCalibration: '1. Calibration',
       sectionSpeed: '2. Speed & Capacity',
-      sectionNozzles: '3. Nozzles — Regulation & Wear',
+      sectionNozzles: '3. Nozzles: Regulation & Wear',
       sectionUniformity: '4. Uniformity & Droplets (Sensitive Paper)',
       sectionDilution: '5. Dilution & Tank',
       sectionWeather: '6. Weather & Delta T',
@@ -1895,7 +1895,7 @@ export const TRANSLATIONS: Record<
       sectionContext: '0. Crop & Equipment (User Specifications)',
       incompleteSection:
         'Missing parameters or validation error in this section.',
-      summaryHeader: 'TECHNICAL SUMMARY — PULVERIZACALC',
+      summaryHeader: 'TECHNICAL SUMMARY, PULVERIZACALC',
       inputsCol: 'Inputs',
       outputsCol: 'Calculated results',
     },
@@ -1910,11 +1910,11 @@ export const TRANSLATIONS: Record<
       aboutOfflineNotice: 'Works offline; no data leaves the browser.',
       aboutBullets: [
         'Local deterministic calculations with automatic golden-test verification.',
-        'Strict per-language numeric parsing (comma in PT-BR, dot in EN) with E001–E005 error codes.',
+        'Strict per-language numeric parsing (comma in PT-BR, dot in EN) with E001-E005 error codes.',
         'Versioned local browser persistence (schema_version) via localStorage.',
       ],
-      conceptsTitle: 'Technical Concepts — ',
-      howCalculatedTitle: 'Calculation Breakdown — ',
+      conceptsTitle: 'Technical Concepts, ',
+      howCalculatedTitle: 'Calculation Breakdown, ',
       goldenTestsTitle: 'Golden Verification Tests',
       goldenTestsSummary: 'Automated verification suite result',
       colCase: 'Test case',
@@ -1932,7 +1932,7 @@ export const TRANSLATIONS: Record<
     },
     knowledge: {
       factSource: 'FACT/SOURCE',
-      appDefaultEditable: 'APP DEFAULT – editable',
+      appDefaultEditable: 'APP DEFAULT: editable',
       safetyAlert: 'SAFETY ALERT',
       viewSource: 'View source',
       footerDisclaimer:
@@ -1962,9 +1962,9 @@ export const TRANSLATIONS: Record<
       paperLimitsTitle: 'Water-sensitive paper limits [SAFETY ALERT]',
       paperLimitsBody:
         'Droplets < 50 µm (or < 100 µm at high RH) may not leave a visible stain; droplets > 500 µm splash or coalesce; coverage > 20% increases stain overlap; coverage > 50% loses quantitative reliability; RH > 85% darkens cards from ambient moisture. Card checks are distribution indicators, never standalone efficacy approval.',
-      settingsTitle: 'Settings — Editable Thresholds & Display',
+      settingsTitle: 'Settings: Editable Thresholds & Display',
       settingsSubtitle:
-        'Customize app default thresholds. Items marked [FACT/SOURCE] show the primary source; [APP DEFAULT – editable] items can be tuned to farm protocols.',
+        'Customize app default thresholds. Items marked [FACT/SOURCE] show the primary source; [APP DEFAULT: editable] items can be tuned to farm protocols.',
       sourcesTitle: 'Technical Sources & Bibliography',
       sourcesSubtitle:
         'Complete catalog of verifiable sources behind formulas, ISO/ASABE tables, card protocols, drone rules, and psychrometry (zero runtime external requests).',
@@ -1978,7 +1978,7 @@ export const TRANSLATIONS: Record<
         technical: 'Technical drawing',
         expand: 'Expand diagram',
         closeModal: 'Close',
-        perspectiveNote: 'Reference illustration (3/4 perspective — dimensions shown only on orthographic drawings)',
+        perspectiveNote: 'Reference illustration (3/4 perspective, dimensions shown only on orthographic drawings)',
         isoNote: 'Isometric visual support view (proportional boom/swath & heights; non-scaled)',
       },
       simHeatmap: {
@@ -1987,11 +1987,11 @@ export const TRANSLATIONS: Record<
         profiles: {
           triangular: 'Triangular (standard fan)',
           trapezoidal: 'Trapezoidal (50% plateau)',
-          uniforme: 'Uniform (ideal swath)',
+          uniforme: 'Uniform (swath within your limits)',
         },
         syncBoomWidth: 'Use boom width L',
-        mapTitle: 'Simulated application rate map (% of target) — 4 passes',
-        disclaimer: 'Calculated simulation from overlap model — not a field measurement',
+        mapTitle: 'Simulated application rate map (% of target), 4 passes',
+        disclaimer: 'Calculated simulation from overlap model, not a field measurement',
         headlandLabel: 'Headland',
         refillPointLabel: 'Refill point',
         passPrefix: 'P',
@@ -2002,12 +2002,12 @@ export const TRANSLATIONS: Record<
         minRateLabel: 'Minimum (interior)',
         maxRateLabel: 'Maximum (interior)',
         comparisonTitle: 'Descriptive comparison: simulated CV vs. sensitive paper',
-        simCvRow: 'Simulated CV — interior (pass junctions)',
-        simTotalCvRow: 'Simulated CV — whole field (incl. borders)',
+        simCvRow: 'Simulated CV: interior (pass junctions)',
+        simTotalCvRow: 'Simulated CV: whole field (incl. borders)',
         paperCvRow: 'Measured CV on sensitive paper (Uniformity)',
         paperUnavailable: 'No valid reading (requires ≥ 3 cards in Uniformity)',
         comparisonNote:
-          'Purely descriptive side-by-side comparison between geometric overlap model and card variability — no automated diagnosis.',
+          'Purely descriptive side-by-side comparison between geometric overlap model and card variability, no automated diagnosis.',
       },
     },
   },

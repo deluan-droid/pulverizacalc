@@ -50,10 +50,12 @@ import {
   ISO_NOZZLE_PRESETS,
 } from '../utils/calculations';
 import {
+  comLimiar,
   formatHoursMinutes,
   formatNumber,
   parseStrictNumber,
 } from '../utils/formatting';
+import type { LimiarKey, LimiaresMap } from '../data/limiares';
 import { CroquiDimensions, CroquiSvg } from './CroquiSvg';
 import { DroneRegulatoryPanel } from './DroneRegulatoryPanel';
 import {
@@ -80,8 +82,9 @@ import {
   minutesToMinSec,
   percent_to_fraction,
   refillTimeShare,
+  fraction_to_percent,
 } from 'pulverizacalc-core';
-import { calcTireRowClearance } from '../calc';
+import { juntaNomes, mensagemBloqueio, rotuloCampo, TELA_DE_ORIGEM } from '../utils/rotulos';
 
 export interface ScreenWorkspaceProps {
   screen: Exclude<ScreenId, 'report' | 'settings' | 'sources'>;
@@ -91,6 +94,7 @@ export interface ScreenWorkspaceProps {
   errors: FieldValidationMap;
   sampleErrors: DropletSampleValidationMap;
   customNozzles: BicoCatalogo[];
+  limiares: LimiaresMap;
   showCroqui: boolean;
   showNotes: boolean;
   howCalculatedOpen: boolean;
@@ -180,6 +184,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
   errors,
   sampleErrors,
   customNozzles,
+  limiares,
   showCroqui,
   showNotes,
   howCalculatedOpen,
@@ -209,6 +214,8 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
 }) => {
   const t = TRANSLATIONS[lang];
   const screenText = t.screens[screen];
+  const bloqueioTexto = `${t.common.invalidPrompt} ${mensagemBloqueio(screen, errors, sampleErrors, lang)}`;
+  const lim = (texto: string, k: LimiarKey) => comLimiar(texto, limiares[k].valor, lang);
   const [activeFieldNum, setActiveFieldNum] = useState<number | null>(null);
   const [calView, setCalView] = useState<OrthographicView>('front');
   const [croquiIllustration, setCroquiIllustration] = useState<boolean>(false);
@@ -367,26 +374,26 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
         warns.push(t.results.calibration.warnOutsideTolerance);
       }
       const spd = parseStrictNumber(inputs.speed, lang);
-      if (spd.ok && spd.value > 14) {
-        warns.push(t.results.speedCapacity.warnHighSpeed);
+      if (spd.ok && spd.value > limiares.velocidadeAvisoKmH.valor) {
+        warns.push(lim(t.results.speedCapacity.warnHighSpeed, 'velocidadeAvisoKmH'));
       }
     }
     if (screen === 'speedCapacity' && results.speedCapacity.valid) {
-      if ((results.speedCapacity.speedKmh ?? 0) > 14) {
-        warns.push(t.results.speedCapacity.warnHighSpeed);
+      if ((results.speedCapacity.speedKmh ?? 0) > limiares.velocidadeAvisoKmH.valor) {
+        warns.push(lim(t.results.speedCapacity.warnHighSpeed, 'velocidadeAvisoKmH'));
       }
       const eff = parseStrictNumber(inputs.fieldEfficiency, lang);
-      if (eff.ok && eff.value < 55) {
-        warns.push(t.results.speedCapacity.warnLowEff);
+      if (eff.ok && eff.value < limiares.eficienciaCampoAvisoPct.valor) {
+        warns.push(lim(t.results.speedCapacity.warnLowEff, 'eficienciaCampoAvisoPct'));
       }
     }
     if (screen === 'nozzles' && results.nozzles.valid) {
       warns.push(t.results.nozzles.warnRegulationRange);
       if (results.nozzles.needsReplacement) {
-        warns.push(t.results.nozzles.warnReplace);
+        warns.push(lim(t.results.nozzles.warnReplace, 'coletaBicoAmareloPct'));
       }
       if (results.nozzles.possibleClog) {
-        warns.push(t.results.nozzles.warnClog);
+        warns.push(lim(t.results.nozzles.warnClog, 'coletaBicoAmareloPct'));
       }
       if (!results.nozzles.isExactSpacingMatch) {
         warns.push(t.results.nozzles.warnSpacingMismatch);
@@ -406,26 +413,28 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
       }
     }
     if (screen === 'operationSim' && results.operationSim.valid) {
-      if ((results.operationSim.autonomyTimePerTankMin ?? 999) < 20) {
-        warns.push(t.results.operationSim.warnLowAutonomy);
+      const autMin = results.operationSim.autonomyTimePerTankMin;
+      if (autMin !== null && autMin < limiares.autonomiaTanqueAvisoMin.valor) {
+        warns.push(lim(t.results.operationSim.warnLowAutonomy, 'autonomiaTanqueAvisoMin'));
       }
       const totalH = results.operationSim.totalTimeHours ?? 0;
       const refillH = results.operationSim.refillTotalTimeHours ?? 0;
-      if (totalH > 0 && refillTimeShare(refillH, totalH) > 0.35) {
-        warns.push(t.results.operationSim.warnHighDowntime);
+      if (totalH > 0 && fraction_to_percent(refillTimeShare(refillH, totalH)) > limiares.recargaParcelaMaxPct.valor) {
+        warns.push(lim(t.results.operationSim.warnHighDowntime, 'recargaParcelaMaxPct'));
       }
     }
     if (screen === 'droneSprayer' && results.droneSprayer.valid) {
       const vol = parseStrictNumber(inputs.droneTargetVolume, lang);
-      if (vol.ok && vol.value < 10) {
-        warns.push(t.results.droneSprayer.warnLowVolume);
+      if (vol.ok && vol.value < limiares.droneVolumeAvisoLHa.valor) {
+        warns.push(lim(t.results.droneSprayer.warnLowVolume, 'droneVolumeAvisoLHa'));
       }
       const spd = parseStrictNumber(inputs.droneSpeed, lang);
-      if (spd.ok && spd.value > 30) {
-        warns.push(t.results.droneSprayer.warnHighSpeed);
+      if (spd.ok && spd.value > limiares.droneVelocidadeAvisoKmH.valor) {
+        warns.push(lim(t.results.droneSprayer.warnHighSpeed, 'droneVelocidadeAvisoKmH'));
       }
-      if ((results.droneSprayer.sprayTimePerTankMin ?? 999) < 8) {
-        warns.push(t.results.droneSprayer.warnShortTankTime);
+      const tTanque = results.droneSprayer.sprayTimePerTankMin;
+      if (tTanque !== null && tTanque < limiares.droneTempoTanqueAvisoMin.valor) {
+        warns.push(lim(t.results.droneSprayer.warnShortTankTime, 'droneTempoTanqueAvisoMin'));
       }
     }
     return warns;
@@ -443,7 +452,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
             formula: 'V = (q × 600) / (v × e)',
             substitution: res.valid
               ? `V = (${fmtRaw('nozzleFlow', 2)} × 600) / (${fmtRaw('speed', 2)} × ${fmtRaw('nozzleSpacing', 2)}) = ${f(res.actualVolume, 1)} L/ha`
-              : '—',
+              : '-',
           },
           {
             formula:
@@ -452,7 +461,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                 : 'Deviation (%) = ((V − V_target) / V_target) × 100',
             substitution: res.valid
               ? `((${f(res.actualVolume, 1)} − ${fmtRaw('targetVolume', 1)}) / ${fmtRaw('targetVolume', 1)}) × 100 = ${f(res.deviationPct, 1, { signed: true })}%`
-              : '—',
+              : '-',
           },
           {
             formula:
@@ -461,7 +470,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                 : 'q_req = (V_target × v × e) / 600',
             substitution: res.valid
               ? `q_req = (${fmtRaw('targetVolume', 1)} × ${fmtRaw('speed', 2)} × ${fmtRaw('nozzleSpacing', 2)}) / 600 = ${f(res.requiredNozzleFlow, 2)} L/min`
-              : '—',
+              : '-',
           },
         ];
       }
@@ -477,7 +486,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                 : 'v (m/s) = d / t_avg   |   v (km/h) = (d / t_avg) × 3.6',
             substitution: res.valid
               ? `v = ${fmtRaw('distance', 1)} / ${f(res.avgTimeSec, 2)} = ${f(res.speedMs, 2)} m/s → ${f(res.speedKmh, 2)} km/h`
-              : '—',
+              : '-',
           },
           {
             formula:
@@ -486,7 +495,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                 : 'Ce = (v × W × Ef) / 10   [Ef = Ef% / 100]',
             substitution: res.valid
               ? `Ce = (${f(res.speedKmh, 2)} × ${fmtRaw('boomWidth', 1)} × ${f(effDec, 2)}) / 10 = ${f(res.effectiveCapacity, 2)} ha/h`
-              : '—',
+              : '-',
           },
           {
             formula:
@@ -495,7 +504,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                 : 'Time/ha = 60 / Ce   |   8 h Area = Ce × 8',
             substitution: res.valid
               ? `60 / ${f(res.effectiveCapacity, 2)} = ${f(res.timePerHaMin, 2)} min/ha   |   ${f(res.effectiveCapacity, 2)} × 8 = ${f(res.areaIn8h, 1)} ha`
-              : '—',
+              : '-',
           },
         ];
       }
@@ -509,7 +518,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                 : 'q_req = (V_target × v × e) / 600   |   n = W / e   |   Q_boom = q_req × n',
             substitution: res.valid
               ? `q_req = ${f(res.requiredFlowPerNozzle, 2)} L/min   |   n = ${f(res.nozzleCount, 0)}   |   Q = ${f(res.totalBoomFlow, 1)} L/min`
-              : '—',
+              : '-',
           },
           {
             formula:
@@ -518,7 +527,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                 : 'q_nom_corr = q_nom × √(P_work / P_ref)   |   P_req = P_work × (q_req / q_nom_corr)²',
             substitution: res.valid
               ? `q_nom_corr = ${f(res.correctedNominalFlow, 2)} L/min   |   P_nec = ${f(res.requiredPressure, 2)} bar`
-              : '—',
+              : '-',
           },
           {
             formula:
@@ -527,7 +536,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                 : 'Wear (%) = ((q_measured − q_nom_corr) / q_nom_corr) × 100',
             substitution: res.valid
               ? `((${fmtRaw('measuredNozzleFlow', 2)} − ${f(res.correctedNominalFlow, 2)}) / ${f(res.correctedNominalFlow, 2)}) × 100 = ${f(res.wearPct, 1, { signed: true })}%`
-              : '—',
+              : '-',
           },
         ];
       }
@@ -541,7 +550,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                 : 'V_usable = Cap × (Util% / 100)   |   Mix = Vol × Area   |   Loads = Mix / V_usable',
             substitution: res.valid
               ? `V_útil = ${f(res.usableTankVolume, 0)} L   |   Calda = ${f(res.totalSprayMix, 1, { trimTrailingZeros: true })} L   |   Cargas = ${f(res.exactLoads, 2)}`
-              : '—',
+              : '-',
           },
           {
             formula:
@@ -550,7 +559,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                 : 'Water = Mix − Σ(Liquids); Solids (kg/ha, g/ha) do not displace water volume',
             substitution: res.valid
               ? `${f(res.totalWater, 1, { trimTrailingZeros: true })} L (${lang === 'pt' ? 'cheio:' : 'full:'} ${f(res.waterPerFullTank, 2)} L)`
-              : '—',
+              : '-',
           },
         ];
       }
@@ -564,7 +573,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                 : 'Tw by psychrometry (FAO-56) with altitude-based P(h); ΔT = T - Tw',
             substitution: res.valid
               ? `P = ${f(res.pressureKpa, 2)} kPa   |   Tw = ${f(res.wetBulbTemp, 2)} °C   |   ΔT = ${f(res.deltaT, 2)} °C`
-              : '—',
+              : '-',
           },
         ];
       }
@@ -579,7 +588,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                 : 'Mix = Vol × Area   |   Refills = ⌈Mix / Cap⌉ − 1   |   T_total = Area/Ce + (Refills×t/60)',
             substitution: res.valid
               ? `${f(res.totalSprayMix, 0)} L   |   ${f(res.refillStops, 0)} paradas   |   ${f(res.totalTimeHours, 2)} h`
-              : '—',
+              : '-',
           },
           {
             formula:
@@ -589,7 +598,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
             substitution:
               res.valid && hm && hm.valid
                 ? `Passo grade = ${f(hm.dxStepM, 3)} m   |   Média = ${f(hm.meanPct, 1)}%   |   CV interior = ${f(hm.cvPct, 1)}%   |   CV talhão = ${f(hm.totalCvPct, 1)}%`
-                : '—',
+                : '-',
           },
         ];
       }
@@ -603,7 +612,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                 : 'Q_tot = (V × v × W) / 600   |   Ct = (v × W) / 10   |   v_max = (600 × Q_max)/(V × W)',
             substitution: res.valid
               ? `Q = ${f(res.totalRequiredFlow, 2)} L/min   |   Ct = ${f(res.theoreticalCapacity, 2)} ha/h   |   v_max = ${f(res.maxSpeedKmh, 1)} km/h`
-              : '—',
+              : '-',
           },
         ];
       }
@@ -615,7 +624,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
             formula: 'Densidade_i = Contagem_i / Área_i   |   CV(%) = (s_{n-1} / Média) × 100',
             substitution: res.valid
               ? `${lang === 'pt' ? 'Média' : 'Mean'} = ${f(res.densityMean, 1)} ${unitD}   |   CV = ${res.densityCvPct !== null ? `${f(res.densityCvPct, 1)}%` : 'n < 3'}`
-              : '—',
+              : '-',
           },
         ];
       }
@@ -629,7 +638,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
     switch (screen) {
       case 'calibration': {
         const res = results.calibration;
-        if (!res.valid) return <EmptyResultPrompt text={t.common.invalidPrompt} />;
+        if (!res.valid) return <EmptyResultPrompt text={bloqueioTexto} />;
         return (
           <div className="space-y-3">
             <div className="p-3.5 bg-[#F6F6F8] border border-[#E2E2E8] rounded-[2px] flex items-center justify-between gap-4 flex-wrap">
@@ -643,13 +652,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                 </div>
               </div>
               <SemaforoBadge
-                nivel={
-                  Math.abs(res.deviationPct ?? 0) <= 5
-                    ? 'verde'
-                    : Math.abs(res.deviationPct ?? 0) <= 10
-                      ? 'amarelo'
-                      : 'vermelho'
-                }
+                nivel={res.nivel ?? 'vermelho'}
                 label={
                   res.withinTolerance
                     ? t.results.calibration.withinTolerance
@@ -693,7 +696,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
 
       case 'speedCapacity': {
         const res = results.speedCapacity;
-        if (!res.valid) return <EmptyResultPrompt text={t.common.invalidPrompt} />;
+        if (!res.valid) return <EmptyResultPrompt text={bloqueioTexto} />;
         return (
           <div className="space-y-3">
             <div className="grid grid-cols-2 gap-3">
@@ -742,13 +745,13 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
 
       case 'nozzles': {
         const res = results.nozzles;
-        if (!res.valid) return <EmptyResultPrompt text={t.common.invalidPrompt} />;
+        if (!res.valid) return <EmptyResultPrompt text={bloqueioTexto} />;
         const wearStatusText = res.needsReplacement
-          ? t.results.nozzles.statusReplace
+          ? lim(t.results.nozzles.statusReplace, 'coletaBicoAmareloPct')
           : res.possibleClog
-            ? t.results.nozzles.statusClog
+            ? lim(t.results.nozzles.statusClog, 'coletaBicoAmareloPct')
             : t.results.nozzles.statusOk;
-        const regOutOf5 = Math.abs(res.regulationDeviationPct ?? 0) > 5;
+        const regOutOf5 = Math.abs(res.regulationDeviationPct ?? 0) > limiares.regulacaoDesvioAvisoPct.valor;
         const reqPsi =
           res.requiredPressure !== null
             ? barToPsi(res.requiredPressure)
@@ -794,7 +797,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                   value={
                     res.rowsCoveredByBoom !== null
                       ? `${f(res.rowsCoveredByBoom, 1, { trimTrailingZeros: true })} ${t.results.nozzles.rowsUnit}`
-                      : '—'
+                      : '-'
                   }
                 />
               </div>
@@ -856,7 +859,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
 
       case 'dilutionTank': {
         const res = results.dilutionTank;
-        if (!res.valid) return <EmptyResultPrompt text={t.common.invalidPrompt} />;
+        if (!res.valid) return <EmptyResultPrompt text={bloqueioTexto} />;
         const prodUnit =
           res.doseUnit === 'L/ha'
             ? 'L'
@@ -919,7 +922,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
               />
               <ResultRow
                 label={t.results.dilutionTank.tankLoads}
-                value={`${f(res.exactLoads, 2)} — ${tanksDesc}`}
+                value={`${f(res.exactLoads, 2)}: ${tanksDesc}`}
               />
               <ResultRow
                 label={t.results.dilutionTank.productPerFullTank}
@@ -962,8 +965,8 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                 <div className="px-3 py-1.5 bg-[#F6F6F8] border-b border-[#E2E2E8] text-[11px] font-semibold text-[#1A1A1A] flex justify-between">
                   <span>
                     {lang === 'pt'
-                      ? 'Discriminação por produto na calda (1–8)'
-                      : 'Per-product tank-mix breakdown (1–8)'}
+                      ? 'Discriminação por produto na calda (1-8)'
+                      : 'Per-product tank-mix breakdown (1-8)'}
                   </span>
                   <span className="tabular-nums text-[#555562]">
                     {lang === 'pt' ? 'Líquidos:' : 'Liquids:'}{' '}
@@ -995,7 +998,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                           <td className="py-1 px-2 text-right tabular-nums">
                             {res.hasPartialLoad
                               ? `${f(p.naUltimaCarga, 2)} ${outUnit}`
-                              : '—'}
+                              : '-'}
                           </td>
                           <td className="py-1 px-2 text-right tabular-nums font-semibold">
                             {f(p.total, 2)} {outUnit}
@@ -1023,7 +1026,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
       case 'weatherDeltaT': {
         const res = results.weatherDeltaT;
         if (!res.valid || !res.bandStatus || !res.parametroAlertas)
-          return <EmptyResultPrompt text={t.common.invalidPrompt} />;
+          return <EmptyResultPrompt text={bloqueioTexto} />;
 
         const pa = res.parametroAlertas;
         const weatherAlerts = [
@@ -1108,7 +1111,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
 
       case 'operationSim': {
         const res = results.operationSim;
-        if (!res.valid) return <EmptyResultPrompt text={t.common.invalidPrompt} />;
+        if (!res.valid) return <EmptyResultPrompt text={bloqueioTexto} />;
         const refillDesc = t.results.operationSim.refillsDetail
           .replace('{stops}', f(res.refillStops, 0))
           .replace('{total}', f(res.totalLoads, 0));
@@ -1163,6 +1166,21 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
               />
             </div>
 
+            {res.heatmapFaltam.length > 0 && (
+              <div className="p-3 bg-[#F6F6F8] border border-[#E2E2E8] rounded-[2px] text-xs text-[#555562]">
+                {lang === 'pt'
+                  ? `Mapa de uniformidade bloqueado: preencha ${juntaNomes(res.heatmapFaltam.map((k) => `${rotuloCampo(k, lang)} (tela ${t.screens[TELA_DE_ORIGEM[k] ?? 'calibration'].title})`), lang)}.`
+                  : `Uniformity map blocked: fill in ${juntaNomes(res.heatmapFaltam.map((k) => `${rotuloCampo(k, lang)} (${t.screens[TELA_DE_ORIGEM[k] ?? 'calibration'].title} screen)`), lang)}.`}
+              </div>
+            )}
+            {res.heatmapEntradas && (
+              <div className="text-[11px] text-[#555562]">
+                {lang === 'pt'
+                  ? `Entradas do mapa vindas de outras telas: espaçamento entre bicos ${f(res.heatmapEntradas.nozzleSpacingM, 2)} m e altura da barra ${f(res.heatmapEntradas.boomHeightM, 2)} m (tela ${t.screens.calibration.title}); largura da barra ${f(res.heatmapEntradas.boomWidthM, 1)} m (tela ${t.screens.speedCapacity.title}); ângulo do leque ${f(res.heatmapEntradas.fanAngleDeg, 0)}° (${t.screens.calibration.title}).`
+                  : `Map inputs taken from other screens: nozzle spacing ${f(res.heatmapEntradas.nozzleSpacingM, 2)} m and boom height ${f(res.heatmapEntradas.boomHeightM, 2)} m (${t.screens.calibration.title} screen); boom width ${f(res.heatmapEntradas.boomWidthM, 1)} m (${t.screens.speedCapacity.title} screen); fan angle ${f(res.heatmapEntradas.fanAngleDeg, 0)}° (${t.screens.calibration.title}).`}
+              </div>
+            )}
+
             {res.heatmap && res.heatmap.valid && (
               <OperationHeatmap
                 lang={lang}
@@ -1177,7 +1195,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
 
       case 'droneSprayer': {
         const res = results.droneSprayer;
-        if (!res.valid) return <EmptyResultPrompt text={t.common.invalidPrompt} />;
+        if (!res.valid) return <EmptyResultPrompt text={bloqueioTexto} />;
         const flightTime = minutesToMinSec(res.sprayTimePerTankMin ?? 0);
         const minSecStr = `${flightTime.min} min ${String(flightTime.sec).padStart(2, '0')} s`;
 
@@ -1235,7 +1253,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
 
       case 'dropletUniformity': {
         const res = results.dropletUniformity;
-        if (!res.valid) return <EmptyResultPrompt text={t.common.invalidPrompt} />;
+        if (!res.valid) return <EmptyResultPrompt text={bloqueioTexto} />;
         const du = t.results.dropletUniformity;
         const unitD = du.densityUnit;
 
@@ -1247,7 +1265,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
           dec = 2
         ) => {
           if (res.sampleCount < 2) return du.requiresTwoSamples;
-          if (sd === null) return '—';
+          if (sd === null) return '-';
           return {
             sdText: `${f(sd, dec)} ${unit}`,
             cvText:
@@ -1255,7 +1273,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                 ? `${f(cv, 1)}%`
                 : mean === 0
                   ? du.cvZeroMeanNote
-                  : '—',
+                  : '-',
           };
         };
 
@@ -1297,8 +1315,8 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                   {res.densityCvPct !== null
                     ? `${f(res.densityCvPct, 1)}%`
                     : lang === 'pt'
-                      ? '— (req. ≥ 3)'
-                      : '— (req. ≥ 3)'}
+                      ? '- (req. ≥ 3)'
+                      : '- (req. ≥ 3)'}
                 </div>
               </div>
               <div className="p-3 bg-[#F6F6F8] border border-[#E2E2E8] rounded-[2px] col-span-2 sm:col-span-1">
@@ -1336,8 +1354,8 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                     res.densityCvPct !== null
                       ? `${f(res.densityCvPct, 1)}%`
                       : lang === 'pt'
-                        ? '— (req. ≥ 3 amostras)'
-                        : '— (req. ≥ 3 samples)'
+                        ? '- (req. ≥ 3 amostras)'
+                        : '- (req. ≥ 3 samples)'
                   }
                 />
                 <ResultRow
@@ -1347,7 +1365,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                       ? `${f(res.coverageCvPct, 1)}%`
                       : typeof cDisp === 'string'
                         ? cDisp
-                        : '—'
+                        : '-'
                   })`}
                 />
               </div>
@@ -1402,6 +1420,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
       pBoomH.ok && pPlantH.ok ? boomHeightAboveGround_m(pBoomH.value, pPlantH.value) : null;
 
     return {
+      tireClearance: results.tireClearance.ok ? results.tireClearance.resultado : null,
       equipmentType: inputs.sprayerEquipment,
       speedKmh:
         speedNum !== null ? `${formatNumber(speedNum, lang, 1)} km/h` : undefined,
@@ -1478,24 +1497,18 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
   const groundHCombined =
     boomHVal.ok && plantHVal.ok ? boomHeightAboveGround_m(boomHVal.value, plantHVal.value) : null;
 
-  const tireClearanceAnalysis = (() => {
-    if (screen !== 'calibration' && screen !== 'nozzles') return null;
-    const rSpc = croquiDimensions.rowSpacingNum ?? 0.5;
-    const trkW = croquiDimensions.trackWidthNum ?? 2.8;
-    const rawTw =
-      croquiDimensions.tireWidthNum != null
-        ? inputs.tireWidthUnit === 'cm'
-          ? lengthCm_to_m(croquiDimensions.tireWidthNum)
-          : croquiDimensions.tireWidthNum
-        : inputs.sprayerEquipment === 'mountedTractor'
-          ? 0.42
-          : 0.38;
-    return calcTireRowClearance({
-      rowSpacingM: rSpc,
-      trackWidthM: trkW,
-      tireWidthM: rawTw,
-    });
-  })();
+  // Folga pneu x linha: um só resultado (results.tireClearance), sem valor padrão.
+  const mostraFolga = screen === 'calibration' || screen === 'nozzles';
+  const tireClearanceAnalysis =
+    mostraFolga && results.tireClearance.ok ? results.tireClearance.resultado : null;
+  const tireBloqueada = mostraFolga && !results.tireClearance.ok ? results.tireClearance.faltam : null;
+  const tireBloqueioNode = tireBloqueada ? (
+    <div className="mt-2.5 p-2.5 bg-[#FAFAFC] border border-[#E2E2E8] rounded-[2px] text-[11px] text-[#555562]">
+      {lang === 'pt'
+        ? `Folga pneu x linha bloqueada: preencha ${juntaNomes(tireBloqueada.map((k) => rotuloCampo(k, lang)), lang)}.`
+        : `Tire to row clearance blocked: fill in ${juntaNomes(tireBloqueada.map((k) => rotuloCampo(k, lang)), lang)}.`}
+    </div>
+  ) : null;
 
   return (
     <div className="flex-1 min-h-0 flex flex-col overflow-hidden bg-[#F6F6F8]">
@@ -1693,6 +1706,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                   />
                 )}
 
+                {tireBloqueioNode}
                 {tireClearanceAnalysis && (
                   <div className="mt-2.5 p-2.5 bg-[#FAFAFC] border border-[#E2E2E8] rounded-[2px] text-[11px] space-y-1.5">
                     <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -2542,8 +2556,8 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                   <div className="flex items-center justify-between gap-2">
                     <label className="text-[11px] font-medium text-[#3F3F46]">
                       {lang === 'pt'
-                        ? 'Volume útil do tanque (50–100%)'
-                        : 'Usable tank volume (50–100%)'}
+                        ? 'Volume útil do tanque (50-100%)'
+                        : 'Usable tank volume (50-100%)'}
                     </label>
                     <div className="flex items-center gap-1">
                       <input
@@ -2704,7 +2718,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                         type="text"
                         inputMode="decimal"
                         value={inputs.rainForecastHours}
-                        placeholder="—"
+                        placeholder="-"
                         onChange={(e) =>
                           onChangeInput('rainForecastHours', e.target.value)
                         }
@@ -2719,7 +2733,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                         type="text"
                         inputMode="decimal"
                         value={inputs.rainFreeLabelHours}
-                        placeholder="—"
+                        placeholder="-"
                         onChange={(e) =>
                           onChangeInput('rainFreeLabelHours', e.target.value)
                         }
@@ -2807,7 +2821,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                     )}
                   </select>
                   <FerramentasProPanel lang={lang} />
-                  <RegistroOperacaoPanel />
+                  <RegistroOperacaoPanel lang={lang} deltaT={results.weatherDeltaT.valid ? results.weatherDeltaT.deltaT : null} />
                 </div>
               )}
 
@@ -3050,7 +3064,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                         type="text"
                         inputMode="decimal"
                         value={inputs.uniformityTargetDensity}
-                        placeholder="—"
+                        placeholder="-"
                         onChange={(e) =>
                           onChangeInput('uniformityTargetDensity', e.target.value)
                         }
@@ -3065,7 +3079,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                         type="text"
                         inputMode="decimal"
                         value={inputs.uniformityTargetCoverage}
-                        placeholder="—"
+                        placeholder="-"
                         onChange={(e) =>
                           onChangeInput('uniformityTargetCoverage', e.target.value)
                         }
@@ -3181,7 +3195,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                   <span>{t.common.howCalculatedTitle}</span>
                 </span>
                 <span className="text-[11px] text-[#6E6E7A] truncate max-w-[260px]">
-                  {screenText.formulaRef.split('—')[0].trim()}
+                  {screenText.formulaRef.split('-')[0].trim()}
                 </span>
               </button>
 
@@ -3400,6 +3414,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                     dimensions={croquiDimensions}
                     className="w-full h-auto max-h-[68vh] block select-none bg-[#FAFAFC] border border-[#E2E2E8] rounded-[2px]"
                   />
+                  {tireBloqueioNode}
                   {tireClearanceAnalysis && (
                     <div className="p-2.5 bg-[#FFFFFF] border border-[#E2E2E8] rounded-[2px] text-[11px] flex flex-wrap items-center justify-between gap-2">
                       <div className="text-[#3F3F46]">

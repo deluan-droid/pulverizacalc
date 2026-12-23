@@ -18,7 +18,7 @@ export const CATALOGO_TEEJET_AIXR: BicoCatalogo[] = [
     observacoes: 'Classe ISO 25358 e vazão com água a 21 °C, conforme página oficial TeeJet.',
     fonteId: 'F-TEEJET-AIXR',
     fonteDetalhe: {
-      documento: 'TeeJet AIXR — Droplet Size and Application Rate',
+      documento: 'TeeJet AIXR: Droplet Size and Application Rate',
       url: 'https://www.teejet.com/en-gb/spray-application-products/spray-product-type/spray-tips/aixr',
       dataColeta: '2026-12-20',
       licenca: 'confirmar autorização antes de distribuição pública ampla',
@@ -38,7 +38,7 @@ export const CATALOGO_TEEJET_AIXR: BicoCatalogo[] = [
     observacoes: 'Classe ISO 25358 e vazão com água a 21 °C, conforme página oficial TeeJet.',
     fonteId: 'F-TEEJET-AIXR',
     fonteDetalhe: {
-      documento: 'TeeJet AIXR — Droplet Size and Application Rate',
+      documento: 'TeeJet AIXR: Droplet Size and Application Rate',
       url: 'https://www.teejet.com/en-gb/spray-application-products/spray-product-type/spray-tips/aixr',
       dataColeta: '2026-12-20',
       licenca: 'confirmar autorização antes de distribuição pública ampla',
@@ -58,7 +58,7 @@ export const CATALOGO_TEEJET_AIXR: BicoCatalogo[] = [
     observacoes: 'Classe ISO 25358 e vazão com água a 21 °C, conforme página oficial TeeJet.',
     fonteId: 'F-TEEJET-AIXR',
     fonteDetalhe: {
-      documento: 'TeeJet AIXR — Droplet Size and Application Rate',
+      documento: 'TeeJet AIXR: Droplet Size and Application Rate',
       url: 'https://www.teejet.com/en-gb/spray-application-products/spray-product-type/spray-tips/aixr',
       dataColeta: '2026-12-20',
       licenca: 'confirmar autorização antes de distribuição pública ampla',
@@ -78,7 +78,7 @@ export const CATALOGO_TEEJET_AIXR: BicoCatalogo[] = [
     observacoes: 'Classe ISO 25358 e vazão com água a 21 °C, conforme página oficial TeeJet.',
     fonteId: 'F-TEEJET-AIXR',
     fonteDetalhe: {
-      documento: 'TeeJet AIXR — Droplet Size and Application Rate',
+      documento: 'TeeJet AIXR: Droplet Size and Application Rate',
       url: 'https://www.teejet.com/en-gb/spray-application-products/spray-product-type/spray-tips/aixr',
       dataColeta: '2026-12-20',
       licenca: 'confirmar autorização antes de distribuição pública ampla',
@@ -98,7 +98,7 @@ export const CATALOGO_TEEJET_AIXR: BicoCatalogo[] = [
     observacoes: 'Classe ISO 25358 e vazão com água a 21 °C, conforme página oficial TeeJet.',
     fonteId: 'F-TEEJET-AIXR',
     fonteDetalhe: {
-      documento: 'TeeJet AIXR — Droplet Size and Application Rate',
+      documento: 'TeeJet AIXR: Droplet Size and Application Rate',
       url: 'https://www.teejet.com/en-gb/spray-application-products/spray-product-type/spray-tips/aixr',
       dataColeta: '2026-12-20',
       licenca: 'confirmar autorização antes de distribuição pública ampla',
@@ -118,7 +118,7 @@ export const CATALOGO_TEEJET_AIXR: BicoCatalogo[] = [
     observacoes: 'Classe ISO 25358 e vazão com água a 21 °C, conforme página oficial TeeJet.',
     fonteId: 'F-TEEJET-AIXR',
     fonteDetalhe: {
-      documento: 'TeeJet AIXR — Droplet Size and Application Rate',
+      documento: 'TeeJet AIXR: Droplet Size and Application Rate',
       url: 'https://www.teejet.com/en-gb/spray-application-products/spray-product-type/spray-tips/aixr',
       dataColeta: '2026-12-20',
       licenca: 'confirmar autorização antes de distribuição pública ampla',
@@ -138,7 +138,7 @@ export const CATALOGO_TEEJET_AIXR: BicoCatalogo[] = [
     observacoes: 'Classe ISO 25358 e vazão com água a 21 °C, conforme página oficial TeeJet.',
     fonteId: 'F-TEEJET-AIXR',
     fonteDetalhe: {
-      documento: 'TeeJet AIXR — Droplet Size and Application Rate',
+      documento: 'TeeJet AIXR: Droplet Size and Application Rate',
       url: 'https://www.teejet.com/en-gb/spray-application-products/spray-product-type/spray-tips/aixr',
       dataColeta: '2026-12-20',
       licenca: 'confirmar autorização antes de distribuição pública ampla',
@@ -158,7 +158,7 @@ export const CATALOGO_TEEJET_AIXR: BicoCatalogo[] = [
     observacoes: 'Classe ISO 25358 e vazão com água a 21 °C, conforme página oficial TeeJet.',
     fonteId: 'F-TEEJET-AIXR',
     fonteDetalhe: {
-      documento: 'TeeJet AIXR — Droplet Size and Application Rate',
+      documento: 'TeeJet AIXR: Droplet Size and Application Rate',
       url: 'https://www.teejet.com/en-gb/spray-application-products/spray-product-type/spray-tips/aixr',
       dataColeta: '2026-12-20',
       licenca: 'confirmar autorização antes de distribuição pública ampla',
@@ -178,7 +178,7 @@ export const CATALOGO_TEEJET_AIXR: BicoCatalogo[] = [
     observacoes: 'Classe ISO 25358 e vazão com água a 21 °C, conforme página oficial TeeJet.',
     fonteId: 'F-TEEJET-AIXR',
     fonteDetalhe: {
-      documento: 'TeeJet AIXR — Droplet Size and Application Rate',
+      documento: 'TeeJet AIXR: Droplet Size and Application Rate',
       url: 'https://www.teejet.com/en-gb/spray-application-products/spray-product-type/spray-tips/aixr',
       dataColeta: '2026-12-20',
       licenca: 'confirmar autorização antes de distribuição pública ampla',

@@ -1,3 +1,4 @@
+import { decimaisPt } from '../utils/formatting';
 import {
   edgeVsCenter,
   fraction_to_percent,
@@ -123,7 +124,7 @@ export function avaliarSemaforosPapel(params: {
           densitySemaforo = {
             nivel: 'vermelho',
             codigo: 'R7-DENS',
-            texto: `Densidade média ${densityMean.toFixed(1)} gotas/cm² abaixo do mínimo de referência (${faixa.min}) para ${faixa.labelPt}.`,
+            texto: decimaisPt(`Densidade média ${densityMean.toFixed(1)} gotas/cm² abaixo do mínimo de referência (${faixa.min}) para ${faixa.labelPt}.`),
             textoEn: `Mean density ${densityMean.toFixed(1)} drops/cm² below reference minimum (${faixa.min}) for ${faixa.labelEn}.`,
             fonteId: faixa.fonteId,
           };
@@ -131,7 +132,7 @@ export function avaliarSemaforosPapel(params: {
           densitySemaforo = {
             nivel: 'verde',
             codigo: 'R7-DENS-OK',
-            texto: `Densidade média ${densityMean.toFixed(1)} gotas/cm² atende à referência (≥ ${faixa.min}) para ${faixa.labelPt}.`,
+            texto: decimaisPt(`Densidade média ${densityMean.toFixed(1)} gotas/cm² atende à referência (≥ ${faixa.min}) para ${faixa.labelPt}.`),
             textoEn: `Mean density ${densityMean.toFixed(1)} drops/cm² meets reference (≥ ${faixa.min}) for ${faixa.labelEn}.`,
             fonteId: faixa.fonteId,
           };
@@ -141,7 +142,7 @@ export function avaliarSemaforosPapel(params: {
           densitySemaforo = {
             nivel: 'vermelho',
             codigo: 'R7-DENS',
-            texto: `Densidade média ${densityMean.toFixed(1)} gotas/cm² abaixo do mínimo de referência (${faixa.min}) para ${faixa.labelPt}.`,
+            texto: decimaisPt(`Densidade média ${densityMean.toFixed(1)} gotas/cm² abaixo do mínimo de referência (${faixa.min}) para ${faixa.labelPt}.`),
             textoEn: `Mean density ${densityMean.toFixed(1)} drops/cm² below reference minimum (${faixa.min}) for ${faixa.labelEn}.`,
             fonteId: faixa.fonteId,
           };
@@ -149,15 +150,15 @@ export function avaliarSemaforosPapel(params: {
           densitySemaforo = {
             nivel: 'amarelo',
             codigo: 'R7-DENS-MOD',
-            texto: `Densidade média ${densityMean.toFixed(1)} gotas/cm² na faixa intermediária (${faixa.min}–${faixa.max}) para ${faixa.labelPt}.`,
-            textoEn: `Mean density ${densityMean.toFixed(1)} drops/cm² in intermediate band (${faixa.min}–${faixa.max}) for ${faixa.labelEn}.`,
+            texto: decimaisPt(`Densidade média ${densityMean.toFixed(1)} gotas/cm² na faixa intermediária (${faixa.min}-${faixa.max}) para ${faixa.labelPt}.`),
+            textoEn: `Mean density ${densityMean.toFixed(1)} drops/cm² in intermediate band (${faixa.min}-${faixa.max}) for ${faixa.labelEn}.`,
             fonteId: faixa.fonteId,
           };
         } else {
           densitySemaforo = {
             nivel: 'verde',
             codigo: 'R7-DENS-OK',
-            texto: `Densidade média ${densityMean.toFixed(1)} gotas/cm² ≥ ${faixa.max} gotas/cm² (${faixa.labelPt}).`,
+            texto: decimaisPt(`Densidade média ${densityMean.toFixed(1)} gotas/cm² ≥ ${faixa.max} gotas/cm² (${faixa.labelPt}).`),
             textoEn: `Mean density ${densityMean.toFixed(1)} drops/cm² ≥ ${faixa.max} drops/cm² (${faixa.labelEn}).`,
             fonteId: faixa.fonteId,
           };
@@ -168,7 +169,7 @@ export function avaliarSemaforosPapel(params: {
         densitySemaforo = {
           nivel: 'amarelo',
           codigo: 'R7-DENS-USER',
-          texto: `Densidade média ${densityMean.toFixed(1)} gotas/cm² abaixo da meta informada (${targetDensityUser.toFixed(1)}).`,
+          texto: decimaisPt(`Densidade média ${densityMean.toFixed(1)} gotas/cm² abaixo da meta informada (${targetDensityUser.toFixed(1)}).`),
           textoEn: `Mean density ${densityMean.toFixed(1)} drops/cm² below user target (${targetDensityUser.toFixed(1)}).`,
           fonteId: 'F-EMB38',
         };
@@ -176,7 +177,7 @@ export function avaliarSemaforosPapel(params: {
         densitySemaforo = {
           nivel: 'verde',
           codigo: 'R7-DENS-USER-OK',
-          texto: `Densidade média ${densityMean.toFixed(1)} gotas/cm² atende à meta informada (${targetDensityUser.toFixed(1)}).`,
+          texto: decimaisPt(`Densidade média ${densityMean.toFixed(1)} gotas/cm² atende à meta informada (${targetDensityUser.toFixed(1)}).`),
           textoEn: `Mean density ${densityMean.toFixed(1)} drops/cm² meets user target (${targetDensityUser.toFixed(1)}).`,
           fonteId: 'F-EMB38',
         };
@@ -192,7 +193,7 @@ export function avaliarSemaforosPapel(params: {
       cvSemaforo = {
         nivel: 'verde',
         codigo: 'R7-CV-OK',
-        texto: `CV de ${densityCvPct.toFixed(1)}% dentro da faixa uniforme de campo (≤ ${cvVerde}%).`,
+        texto: decimaisPt(`CV de ${densityCvPct.toFixed(1)}% dentro da faixa uniforme de campo (≤ ${cvVerde}%).`),
         textoEn: `CV of ${densityCvPct.toFixed(1)}% within uniform field band (≤ ${cvVerde}%).`,
         fonteId: 'F-AGROSCOPE',
       };
@@ -200,15 +201,15 @@ export function avaliarSemaforosPapel(params: {
       cvSemaforo = {
         nivel: 'amarelo',
         codigo: 'R7-CV-MOD',
-        texto: `CV de ${densityCvPct.toFixed(1)}% em faixa intermediária (${cvVerde}–${cvAmarelo}%).`,
-        textoEn: `CV of ${densityCvPct.toFixed(1)}% in intermediate band (${cvVerde}–${cvAmarelo}%).`,
+        texto: decimaisPt(`CV de ${densityCvPct.toFixed(1)}% em faixa intermediária (${cvVerde}-${cvAmarelo}%).`),
+        textoEn: `CV of ${densityCvPct.toFixed(1)}% in intermediate band (${cvVerde}-${cvAmarelo}%).`,
         fonteId: 'F-AGROSCOPE',
       };
     } else {
       cvSemaforo = {
         nivel: 'vermelho',
         codigo: 'R7-CV-HIGH',
-        texto: `CV de ${densityCvPct.toFixed(1)}% indica distribuição desuniforme (> ${cvAmarelo}%).`,
+        texto: decimaisPt(`CV de ${densityCvPct.toFixed(1)}% indica distribuição desuniforme (> ${cvAmarelo}%).`),
         textoEn: `CV of ${densityCvPct.toFixed(1)}% indicates uneven distribution (> ${cvAmarelo}%).`,
         fonteId: 'F-ISO16122',
       };
@@ -223,7 +224,7 @@ export function avaliarSemaforosPapel(params: {
       coverageAlertas.push({
         nivel: 'vermelho',
         codigo: 'COV-SAT',
-        texto: `Cobertura média ${coverageMean.toFixed(1)}% (> ${covSatur}%): possível saturação/escorrimento e subestimativa severa na contagem de manchas.`,
+        texto: decimaisPt(`Cobertura média ${coverageMean.toFixed(1)}% (> ${covSatur}%): possível saturação/escorrimento e subestimativa severa na contagem de manchas.`),
         textoEn: `Mean coverage ${coverageMean.toFixed(1)}% (> ${covSatur}%): possible saturation/runoff and severe stain undercounting.`,
         fonteId: 'F-SYNGCA',
       });
@@ -231,7 +232,7 @@ export function avaliarSemaforosPapel(params: {
       coverageAlertas.push({
         nivel: 'amarelo',
         codigo: 'COV-OVER',
-        texto: `Cobertura média ${coverageMean.toFixed(1)}% (> ${covSobr}%): sobreposição significativa torna a contagem de gotas pouco confiável.`,
+        texto: decimaisPt(`Cobertura média ${coverageMean.toFixed(1)}% (> ${covSobr}%): sobreposição significativa torna a contagem de gotas pouco confiável.`),
         textoEn: `Mean coverage ${coverageMean.toFixed(1)}% (> ${covSobr}%): significant stain overlap makes droplet counts unreliable.`,
         fonteId: 'F-SYNGCA',
       });
@@ -275,8 +276,8 @@ export function diagnosticarPapel(params: {
     diagnosticos.push({
       codigo: 'D6',
       nivel: 'vermelho',
-      tituloPt: 'D6 — Deriva detectada fora da área',
-      tituloEn: 'D6 — Off-target drift detected',
+      tituloPt: 'D6: Deriva detectada fora da área',
+      tituloEn: 'D6: Off-target drift detected',
       causaPt: 'Cartão de controle (fora da área tratada) registrou manchas/gotas.',
       causaEn: 'Control card (outside treated area) recorded droplet stains.',
       acaoPt: 'Interromper a aplicação e reavaliar vento, ponta, altura da barra e bordadura.',
@@ -311,9 +312,9 @@ export function diagnosticarPapel(params: {
     diagnosticos.push({
       codigo: 'D1',
       nivel: 'vermelho',
-      tituloPt: 'D1 — Falha localizada de deposição',
-      tituloEn: 'D1 — Localized deposition drop',
-      causaPt: `Cartão(ões) #${d1Hits.join(', #')} com densidade abaixo de ${quedaPct.toFixed(0)}% da média (${queda.threshold_per_cm2.toFixed(1)} gotas/cm²). Possível bico entupido/desgastado ou filtro sujo.`,
+      tituloPt: 'D1: Falha localizada de deposição',
+      tituloEn: 'D1: Localized deposition drop',
+      causaPt: decimaisPt(`Cartão(ões) #${d1Hits.join(', #')} com densidade abaixo de ${quedaPct.toFixed(0)}% da média (${queda.threshold_per_cm2.toFixed(1)} gotas/cm²). Possível bico entupido/desgastado ou filtro sujo.`),
       causaEn: `Card(s) #${d1Hits.join(', #')} below ${quedaPct.toFixed(0)}% of mean (${queda.threshold_per_cm2.toFixed(1)} drops/cm²). Possible clogged/worn nozzle or dirty strainer.`,
       acaoPt: 'Limpar ponta com escova macia, medir vazão (Calibração > Coleta) e substituir se desvio > 10%.',
       acaoEn: 'Clean tip with a soft brush, measure flow (Calibration > Collection), and replace if deviation > 10%.',
@@ -337,12 +338,12 @@ export function diagnosticarPapel(params: {
     diagnosticos.push({
       codigo: 'D2',
       nivel: 'amarelo',
-      tituloPt: 'D2 — Padrão periódico ou recobrimento insuficiente (R < 2)',
-      tituloEn: 'D2 — Periodic pattern or insufficient overlap (R < 2)',
+      tituloPt: 'D2: Padrão periódico ou recobrimento insuficiente (R < 2)',
+      tituloEn: 'D2: Periodic pattern or insufficient overlap (R < 2)',
       causaPt: 'Altura de barra baixa ou ângulo efetivo do leque reduzido, gerando picos sob bicos e vales entre eles.',
       causaEn: 'Low boom height or narrowed effective spray angle creating peaks under nozzles and valleys between them.',
-      acaoPt: 'Elevar a barra até hRec e verificar a pressão mínima recomendada do bico.',
-      acaoEn: 'Raise boom to recommended height (hRec) and verify minimum nozzle pressure.',
+      acaoPt: 'Elevar a barra até hRec e verificar a pressão mínima informada pelo fabricante para o bico.',
+      acaoEn: 'Raise boom to the catalog height (hRec) and check the minimum nozzle pressure given by the manufacturer.',
       cartoesAfetados: [],
       fonteId: 'F-TJINFO',
     });
@@ -358,9 +359,9 @@ export function diagnosticarPapel(params: {
       diagnosticos.push({
         codigo: 'D3',
         nivel: 'amarelo',
-        tituloPt: 'D3 — Gradiente lateral acentuado na faixa',
-        tituloEn: 'D3 — Lateral deposition gradient across swath',
-        causaPt: `Regressão linear densidade × posição indica variação de ${pctDiff.toFixed(1)}% entre extremos (> ${limiares.diagD3GradientePct.valor}%): vento lateral/deriva ou barra inclinada.`,
+        tituloPt: 'D3: Gradiente lateral acentuado na faixa',
+        tituloEn: 'D3: Lateral deposition gradient across swath',
+        causaPt: decimaisPt(`Regressão linear densidade × posição indica variação de ${pctDiff.toFixed(1)}% entre extremos (> ${limiares.diagD3GradientePct.valor}%): vento lateral/deriva ou barra inclinada.`),
         causaEn: `Linear regression density vs. position shows ${pctDiff.toFixed(1)}% variation across ends (> ${limiares.diagD3GradientePct.valor}%): crosswind/drift or tilted boom.`,
         acaoPt: 'Reavaliar vento lateral, utilizar ponta com gotas maiores e conferir nivelamento da barra.',
         acaoEn: 'Reassess crosswind, switch to coarser droplet tips, and check boom leveling.',
@@ -379,9 +380,9 @@ export function diagnosticarPapel(params: {
     diagnosticos.push({
       codigo: 'D4',
       nivel: 'amarelo',
-      tituloPt: 'D4 — Densidade baixa com cobertura elevada',
-      tituloEn: 'D4 — Low droplet density with high coverage',
-      causaPt: `Densidade média (${densMean.toFixed(1)} gotas/cm²) abaixo da referência (${faixa.min}) apesar de cobertura > ${cobSobreposicao}%: gotas grossas demais para o alvo ou alta coalescência.`,
+      tituloPt: 'D4: Densidade baixa com cobertura elevada',
+      tituloEn: 'D4: Low droplet density with high coverage',
+      causaPt: decimaisPt(`Densidade média (${densMean.toFixed(1)} gotas/cm²) abaixo da referência (${faixa.min}) apesar de cobertura > ${cobSobreposicao}%: gotas grossas demais para o alvo ou alta coalescência.`),
       causaEn: `Mean density (${densMean.toFixed(1)} drops/cm²) below reference (${faixa.min}) despite coverage > ${cobSobreposicao}%: droplets too coarse for target or coalescence.`,
       acaoPt: 'Avaliar ponta/pressão que gere gotas menores ou ajustar taxa de aplicação, respeitando limites de deriva e bula.',
       acaoEn: 'Evaluate tip/pressure yielding finer droplets or adjust spray rate within drift and label limits.',
@@ -396,9 +397,9 @@ export function diagnosticarPapel(params: {
     diagnosticos.push({
       codigo: 'D5',
       nivel: 'vermelho',
-      tituloPt: 'D5 — Excesso de calda / risco de escorrimento',
-      tituloEn: 'D5 — Excess spray mix / runoff risk',
-      causaPt: `Densidade alta (${densMean.toFixed(1)} gotas/cm²) associada a cobertura média de ${covMean.toFixed(1)}% (> ${cobSaturacao}%).`,
+      tituloPt: 'D5: Excesso de calda / risco de escorrimento',
+      tituloEn: 'D5: Excess spray mix / runoff risk',
+      causaPt: decimaisPt(`Densidade alta (${densMean.toFixed(1)} gotas/cm²) associada a cobertura média de ${covMean.toFixed(1)}% (> ${cobSaturacao}%).`),
       causaEn: `High density (${densMean.toFixed(1)} drops/cm²) combined with ${covMean.toFixed(1)}% mean coverage (> ${cobSaturacao}%).`,
       acaoPt: 'Rever taxa de aplicação (L/ha) e seleção de ponta para evitar escorrimento.',
       acaoEn: 'Review application rate (L/ha) and nozzle selection to prevent runoff.',
@@ -414,9 +415,9 @@ export function diagnosticarPapel(params: {
       diagnosticos.push({
         codigo: 'D7',
         nivel: 'amarelo',
-        tituloPt: 'D7 — Bordas da faixa de drone abaixo do centro',
-        tituloEn: 'D7 — Drone swath edges below center mean',
-        causaPt: `Bordas da faixa com ${ev.edgeToCenter_pct.toFixed(0)}% da média central (< ${limiares.diagD7BordaDronePct.valor}%): faixa efetiva menor que a programada.`,
+        tituloPt: 'D7: Bordas da faixa de drone abaixo do centro',
+        tituloEn: 'D7: Drone swath edges below center mean',
+        causaPt: decimaisPt(`Bordas da faixa com ${ev.edgeToCenter_pct.toFixed(0)}% da média central (< ${limiares.diagD7BordaDronePct.valor}%): faixa efetiva menor que a programada.`),
         causaEn: `Swath edges at ${ev.edgeToCenter_pct.toFixed(0)}% of center mean (< ${limiares.diagD7BordaDronePct.valor}%): effective swath narrower than programmed.`,
         acaoPt: 'Reduzir o espaçamento entre passadas (largura de faixa efetiva) e validar com 3 passadas paralelas.',
         acaoEn: 'Reduce pass spacing (effective swath width) and validate across 3 parallel passes.',

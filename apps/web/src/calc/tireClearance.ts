@@ -19,3 +19,29 @@ export function calcTireRowClearance(input: TireClearanceInput): TireClearanceCa
     'folgaPneu'
   );
 }
+
+export type CampoFolgaPneu = 'cropRowSpacing' | 'trackWidth' | 'tireWidth';
+
+/** Folga calculada, ou bloqueada com a lista dos campos que faltam (nunca com valor padrão). */
+export type FolgaPneu =
+  | { ok: true; resultado: TireClearanceCalcResult }
+  | { ok: false; faltam: CampoFolgaPneu[] };
+
+/** Única porta de entrada da folga pneu x linha: tela, croqui e relatório leem o mesmo resultado. */
+export function folgaPneu(e: {
+  rowSpacingM: number | null;
+  trackWidthM: number | null;
+  tireWidthM: number | null;
+}): FolgaPneu {
+  const faltam: CampoFolgaPneu[] = [];
+  if (e.rowSpacingM === null) faltam.push('cropRowSpacing');
+  if (e.trackWidthM === null) faltam.push('trackWidth');
+  if (e.tireWidthM === null) faltam.push('tireWidth');
+  if (faltam.length > 0 || e.rowSpacingM === null || e.trackWidthM === null || e.tireWidthM === null) {
+    return { ok: false, faltam };
+  }
+  return {
+    ok: true,
+    resultado: calcTireRowClearance({ rowSpacingM: e.rowSpacingM, trackWidthM: e.trackWidthM, tireWidthM: e.tireWidthM }),
+  };
+}
