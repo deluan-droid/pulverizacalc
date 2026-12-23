@@ -1,13 +1,15 @@
 import React, { useMemo, useState } from 'react';
 import { custoErroComEntradas, pwmComEntradas, transectoComEntradas } from '../calc/ferramentasPro';
 import { formatNumber, parseStrictNumber } from '../utils/formatting';
+import { AjudaCampo } from './AjudaCampo';
 
 type Lang = 'pt' | 'en';
 
-function Campo({ label, value, set, ph }: { label: string; value: string; set: (v: string) => void; ph: string }) {
+function Campo({ label, value, set, ph, aj, lang }: { label: string; value: string; set: (v: string) => void; ph: string; aj: string; lang: Lang }) {
   return (
     <label className="block text-[11px] font-medium text-[#3F3F46]">
       {label}
+      <AjudaCampo id={aj} lang={lang} />
       <input
         value={value}
         placeholder={ph}
@@ -86,9 +88,9 @@ export function FerramentasProPanel({ lang }: { lang: Lang }) {
         <h3 className="text-sm font-bold text-[#2E7D32]">{t.pwmTitle}</h3>
         <p className="text-[11px] text-zinc-600 mt-1">{t.pwmHint}</p>
         <div className="grid grid-cols-3 gap-2 mt-2">
-          <Campo label={t.q} value={q} set={setQ} ph={lang === 'pt' ? 'ex.: 1,18' : 'e.g. 1.18'} />
-          <Campo label={t.duty} value={duty} set={setDuty} ph={lang === 'pt' ? 'ex.: 70' : 'e.g. 70'} />
-          <Campo label={t.freq} value={freq} set={setFreq} ph={lang === 'pt' ? 'ex.: 10' : 'e.g. 10'} />
+          <Campo aj="proPwmVazao" lang={lang} label={t.q} value={q} set={setQ} ph={lang === 'pt' ? 'ex.: 1,18' : 'e.g. 1.18'} />
+          <Campo aj="proPwmDuty" lang={lang} label={t.duty} value={duty} set={setDuty} ph={lang === 'pt' ? 'ex.: 70' : 'e.g. 70'} />
+          <Campo aj="proPwmFreq" lang={lang} label={t.freq} value={freq} set={setFreq} ph={lang === 'pt' ? 'ex.: 10' : 'e.g. 10'} />
         </div>
         {pwm.ok ? (
           <p className="text-xs mt-2">
@@ -101,10 +103,10 @@ export function FerramentasProPanel({ lang }: { lang: Lang }) {
       <section className="border border-[#D4D4DC] rounded p-3 bg-white">
         <h3 className="text-sm font-bold text-[#2E7D32]">{t.custoTitle}</h3>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-2">
-          <Campo label={t.alvo} value={alvo} set={setAlvo} ph={lang === 'pt' ? 'ex.: 120' : 'e.g. 120'} />
-          <Campo label={t.real} value={real} set={setReal} ph={lang === 'pt' ? 'ex.: 132' : 'e.g. 132'} />
-          <Campo label={t.area} value={area} set={setArea} ph={lang === 'pt' ? 'ex.: 50' : 'e.g. 50'} />
-          <Campo label={t.custo} value={custo} set={setCusto} ph={lang === 'pt' ? 'ex.: 180' : 'e.g. 180'} />
+          <Campo aj="proTaxaAlvo" lang={lang} label={t.alvo} value={alvo} set={setAlvo} ph={lang === 'pt' ? 'ex.: 120' : 'e.g. 120'} />
+          <Campo aj="proTaxaReal" lang={lang} label={t.real} value={real} set={setReal} ph={lang === 'pt' ? 'ex.: 132' : 'e.g. 132'} />
+          <Campo aj="proArea" lang={lang} label={t.area} value={area} set={setArea} ph={lang === 'pt' ? 'ex.: 50' : 'e.g. 50'} />
+          <Campo aj="proCustoCalda" lang={lang} label={t.custo} value={custo} set={setCusto} ph={lang === 'pt' ? 'ex.: 180' : 'e.g. 180'} />
         </div>
         {erro.ok ? (
           <p className="text-xs mt-2">
@@ -118,8 +120,8 @@ export function FerramentasProPanel({ lang }: { lang: Lang }) {
         <h3 className="text-sm font-bold text-[#2E7D32]">{t.tranTitle}</h3>
         <p className="text-[11px] text-zinc-600 mt-1">{t.tranHint}</p>
         <div className="grid grid-cols-[110px_1fr] gap-2 mt-2">
-          <Campo label={t.faixa} value={faixa} set={setFaixa} ph={lang === 'pt' ? 'ex.: 6' : 'e.g. 6'} />
-          <Campo label={t.pontos} value={pontos} set={setPontos} ph={lang === 'pt' ? 'ex.: -2:96; 0:108; 2:94' : 'e.g. -2:96; 0:108; 2:94'} />
+          <Campo aj="proFaixa" lang={lang} label={t.faixa} value={faixa} set={setFaixa} ph={lang === 'pt' ? 'ex.: 6' : 'e.g. 6'} />
+          <Campo aj="proPontos" lang={lang} label={t.pontos} value={pontos} set={setPontos} ph={lang === 'pt' ? 'ex.: -2:96; 0:108; 2:94' : 'e.g. -2:96; 0:108; 2:94'} />
         </div>
         {tran.ok ? (
           <p className="text-xs mt-2">

@@ -15,6 +15,7 @@ import {
 } from '../types/calculator';
 import { formatNumber } from '../utils/formatting';
 import { AlertaList, KnowledgeTag } from './KnowledgeBadge';
+import { AjudaCampo } from './AjudaCampo';
 
 interface DroneRegulatoryPanelProps {
   lang: Language;
@@ -193,6 +194,7 @@ export const DroneRegulatoryPanel: React.FC<DroneRegulatoryPanelProps> = ({
               <div className="flex items-center gap-1.5 flex-wrap">
                 <span className="text-[11px] font-semibold text-[#3F3F46]">
                   {lang === 'pt' ? 'Modelo:' : 'Preset:'}
+                  <AjudaCampo id="dronePreset" lang={lang} />
                 </span>
                 {(
                   [
@@ -226,12 +228,13 @@ export const DroneRegulatoryPanel: React.FC<DroneRegulatoryPanelProps> = ({
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               <div>
                 <label className="block text-[10px] font-medium text-[#3F3F46] mb-1">
-                  {lang === 'pt' ? 'Nº atomizadores' : 'Atomizers'}
+                  {lang === 'pt' ? 'Nº atomizadores' : 'Atomizers'}<AjudaCampo id="droneNumAtomizers" lang={lang} />
                 </label>
                 <input
                   type="text"
                   inputMode="numeric"
-                  value={inputs.droneNumAtomizers}
+                  data-ajuda-de="droneNumAtomizers"
+value={inputs.droneNumAtomizers}
                   onChange={(e) =>
                     onChangeInput('droneNumAtomizers', e.target.value)
                   }
@@ -240,12 +243,13 @@ export const DroneRegulatoryPanel: React.FC<DroneRegulatoryPanelProps> = ({
               </div>
               <div>
                 <label className="block text-[10px] font-medium text-[#3F3F46] mb-1">
-                  {lang === 'pt' ? 'Vazão máx. sistema (L/min)' : 'Max sys flow (L/min)'}
+                  {lang === 'pt' ? 'Vazão máx. sistema (L/min)' : 'Max sys flow (L/min)'}<AjudaCampo id="droneMaxSystemFlow" lang={lang} />
                 </label>
                 <input
                   type="text"
                   inputMode="decimal"
-                  value={inputs.droneMaxSystemFlow}
+                  data-ajuda-de="droneMaxSystemFlow"
+value={inputs.droneMaxSystemFlow}
                   onChange={(e) =>
                     onChangeInput('droneMaxSystemFlow', e.target.value)
                   }
@@ -254,12 +258,13 @@ export const DroneRegulatoryPanel: React.FC<DroneRegulatoryPanelProps> = ({
               </div>
               <div>
                 <label className="block text-[10px] font-medium text-[#3F3F46] mb-1">
-                  {lang === 'pt' ? 'Altura de voo (m)' : 'Flight height (m)'}
+                  {lang === 'pt' ? 'Altura de voo (m)' : 'Flight height (m)'}<AjudaCampo id="droneFlightHeight" lang={lang} />
                 </label>
                 <input
                   type="text"
                   inputMode="decimal"
-                  value={inputs.droneFlightHeight}
+                  data-ajuda-de="droneFlightHeight"
+value={inputs.droneFlightHeight}
                   onChange={(e) =>
                     onChangeInput('droneFlightHeight', e.target.value)
                   }
@@ -268,24 +273,26 @@ export const DroneRegulatoryPanel: React.FC<DroneRegulatoryPanelProps> = ({
               </div>
               <div>
                 <label className="block text-[10px] font-medium text-[#3F3F46] mb-1">
-                  {lang === 'pt' ? 'Área talhão (ha)' : 'Field area (ha)'}
+                  {lang === 'pt' ? 'Área talhão (ha)' : 'Field area (ha)'}<AjudaCampo id="droneArea" lang={lang} />
                 </label>
                 <input
                   type="text"
                   inputMode="decimal"
-                  value={inputs.droneArea}
+                  data-ajuda-de="droneArea"
+value={inputs.droneArea}
                   onChange={(e) => onChangeInput('droneArea', e.target.value)}
                   className="w-full h-7 px-2 text-xs tabular-nums bg-[#FFFFFF] border border-[#D4D4DC] rounded-[2px]"
                 />
               </div>
               <div>
                 <label className="block text-[10px] font-medium text-[#3F3F46] mb-1">
-                  {lang === 'pt' ? 'Autonomia bat. (min, opc.)' : 'Battery (min, opt.)'}
+                  {lang === 'pt' ? 'Autonomia bat. (min, opc.)' : 'Battery (min, opt.)'}<AjudaCampo id="droneAutonomyMin" lang={lang} />
                 </label>
                 <input
                   type="text"
                   inputMode="decimal"
-                  value={inputs.droneAutonomyMin}
+                  data-ajuda-de="droneAutonomyMin"
+value={inputs.droneAutonomyMin}
                   onChange={(e) =>
                     onChangeInput('droneAutonomyMin', e.target.value)
                   }
@@ -295,12 +302,13 @@ export const DroneRegulatoryPanel: React.FC<DroneRegulatoryPanelProps> = ({
               </div>
               <div>
                 <label className="block text-[10px] font-medium text-[#3F3F46] mb-1">
-                  {lang === 'pt' ? 'Taxa mín. bula (L/ha, opc.)' : 'Label min rate (opt.)'}
+                  {lang === 'pt' ? 'Taxa mín. bula (L/ha, opc.)' : 'Label min rate (opt.)'}<AjudaCampo id="droneLabelMinRate" lang={lang} />
                 </label>
                 <input
                   type="text"
                   inputMode="decimal"
-                  value={inputs.droneLabelMinRate}
+                  data-ajuda-de="droneLabelMinRate"
+value={inputs.droneLabelMinRate}
                   onChange={(e) =>
                     onChangeInput('droneLabelMinRate', e.target.value)
                   }
@@ -310,12 +318,13 @@ export const DroneRegulatoryPanel: React.FC<DroneRegulatoryPanelProps> = ({
               </div>
               <div>
                 <label className="block text-[10px] font-medium text-[#3F3F46] mb-1">
-                  {lang === 'pt' ? 'Altura bula (m, opc.)' : 'Label height (m, opt.)'}
+                  {lang === 'pt' ? 'Altura bula (m, opc.)' : 'Label height (m, opt.)'}<AjudaCampo id="droneLabelHeight" lang={lang} />
                 </label>
                 <input
                   type="text"
                   inputMode="decimal"
-                  value={inputs.droneLabelHeight}
+                  data-ajuda-de="droneLabelHeight"
+value={inputs.droneLabelHeight}
                   onChange={(e) =>
                     onChangeInput('droneLabelHeight', e.target.value)
                   }
@@ -325,12 +334,13 @@ export const DroneRegulatoryPanel: React.FC<DroneRegulatoryPanelProps> = ({
               </div>
               <div>
                 <label className="block text-[10px] font-medium text-[#3F3F46] mb-1">
-                  {lang === 'pt' ? 'Faixa molhada papel (m, opc.)' : 'Measured swath (m, opt.)'}
+                  {lang === 'pt' ? 'Faixa molhada papel (m, opc.)' : 'Measured swath (m, opt.)'}<AjudaCampo id="droneMeasuredSwath" lang={lang} />
                 </label>
                 <input
                   type="text"
                   inputMode="decimal"
-                  value={inputs.droneMeasuredSwath}
+                  data-ajuda-de="droneMeasuredSwath"
+value={inputs.droneMeasuredSwath}
                   onChange={(e) =>
                     onChangeInput('droneMeasuredSwath', e.target.value)
                   }
@@ -423,9 +433,11 @@ export const DroneRegulatoryPanel: React.FC<DroneRegulatoryPanelProps> = ({
                 <div key={fk}>
                   <label className="block text-[10px] font-medium text-[#3F3F46] mb-1">
                     {label}
+                    <AjudaCampo id={fk} lang={lang} />
                   </label>
                   <input
                     type="text"
+                    data-ajuda-de={fk}
                     value={inputs.droneMapa298[fk]}
                     placeholder={ph}
                     onChange={(e) => onChangeMapa298(fk, e.target.value)}
@@ -468,6 +480,7 @@ export const DroneRegulatoryPanel: React.FC<DroneRegulatoryPanelProps> = ({
                     <span className="text-[#1A1A1A]">
                       {lang === 'pt' ? item.pt : item.en}
                     </span>
+                    <AjudaCampo id="droneChecklist" lang={lang} />
                   </span>
                   <button
                     type="button"

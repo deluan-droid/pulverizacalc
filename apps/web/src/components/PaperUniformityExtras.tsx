@@ -13,6 +13,7 @@ import {
 } from '../types/calculator';
 import { formatNumber } from '../utils/formatting';
 import { AlertaList, KnowledgeTag, SemaforoBadge } from './KnowledgeBadge';
+import { ComoLer } from './ComoLer';
 
 interface PaperUniformityExtrasProps {
   lang: Language;
@@ -176,6 +177,7 @@ export const PaperUniformityExtras: React.FC<PaperUniformityExtrasProps> = ({
                 ? 'Perfil de densidade por cartão (gotas/cm²)'
                 : 'Spot density profile per card (drops/cm²)'}
             </span>
+            <ComoLer id="densidadeCartoes" lang={lang} />
             {result.targetDensity !== null && (
               <span className="text-[#2F7D32] font-semibold tabular-nums">
                 {lang === 'pt' ? 'Meta:' : 'Target:'}{' '}

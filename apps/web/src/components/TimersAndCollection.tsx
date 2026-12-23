@@ -19,6 +19,8 @@ import {
 } from '../types/calculator';
 import { formatNumber, parseStrictNumber } from '../utils/formatting';
 import { AlertaList, KnowledgeTag, SemaforoBadge } from './KnowledgeBadge';
+import { AjudaCampo } from './AjudaCampo';
+import { ComoLer } from './ComoLer';
 
 interface SpeedStopwatchProps {
   lang: Language;
@@ -154,12 +156,13 @@ export const SpeedStopwatchPanel: React.FC<SpeedStopwatchProps> = ({
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         <div>
           <label className="block text-[11px] font-medium text-[#3F3F46] mb-1">
-            {lang === 'pt' ? 'Distância pista (m)' : 'Track length (m)'}
+            {lang === 'pt' ? 'Distância pista (m)' : 'Track length (m)'}<AjudaCampo id="distance" lang={lang} />
           </label>
           <input
             type="text"
             inputMode="decimal"
-            value={inputs.distance}
+            data-ajuda-de="distance"
+value={inputs.distance}
             onChange={(e) => onChangeInput('distance', e.target.value)}
             placeholder="50"
             className="w-full h-7 px-2 text-xs tabular-nums bg-[#FFFFFF] border border-[#D4D4DC] focus:border-[#2F7D32] rounded-[2px] outline-none"
@@ -167,24 +170,26 @@ export const SpeedStopwatchPanel: React.FC<SpeedStopwatchProps> = ({
         </div>
         <div>
           <label className="block text-[11px] font-medium text-[#3F3F46] mb-1">
-            {lang === 'pt' ? 'Rep 1 (s)' : 'Rep 1 (s)'}
+            {lang === 'pt' ? 'Rep 1 (s)' : 'Rep 1 (s)'}<AjudaCampo id="timeSec" lang={lang} />
           </label>
           <input
             type="text"
             inputMode="decimal"
-            value={inputs.timeSec}
+            data-ajuda-de="timeSec"
+value={inputs.timeSec}
             onChange={(e) => onChangeInput('timeSec', e.target.value)}
             className="w-full h-7 px-2 text-xs tabular-nums bg-[#FFFFFF] border border-[#D4D4DC] focus:border-[#2F7D32] rounded-[2px] outline-none"
           />
         </div>
         <div>
           <label className="block text-[11px] font-medium text-[#3F3F46] mb-1">
-            {lang === 'pt' ? 'Rep 2 (s, opc.)' : 'Rep 2 (s, opt.)'}
+            {lang === 'pt' ? 'Rep 2 (s, opc.)' : 'Rep 2 (s, opt.)'}<AjudaCampo id="timeSecRep2" lang={lang} />
           </label>
           <input
             type="text"
             inputMode="decimal"
-            value={inputs.timeSecRep2}
+            data-ajuda-de="timeSecRep2"
+value={inputs.timeSecRep2}
             onChange={(e) => onChangeInput('timeSecRep2', e.target.value)}
             placeholder="-"
             className="w-full h-7 px-2 text-xs tabular-nums bg-[#FFFFFF] border border-[#D4D4DC] focus:border-[#2F7D32] rounded-[2px] outline-none"
@@ -192,12 +197,13 @@ export const SpeedStopwatchPanel: React.FC<SpeedStopwatchProps> = ({
         </div>
         <div>
           <label className="block text-[11px] font-medium text-[#3F3F46] mb-1">
-            {lang === 'pt' ? 'Rep 3 (s, opc.)' : 'Rep 3 (s, opt.)'}
+            {lang === 'pt' ? 'Rep 3 (s, opc.)' : 'Rep 3 (s, opt.)'}<AjudaCampo id="timeSecRep3" lang={lang} />
           </label>
           <input
             type="text"
             inputMode="decimal"
-            value={inputs.timeSecRep3}
+            data-ajuda-de="timeSecRep3"
+value={inputs.timeSecRep3}
             onChange={(e) => onChangeInput('timeSecRep3', e.target.value)}
             placeholder="-"
             className="w-full h-7 px-2 text-xs tabular-nums bg-[#FFFFFF] border border-[#D4D4DC] focus:border-[#2F7D32] rounded-[2px] outline-none"
@@ -211,12 +217,13 @@ export const SpeedStopwatchPanel: React.FC<SpeedStopwatchProps> = ({
           <label className="block text-[11px] font-medium text-[#3F3F46] mb-1">
             {lang === 'pt'
               ? 'Vel. máx. da máquina, informada por você (km/h, opc. R3)'
-              : 'Max machine speed, entered by you (km/h, opt. R3)'}
+              : 'Max machine speed, entered by you (km/h, opt. R3)'}<AjudaCampo id="maxMachineSpeed" lang={lang} />
           </label>
           <input
             type="text"
             inputMode="decimal"
-            value={inputs.maxMachineSpeed}
+            data-ajuda-de="maxMachineSpeed"
+value={inputs.maxMachineSpeed}
             onChange={(e) => onChangeInput('maxMachineSpeed', e.target.value)}
             placeholder="25,0"
             className="w-full h-7 px-2 text-xs tabular-nums bg-[#FFFFFF] border border-[#D4D4DC] focus:border-[#2F7D32] rounded-[2px] outline-none"
@@ -409,11 +416,12 @@ export const CollectionTimerPanel: React.FC<CollectionTimerPanelProps> = ({
 
         <div className="flex items-center justify-between gap-2 text-[11px] text-[#555562]">
           <div className="flex items-center gap-1.5">
-            <span>{lang === 'pt' ? 'Duração (s):' : 'Duration (s):'}</span>
+            <span>{lang === 'pt' ? 'Duração (s):' : 'Duration (s):'}<AjudaCampo id="collectionTimeSec" lang={lang} /></span>
             <input
               type="text"
               inputMode="decimal"
-              value={inputs.collectionTimeSec}
+              data-ajuda-de="collectionTimeSec"
+value={inputs.collectionTimeSec}
               onChange={(e) => onChangeInput('collectionTimeSec', e.target.value)}
               className="w-16 h-6 px-1.5 text-xs tabular-nums bg-[#FFFFFF] border border-[#D4D4DC] rounded-[2px]"
             />
@@ -438,6 +446,7 @@ export const CollectionTimerPanel: React.FC<CollectionTimerPanelProps> = ({
               ? `Coleta individual dos bicos (${inputs.collectedVolumesMl.length} linhas)`
               : `Individual nozzle collection (${inputs.collectedVolumesMl.length} rows)`}
           </div>
+          <ComoLer id="coletaPorBico" lang={lang} />
           <button
             type="button"
             onClick={addNozzleRow}
@@ -454,7 +463,7 @@ export const CollectionTimerPanel: React.FC<CollectionTimerPanelProps> = ({
               <tr className="bg-[#F6F6F8] border-b border-[#E2E2E8] text-[#555562]">
                 <th className="py-1.5 px-2 text-left font-semibold">#</th>
                 <th className="py-1.5 px-2 text-left font-semibold">
-                  {lang === 'pt' ? 'Volume (mL)' : 'Volume (mL)'}
+                  {lang === 'pt' ? 'Volume (mL)' : 'Volume (mL)'}<AjudaCampo id="collectedVolume" lang={lang} />
                 </th>
                 <th className="py-1.5 px-2 text-right font-semibold">q (L/min)</th>
                 <th className="py-1.5 px-2 text-right font-semibold">d_nom (%)</th>
@@ -475,7 +484,8 @@ export const CollectionTimerPanel: React.FC<CollectionTimerPanelProps> = ({
                       <input
                         type="text"
                         inputMode="decimal"
-                        value={raw}
+                        data-ajuda-de="collectedVolume"
+value={raw}
                         onChange={(e) => setVolAt(idx, e.target.value)}
                         placeholder="600"
                         className="w-20 h-6 px-1.5 text-[11px] tabular-nums bg-[#FFFFFF] border border-[#D4D4DC] focus:border-[#2F7D32] rounded-[2px] outline-none"
@@ -613,6 +623,7 @@ export const BoomHeightPanel: React.FC<BoomHeightPanelProps> = ({
                 ? 'F4: Aplicação dirigida na linha (e = E_linha / n_bicos)'
                 : 'F4: Directed row application (e = row_spacing / n_nozzles)'}
             </span>
+            <AjudaCampo id="directedMode" lang={lang} />
           </label>
           <KnowledgeTag
             kind="fato"
@@ -626,24 +637,26 @@ export const BoomHeightPanel: React.FC<BoomHeightPanelProps> = ({
           <div className="grid grid-cols-2 gap-2 pt-1">
             <div>
               <label className="block text-[11px] font-medium text-[#3F3F46] mb-1">
-                {lang === 'pt' ? 'Espaçamento entre linhas (m)' : 'Crop row spacing (m)'}
+                {lang === 'pt' ? 'Espaçamento entre linhas (m)' : 'Crop row spacing (m)'}<AjudaCampo id="cropRowSpacing" lang={lang} />
               </label>
               <input
                 type="text"
                 inputMode="decimal"
-                value={inputs.cropRowSpacing}
+                data-ajuda-de="cropRowSpacing"
+value={inputs.cropRowSpacing}
                 onChange={(e) => onChangeInput('cropRowSpacing', e.target.value)}
                 className="w-full h-7 px-2 text-xs tabular-nums bg-[#FFFFFF] border border-[#D4D4DC] rounded-[2px]"
               />
             </div>
             <div>
               <label className="block text-[11px] font-medium text-[#3F3F46] mb-1">
-                {lang === 'pt' ? 'Bicos por linha (n)' : 'Nozzles per row (n)'}
+                {lang === 'pt' ? 'Bicos por linha (n)' : 'Nozzles per row (n)'}<AjudaCampo id="nozzlesPerRow" lang={lang} />
               </label>
               <input
                 type="text"
                 inputMode="numeric"
-                value={inputs.nozzlesPerRow}
+                data-ajuda-de="nozzlesPerRow"
+value={inputs.nozzlesPerRow}
                 onChange={(e) => onChangeInput('nozzlesPerRow', e.target.value)}
                 className="w-full h-7 px-2 text-xs tabular-nums bg-[#FFFFFF] border border-[#D4D4DC] rounded-[2px]"
               />
@@ -671,22 +684,24 @@ export const BoomHeightPanel: React.FC<BoomHeightPanelProps> = ({
         <div className="grid grid-cols-2 gap-2">
           <div>
             <label className="block text-[11px] font-medium text-[#3F3F46] mb-1">
-              {lang === 'pt' ? 'Altura barra-alvo (m)' : 'Boom height above target (m)'}
+              {lang === 'pt' ? 'Altura barra-alvo (m)' : 'Boom height above target (m)'}<AjudaCampo id="boomHeight" lang={lang} />
             </label>
             <input
               type="text"
               inputMode="decimal"
-              value={inputs.boomHeight}
+              data-ajuda-de="boomHeight"
+value={inputs.boomHeight}
               onChange={(e) => onChangeInput('boomHeight', e.target.value)}
               className="w-full h-7 px-2 text-xs tabular-nums bg-[#FFFFFF] border border-[#D4D4DC] focus:border-[#2F7D32] rounded-[2px] outline-none"
             />
           </div>
           <div>
             <label className="block text-[11px] font-medium text-[#3F3F46] mb-1">
-              {lang === 'pt' ? 'Ângulo da ponta (°)' : 'Tip spray angle (°)'}
+              {lang === 'pt' ? 'Ângulo da ponta (°)' : 'Tip spray angle (°)'}<AjudaCampo id="fanAngle" lang={lang} />
             </label>
             <select
-              value={inputs.fanAngle}
+              data-ajuda-de="fanAngle"
+value={inputs.fanAngle}
               onChange={(e) => onChangeInput('fanAngle', e.target.value)}
               className="w-full h-7 px-2 text-xs bg-[#FFFFFF] border border-[#D4D4DC] rounded-[2px]"
             >

@@ -9,6 +9,8 @@ import { TRANSLATIONS } from '../i18n/translations';
 import { Language } from '../types/calculator';
 import { formatNumber, parseStrictNumber } from '../utils/formatting';
 import { KnowledgeTag, PermanentDisclaimerFooter } from './KnowledgeBadge';
+import { AjudaCampo } from './AjudaCampo';
+import { PREFIXO_LIMIAR } from '../data/ajudaCampos';
 
 interface SettingsViewProps {
   lang: Language;
@@ -163,6 +165,7 @@ const LimiarRow: React.FC<{
       <div className="min-w-0 space-y-1">
         <div className="text-xs font-medium text-[#1A1A1A]">
           {lang === 'pt' ? cfg.labelPt : cfg.labelEn}
+          <AjudaCampo id={PREFIXO_LIMIAR + cfg.id} lang={lang} />
         </div>
         <div className="flex items-center gap-1.5 flex-wrap">
           <KnowledgeTag
@@ -185,6 +188,7 @@ const LimiarRow: React.FC<{
         <input
           type="text"
           inputMode="decimal"
+          data-ajuda-de={PREFIXO_LIMIAR + cfg.id}
           value={draft}
           onChange={(e) => handleChange(e.target.value)}
           className={`w-20 h-7 px-2 text-xs text-right tabular-nums border rounded-[2px] outline-none ${

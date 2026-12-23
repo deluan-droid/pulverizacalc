@@ -25,6 +25,7 @@ import {
 } from '../types/calculator';
 import { formatNumber, parseStrictNumber } from '../utils/formatting';
 import { KnowledgeTag, SemaforoBadge } from './KnowledgeBadge';
+import { AjudaCampo } from './AjudaCampo';
 
 interface NozzleCatalogPanelProps {
   lang: Language;
@@ -244,9 +245,11 @@ export const NozzleCatalogPanel: React.FC<NozzleCatalogPanelProps> = ({
             <div className="flex items-center gap-1.5">
               <span className="text-[11px] font-medium text-[#3F3F46]">
                 {lang === 'pt' ? 'Classe desejada:' : 'Target class:'}
+                <AjudaCampo id="desiredClass" lang={lang} />
               </span>
               <select
-                value={desiredClass}
+                data-ajuda-de="desiredClass"
+value={desiredClass}
                 onChange={(e) =>
                   onChangeDesiredClass(e.target.value as ClasseGotaCode | '')
                 }
@@ -372,8 +375,10 @@ export const NozzleCatalogPanel: React.FC<NozzleCatalogPanelProps> = ({
           <div className="p-2.5 bg-[#FFFFFF] border border-[#E2E2E8] rounded-[2px] space-y-2">
             <div className="text-[11px] font-semibold text-[#1A1A1A]">
               {lang === 'pt' ? 'Já tenho este bico' : 'I already have this tip'}
+              <AjudaCampo id="bicoAtual" lang={lang} />
             </div>
-            <select value={bicoAtual?.id ?? ''} onChange={(e) => setBicoAtualId(e.target.value)} className="w-full h-7 px-2 text-xs bg-[#FFFFFF] border border-[#D4D4DC] rounded-[2px]">
+            <select data-ajuda-de="bicoAtual"
+value={bicoAtual?.id ?? ''} onChange={(e) => setBicoAtualId(e.target.value)} className="w-full h-7 px-2 text-xs bg-[#FFFFFF] border border-[#D4D4DC] rounded-[2px]">
               {todosBicos.map((b) => (
                 <option key={b.id} value={b.id}>
                   {b.fabricante} {b.modelo} · {b.origem ?? (b.custom ? 'usuario' : 'iso-generico')}
@@ -386,9 +391,10 @@ export const NozzleCatalogPanel: React.FC<NozzleCatalogPanelProps> = ({
                 [lang === 'pt' ? 'Velocidade (km/h)' : 'Speed (km/h)', velocidadeAtual, setVelocidadeAtual],
                 [lang === 'pt' ? 'Espaçamento (m)' : 'Spacing (m)', espacamentoAtual, setEspacamentoAtual],
                 [lang === 'pt' ? 'Taxa alvo (L/ha)' : 'Target rate (L/ha)', taxaAlvoAtual, setTaxaAlvoAtual],
-              ].map(([label, value, setter]) => (
+              ].map(([label, value, setter], i) => (
                 <label key={label as string} className="text-[10px] text-[#555562]">
                   {label as string}
+                  <AjudaCampo id={['pressaoAtual', 'velocidadeAtual', 'espacamentoAtual', 'taxaAlvoAtual'][i]} lang={lang} />
                   <input type="text" inputMode="decimal" value={value as string} onChange={(e) => (setter as (v: string) => void)(e.target.value)} className="w-full h-7 px-2 text-xs tabular-nums bg-[#FFFFFF] border border-[#D4D4DC] rounded-[2px]" />
                 </label>
               ))}
@@ -627,23 +633,32 @@ export const NozzleCatalogPanel: React.FC<NozzleCatalogPanelProps> = ({
                 ? 'Cadastrar ponta própria (salva localmente)'
                 : 'Add custom nozzle tip (saved locally)'}
             </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[10px] font-medium text-[#555562]">
+              <span>{lang === 'pt' ? 'Fabricante' : 'Brand'}<AjudaCampo id="nozzleFab" lang={lang} /></span>
+              <span>{lang === 'pt' ? 'Modelo' : 'Model'}<AjudaCampo id="nozzleModelo" lang={lang} /></span>
+              <span>{lang === 'pt' ? 'Família' : 'Family'}<AjudaCampo id="nozzleFamilia" lang={lang} /></span>
+              <span>{lang === 'pt' ? 'Ângulo' : 'Angle'}<AjudaCampo id="nozzleAngulo" lang={lang} /></span>
+            </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               <input
                 type="text"
-                value={fab}
+                data-ajuda-de="nozzleFab"
+value={fab}
                 onChange={(e) => setFab(e.target.value)}
                 placeholder={lang === 'pt' ? 'Fabricante (ex.: Magnojet)' : 'Brand'}
                 className="h-7 px-2 text-xs bg-[#FFFFFF] border border-[#D4D4DC] rounded-[2px]"
               />
               <input
                 type="text"
-                value={modelo}
+                data-ajuda-de="nozzleModelo"
+value={modelo}
                 onChange={(e) => setModelo(e.target.value)}
                 placeholder={lang === 'pt' ? 'Modelo (ex.: BD 11002)' : 'Model'}
                 className="h-7 px-2 text-xs bg-[#FFFFFF] border border-[#D4D4DC] rounded-[2px]"
               />
               <select
-                value={tipo}
+                data-ajuda-de="nozzleFamilia"
+value={tipo}
                 onChange={(e) => setTipo(e.target.value as FamiliaBicoId)}
                 className="h-7 px-2 text-xs bg-[#FFFFFF] border border-[#D4D4DC] rounded-[2px]"
               >
@@ -655,7 +670,8 @@ export const NozzleCatalogPanel: React.FC<NozzleCatalogPanelProps> = ({
               </select>
               <input
                 type="text"
-                value={angulo}
+                data-ajuda-de="nozzleAngulo"
+value={angulo}
                 onChange={(e) => setAngulo(e.target.value)}
                 placeholder="110"
                 className="h-7 px-2 text-xs bg-[#FFFFFF] border border-[#D4D4DC] rounded-[2px]"
@@ -664,41 +680,45 @@ export const NozzleCatalogPanel: React.FC<NozzleCatalogPanelProps> = ({
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               <div>
-                <span className="block text-[10px] text-[#555562]">qRef (L/min)</span>
+                <span className="block text-[10px] text-[#555562]">qRef (L/min)<AjudaCampo id="nozzleQRef" lang={lang} /></span>
                 <input
                   type="text"
                   inputMode="decimal"
-                  value={qRef}
+                  data-ajuda-de="nozzleQRef"
+value={qRef}
                   onChange={(e) => setQRef(e.target.value)}
                   className="w-full h-7 px-2 text-xs tabular-nums bg-[#FFFFFF] border border-[#D4D4DC] rounded-[2px]"
                 />
               </div>
               <div>
-                <span className="block text-[10px] text-[#555562]">PRef (bar)</span>
+                <span className="block text-[10px] text-[#555562]">PRef (bar)<AjudaCampo id="nozzlePRef" lang={lang} /></span>
                 <input
                   type="text"
                   inputMode="decimal"
-                  value={pRef}
+                  data-ajuda-de="nozzlePRef"
+value={pRef}
                   onChange={(e) => setPRef(e.target.value)}
                   className="w-full h-7 px-2 text-xs tabular-nums bg-[#FFFFFF] border border-[#D4D4DC] rounded-[2px]"
                 />
               </div>
               <div>
-                <span className="block text-[10px] text-[#555562]">Pmin (bar)</span>
+                <span className="block text-[10px] text-[#555562]">Pmin (bar)<AjudaCampo id="nozzlePMin" lang={lang} /></span>
                 <input
                   type="text"
                   inputMode="decimal"
-                  value={pMin}
+                  data-ajuda-de="nozzlePMin"
+value={pMin}
                   onChange={(e) => setPMin(e.target.value)}
                   className="w-full h-7 px-2 text-xs tabular-nums bg-[#FFFFFF] border border-[#D4D4DC] rounded-[2px]"
                 />
               </div>
               <div>
-                <span className="block text-[10px] text-[#555562]">Pmax (bar)</span>
+                <span className="block text-[10px] text-[#555562]">Pmax (bar)<AjudaCampo id="nozzlePMax" lang={lang} /></span>
                 <input
                   type="text"
                   inputMode="decimal"
-                  value={pMax}
+                  data-ajuda-de="nozzlePMax"
+value={pMax}
                   onChange={(e) => setPMax(e.target.value)}
                   className="w-full h-7 px-2 text-xs tabular-nums bg-[#FFFFFF] border border-[#D4D4DC] rounded-[2px]"
                 />
@@ -709,12 +729,15 @@ export const NozzleCatalogPanel: React.FC<NozzleCatalogPanelProps> = ({
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-[10px] font-medium text-[#555562]">
                 {lang === 'pt' ? 'Curva P→gota:' : 'P→droplet curve:'}
+                <AjudaCampo id="nozzleCurvaP" lang={lang} />
+                <AjudaCampo id="nozzleCurvaClasse" lang={lang} />
               </span>
               {curvePoints.map((cp, idx) => (
                 <div key={idx} className="inline-flex items-center gap-1 bg-[#FFFFFF] border border-[#D4D4DC] rounded-[2px] px-1.5 py-0.5">
                   <input
                     type="text"
-                    value={cp.P}
+                    data-ajuda-de="nozzleCurvaP"
+value={cp.P}
                     onChange={(e) => {
                       const next = [...curvePoints];
                       next[idx] = { ...cp, P: e.target.value };
@@ -724,7 +747,8 @@ export const NozzleCatalogPanel: React.FC<NozzleCatalogPanelProps> = ({
                   />
                   <span className="text-[10px] text-[#555562]">bar→</span>
                   <select
-                    value={cp.classe}
+                    data-ajuda-de="nozzleCurvaClasse"
+value={cp.classe}
                     onChange={(e) => {
                       const next = [...curvePoints];
                       next[idx] = {

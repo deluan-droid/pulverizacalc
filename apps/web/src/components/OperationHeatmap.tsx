@@ -5,6 +5,7 @@ import { TRANSLATIONS } from '../i18n/translations';
 import { DropletUniformityResult, Language } from '../types/calculator';
 import { formatNumber } from '../utils/formatting';
 import { KnowledgeTag } from './KnowledgeBadge';
+import { ComoLer } from './ComoLer';
 
 interface OperationHeatmapProps {
   lang: Language;
@@ -150,6 +151,7 @@ export const OperationHeatmap: React.FC<OperationHeatmapProps> = ({
           <div className="text-[10px] text-[#555562]">{sh.mapTitle}</div>
         </div>
         <div className="flex items-center gap-1.5">
+          <ComoLer id="heatmapSimulacao" lang={lang} />
           <KnowledgeTag
             kind="fato"
             lang={lang}

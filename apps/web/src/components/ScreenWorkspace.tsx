@@ -56,6 +56,10 @@ import {
   parseStrictNumber,
 } from '../utils/formatting';
 import type { LimiarKey, LimiaresMap } from '../data/limiares';
+import { AjudaCampo } from './AjudaCampo';
+import { ComoLer } from './ComoLer';
+import { InterpretacaoPainel } from './InterpretacaoPainel';
+import { interpretar } from '../regras/interpretacao';
 import { CroquiDimensions, CroquiSvg } from './CroquiSvg';
 import { DroneRegulatoryPanel } from './DroneRegulatoryPanel';
 import {
@@ -215,6 +219,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
   const t = TRANSLATIONS[lang];
   const screenText = t.screens[screen];
   const bloqueioTexto = `${t.common.invalidPrompt} ${mensagemBloqueio(screen, errors, sampleErrors, lang)}`;
+  const aj = (id: string) => <AjudaCampo id={id} lang={lang} />;
   const lim = (texto: string, k: LimiarKey) => comLimiar(texto, limiares[k].valor, lang);
   const [activeFieldNum, setActiveFieldNum] = useState<number | null>(null);
   const [calView, setCalView] = useState<OrthographicView>('front');
@@ -1092,6 +1097,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                   fonteId="F-FAO56"
                   onOpenFonte={onOpenFonte}
                 />
+                <ComoLer id="deltaT" lang={lang} />
               </div>
 
               <div className="text-xs font-semibold text-[#1A1A1A] flex items-start gap-1.5">
@@ -1672,6 +1678,10 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                   )}
                 </div>
 
+                <div className="flex justify-end mb-1.5">
+                  <ComoLer id="croqui" lang={lang} />
+                </div>
+
                 {croquiIllustration &&
                 (screen === 'calibration' || screen === 'droneSprayer') ? (
                   <div className="bg-[#FFFFFF] border border-[#E2E2E8] rounded-[2px] p-2.5">
@@ -1855,7 +1865,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                       htmlFor="ctx-cropType"
                       className="block text-[11px] font-medium text-[#3F3F46] mb-1"
                     >
-                      {t.context.cropLabel}
+                      {t.context.cropLabel}{aj('cropType')}
                     </label>
                     <select
                       id="ctx-cropType"
@@ -1878,7 +1888,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                         htmlFor="ctx-customCrop"
                         className="block text-[11px] font-medium text-[#3F3F46] mb-1"
                       >
-                        {t.context.customCropLabel}
+                        {t.context.customCropLabel}{aj('customCrop')}
                       </label>
                       <input
                         id="ctx-customCrop"
@@ -1895,7 +1905,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                         htmlFor="ctx-fieldPlotId"
                         className="block text-[11px] font-medium text-[#3F3F46] mb-1"
                       >
-                        {t.context.fieldPlotLabel}
+                        {t.context.fieldPlotLabel}{aj('fieldPlotId')}
                       </label>
                       <input
                         id="ctx-fieldPlotId"
@@ -1914,7 +1924,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                       htmlFor="ctx-estadio"
                       className="block text-[11px] font-medium text-[#3F3F46] mb-1"
                     >
-                      {t.extras.contextExtra.stageLabel}
+                      {t.extras.contextExtra.stageLabel}{aj('estadio')}
                     </label>
                     <input
                       id="ctx-estadio"
@@ -1933,7 +1943,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                       htmlFor="ctx-alvo"
                       className="block text-[11px] font-medium text-[#3F3F46] mb-1"
                     >
-                      {t.extras.contextExtra.targetLabel}
+                      {t.extras.contextExtra.targetLabel}{aj('alvo')}
                     </label>
                     <select
                       id="ctx-alvo"
@@ -1955,11 +1965,12 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                       htmlFor="ctx-tipoProduto"
                       className="block text-[11px] font-medium text-[#3F3F46] mb-1"
                     >
-                      {t.extras.contextExtra.productTypeLabel}
+                      {t.extras.contextExtra.productTypeLabel}{aj('tipoProduto')}
                     </label>
                     <select
                       id="ctx-tipoProduto"
-                      value={inputs.tipoProduto}
+                      data-ajuda-de="tipoProduto"
+value={inputs.tipoProduto}
                       onChange={(e) =>
                         onChangeInput(
                           'tipoProduto',
@@ -1982,7 +1993,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                       htmlFor="ctx-cropRowSpacing"
                       className="flex items-center justify-between gap-1 text-[11px] font-medium text-[#3F3F46] mb-1"
                     >
-                      <span className="truncate">{t.context.cropRowSpacingLabel}</span>
+                      <span className="truncate">{t.context.cropRowSpacingLabel}</span>{aj('cropRowSpacing')}
                       <span className="text-[10px] text-[#6E6E7A] shrink-0">
                         {t.context.cropRowSpacingHint}
                       </span>
@@ -2012,7 +2023,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                       htmlFor="ctx-boomHeight"
                       className="block text-[11px] font-medium text-[#3F3F46] mb-1 truncate"
                     >
-                      {t.context.boomHeightLabel}
+                      {t.context.boomHeightLabel}{aj('boomHeight')}
                     </label>
                     <div className="flex items-center gap-1.5">
                       <input
@@ -2036,7 +2047,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                       htmlFor="ctx-plantHeight"
                       className="flex items-center justify-between gap-1 text-[11px] font-medium text-[#3F3F46] mb-1"
                     >
-                      <span className="truncate">{t.context.plantHeightLabel}</span>
+                      <span className="truncate">{t.context.plantHeightLabel}</span>{aj('plantHeight')}
                       {groundHCombined !== null && (
                         <span className="text-[10px] text-[#2F7D32] font-semibold tabular-nums shrink-0">
                           {lang === 'pt' ? 'h solo' : 'ground'}: {f(groundHCombined, 2)} m
@@ -2063,22 +2074,24 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                   {/* Operador & RT */}
                   <div>
                     <label className="block text-[11px] font-medium text-[#3F3F46] mb-1 truncate">
-                      {t.extras.contextExtra.operatorLabel}
+                      {t.extras.contextExtra.operatorLabel}{aj('operador')}
                     </label>
                     <input
                       type="text"
-                      value={inputs.operador}
+                      data-ajuda-de="operador"
+value={inputs.operador}
                       onChange={(e) => onChangeInput('operador', e.target.value)}
                       className="w-full h-7 px-2 text-xs bg-[#FFFFFF] border border-[#D4D4DC] focus:border-[#2F7D32] rounded-[2px] outline-none"
                     />
                   </div>
                   <div>
                     <label className="block text-[11px] font-medium text-[#3F3F46] mb-1 truncate">
-                      {t.extras.contextExtra.rtLabel}
+                      {t.extras.contextExtra.rtLabel}{aj('responsavelTecnico')}
                     </label>
                     <input
                       type="text"
-                      value={inputs.responsavelTecnico}
+                      data-ajuda-de="responsavelTecnico"
+value={inputs.responsavelTecnico}
                       onChange={(e) =>
                         onChangeInput('responsavelTecnico', e.target.value)
                       }
@@ -2092,7 +2105,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                       htmlFor="ctx-equipmentType"
                       className="block text-[11px] font-medium text-[#3F3F46] mb-1 truncate"
                     >
-                      {t.context.equipmentTypeLabel}
+                      {t.context.equipmentTypeLabel}{aj('sprayerEquipment')}
                     </label>
                     <select
                       id="ctx-equipmentType"
@@ -2119,7 +2132,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                         htmlFor="ctx-boomWidth"
                         className="block text-[11px] font-medium text-[#3F3F46] mb-1 truncate"
                       >
-                        {t.inputs.boomWidth}
+                        {t.inputs.boomWidth}{aj('boomWidth')}
                       </label>
                       <div className="flex items-center gap-1.5">
                         <input
@@ -2144,11 +2157,12 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                   )}
                   <div>
                     <label className="block text-[11px] font-medium text-[#3F3F46] mb-1 truncate">
-                      {t.context.sprayerModelLabel}
+                      {t.context.sprayerModelLabel}{aj('sprayerModel')}
                     </label>
                     <input
                       type="text"
-                      value={inputs.sprayerModel}
+                      data-ajuda-de="sprayerModel"
+value={inputs.sprayerModel}
                       placeholder={t.context.sprayerModelPlaceholder}
                       onChange={(e) => onChangeInput('sprayerModel', e.target.value)}
                       className="w-full h-7 px-2 text-xs bg-[#FFFFFF] border border-[#D4D4DC] focus:border-[#2F7D32] rounded-[2px] outline-none"
@@ -2156,11 +2170,12 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                   </div>
                   <div>
                     <label className="block text-[11px] font-medium text-[#3F3F46] mb-1 truncate">
-                      {t.context.tireSpecLabel}
+                      {t.context.tireSpecLabel}{aj('tireSpec')}
                     </label>
                     <input
                       type="text"
-                      value={inputs.tireSpec}
+                      data-ajuda-de="tireSpec"
+value={inputs.tireSpec}
                       placeholder={t.context.tireSpecPlaceholder}
                       onChange={(e) => onChangeInput('tireSpec', e.target.value)}
                       className="w-full h-7 px-2 text-xs bg-[#FFFFFF] border border-[#D4D4DC] focus:border-[#2F7D32] rounded-[2px] outline-none"
@@ -2172,7 +2187,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                       htmlFor="ctx-tireWidth"
                       className="flex items-center justify-between gap-1 text-[11px] font-medium text-[#3F3F46] mb-1"
                     >
-                      <span className="truncate">{t.context.tireWidthLabel}</span>
+                      <span className="truncate">{t.context.tireWidthLabel}</span>{aj('tireWidth')}
                       {inputs.tireWidthUnit === 'cm' &&
                         croquiDimensions.tireWidthM && (
                           <span className="text-[10px] text-[#2F7D32] font-semibold tabular-nums shrink-0">
@@ -2195,7 +2210,8 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                       />
                       <select
                         aria-label={t.context.tireWidthLabel}
-                        value={inputs.tireWidthUnit}
+                        data-ajuda-de="tireWidth"
+value={inputs.tireWidthUnit}
                         onChange={(e) =>
                           onChangeInput(
                             'tireWidthUnit',
@@ -2215,7 +2231,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                       htmlFor="ctx-trackWidth"
                       className="block text-[11px] font-medium text-[#3F3F46] mb-1 truncate"
                     >
-                      {t.context.trackWidthLabel}
+                      {t.context.trackWidthLabel}{aj('trackWidth')}
                     </label>
                     <div className="flex items-center gap-1.5">
                       <input
@@ -2235,13 +2251,14 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                   </div>
                   <div>
                     <label className="block text-[11px] font-medium text-[#3F3F46] mb-1 truncate">
-                      {t.context.groundClearanceLabel}
+                      {t.context.groundClearanceLabel}{aj('groundClearance')}
                     </label>
                     <div className="flex items-center gap-1.5">
                       <input
                         type="text"
                         inputMode="decimal"
-                        value={inputs.groundClearance}
+                        data-ajuda-de="groundClearance"
+value={inputs.groundClearance}
                         onChange={(e) =>
                           onChangeInput('groundClearance', e.target.value)
                         }
@@ -2341,10 +2358,11 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <div>
                       <label className="block text-[11px] font-medium text-[#3F3F46] mb-1">
-                        {t.nozzleSelector.nozzleTypeLabel}
+                        {t.nozzleSelector.nozzleTypeLabel}{aj('nozzleType')}
                       </label>
                       <select
-                        value={inputs.nozzleType}
+                        data-ajuda-de="nozzleType"
+value={inputs.nozzleType}
                         onChange={(e) =>
                           onChangeInput('nozzleType', e.target.value as NozzleType)
                         }
@@ -2360,10 +2378,11 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
 
                     <div>
                       <label className="block text-[11px] font-medium text-[#3F3F46] mb-1">
-                        {t.nozzleSelector.fanAngleLabel}
+                        {t.nozzleSelector.fanAngleLabel}{aj('fanAngle')}
                       </label>
                       <select
-                        value={inputs.fanAngle}
+                        data-ajuda-de="fanAngle"
+value={inputs.fanAngle}
                         onChange={(e) =>
                           onChangeInput('fanAngle', e.target.value as FanAngle)
                         }
@@ -2379,7 +2398,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
 
                     <div>
                       <label className="block text-[11px] font-medium text-[#3F3F46] mb-1">
-                        {t.nozzleSelector.isoCodeLabel}
+                        {t.nozzleSelector.isoCodeLabel}{aj('nozzleIsoCode')}
                       </label>
                       <div className="flex items-center gap-1.5">
                         <svg
@@ -2402,7 +2421,8 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                           />
                         </svg>
                         <select
-                          value={inputs.nozzleIsoCode}
+                          data-ajuda-de="nozzleIsoCode"
+value={inputs.nozzleIsoCode}
                           onChange={(e) =>
                             onChangeIsoNozzle(e.target.value as NozzleIsoCode)
                           }
@@ -2422,10 +2442,11 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
 
                     <div>
                       <label className="block text-[11px] font-medium text-[#3F3F46] mb-1">
-                        {t.nozzleSelector.filterMeshLabel}
+                        {t.nozzleSelector.filterMeshLabel}{aj('filterMesh')}
                       </label>
                       <select
-                        value={inputs.filterMesh}
+                        data-ajuda-de="filterMesh"
+value={inputs.filterMesh}
                         onChange={(e) =>
                           onChangeInput('filterMesh', e.target.value as FilterMesh)
                         }
@@ -2469,7 +2490,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                             >
                               {field.num}
                             </span>
-                            <span className="truncate">{field.label}</span>
+                            <span className="truncate">{field.label}</span>{aj(field.key)}
                           </label>
 
                           {field.syncHint && (
@@ -2506,7 +2527,8 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
 
                           {field.unitToggle ? (
                             <select
-                              value={inputs.productDoseUnit}
+                              data-ajuda-de="productDose"
+value={inputs.productDoseUnit}
                               onChange={(e) =>
                                 onChangeProductUnit(
                                   e.target.value as ProductDoseUnit
@@ -2557,13 +2579,14 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                     <label className="text-[11px] font-medium text-[#3F3F46]">
                       {lang === 'pt'
                         ? 'Volume útil do tanque (50-100%)'
-                        : 'Usable tank volume (50-100%)'}
+                        : 'Usable tank volume (50-100%)'}{aj('usableTankPct')}
                     </label>
                     <div className="flex items-center gap-1">
                       <input
                         type="text"
                         inputMode="decimal"
-                        value={inputs.usableTankPct}
+                        data-ajuda-de="usableTankPct"
+value={inputs.usableTankPct}
                         onChange={(e) =>
                           onChangeInput('usableTankPct', e.target.value)
                         }
@@ -2604,6 +2627,16 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                     </div>
 
                     <div className="space-y-1.5">
+                      <div className="flex items-center gap-3 text-[10px] font-medium text-[#555562]">
+                        <span>
+                          {lang === 'pt' ? 'Nome' : 'Name'}
+                          {aj('caldaProdutoNome')}
+                        </span>
+                        <span>
+                          {lang === 'pt' ? 'Dose e unidade' : 'Dose and unit'}
+                          {aj('caldaProdutoDose')}
+                        </span>
+                      </div>
                       {inputs.caldaProdutos.map((prod, idx) => (
                         <div
                           key={prod.id}
@@ -2611,7 +2644,8 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                         >
                           <input
                             type="text"
-                            value={prod.nome}
+                            data-ajuda-de="caldaProdutoNome"
+value={prod.nome}
                             placeholder={lang === 'pt' ? 'Nome' : 'Name'}
                             onChange={(e) => {
                               const next = [...inputs.caldaProdutos];
@@ -2624,7 +2658,8 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                             type="text"
                             inputMode="decimal"
                             disabled={idx === 0}
-                            value={idx === 0 ? inputs.productDose : prod.dose}
+                            data-ajuda-de="caldaProdutoDose"
+value={idx === 0 ? inputs.productDose : prod.dose}
                             placeholder="Dose"
                             onChange={(e) => {
                               const next = [...inputs.caldaProdutos];
@@ -2635,7 +2670,8 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                           />
                           <select
                             disabled={idx === 0}
-                            value={idx === 0 ? inputs.productDoseUnit : prod.unit}
+                            data-ajuda-de="caldaProdutoDose"
+value={idx === 0 ? inputs.productDoseUnit : prod.unit}
                             onChange={(e) => {
                               const next = [...inputs.caldaProdutos];
                               next[idx] = {
@@ -2677,10 +2713,11 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     <div>
                       <label className="block text-[10px] font-medium text-[#3F3F46] mb-1">
-                        {lang === 'pt' ? 'Direção vento' : 'Wind dir.'}
+                        {lang === 'pt' ? 'Direção vento' : 'Wind dir.'}{aj('windDirection')}
                       </label>
                       <select
-                        value={inputs.windDirection}
+                        data-ajuda-de="windDirection"
+value={inputs.windDirection}
                         onChange={(e) =>
                           onChangeInput('windDirection', e.target.value)
                         }
@@ -2695,10 +2732,11 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                     </div>
                     <div>
                       <label className="block text-[10px] font-medium text-[#3F3F46] mb-1">
-                        {lang === 'pt' ? 'Período do dia' : 'Time of day'}
+                        {lang === 'pt' ? 'Período do dia' : 'Time of day'}{aj('dayPeriod')}
                       </label>
                       <select
-                        value={inputs.dayPeriod}
+                        data-ajuda-de="dayPeriod"
+value={inputs.dayPeriod}
                         onChange={(e) =>
                           onChangeInput('dayPeriod', e.target.value as PeriodoDia)
                         }
@@ -2712,12 +2750,13 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                     </div>
                     <div>
                       <label className="block text-[10px] font-medium text-[#3F3F46] mb-1">
-                        {lang === 'pt' ? 'Chuva prev. (h, opc.)' : 'Rain ETA (h, opt.)'}
+                        {lang === 'pt' ? 'Chuva prev. (h, opc.)' : 'Rain ETA (h, opt.)'}{aj('rainForecastHours')}
                       </label>
                       <input
                         type="text"
                         inputMode="decimal"
-                        value={inputs.rainForecastHours}
+                        data-ajuda-de="rainForecastHours"
+value={inputs.rainForecastHours}
                         placeholder="-"
                         onChange={(e) =>
                           onChangeInput('rainForecastHours', e.target.value)
@@ -2727,12 +2766,13 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                     </div>
                     <div>
                       <label className="block text-[10px] font-medium text-[#3F3F46] mb-1">
-                        {lang === 'pt' ? 'Carência chuva bula (h)' : 'Label rain-free (h)'}
+                        {lang === 'pt' ? 'Carência chuva bula (h)' : 'Label rain-free (h)'}{aj('rainFreeLabelHours')}
                       </label>
                       <input
                         type="text"
                         inputMode="decimal"
-                        value={inputs.rainFreeLabelHours}
+                        data-ajuda-de="rainFreeLabelHours"
+value={inputs.rainFreeLabelHours}
                         placeholder="-"
                         onChange={(e) =>
                           onChangeInput('rainFreeLabelHours', e.target.value)
@@ -2760,6 +2800,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                           ? 'Vento p/ área sensível'
                           : 'Wind toward sensitive area'}
                       </span>
+{aj('windTowardSensitiveArea')}
                     </label>
                     <label className="flex items-center gap-1.5 cursor-pointer">
                       <input
@@ -2770,7 +2811,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                         }
                         className="accent-[#2F7D32]"
                       />
-                      <span>{lang === 'pt' ? 'Céu limpo' : 'Clear sky'}</span>
+                      <span>{lang === 'pt' ? 'Céu limpo' : 'Clear sky'}</span>{aj('clearSky')}
                     </label>
                     <label className="flex items-center gap-1.5 cursor-pointer">
                       <input
@@ -2787,6 +2828,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                       <span>
                         {lang === 'pt' ? 'Ponta c/ indução de ar' : 'Air-induction tip'}
                       </span>
+{aj('hasAirInductionNozzle')}
                     </label>
                   </div>
                 </div>
@@ -2799,7 +2841,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                     htmlFor="sim-nozzle-profile"
                     className="block text-[11px] font-medium text-[#3F3F46] mb-1"
                   >
-                    {t.extras.simHeatmap.profileLabel}
+                    {t.extras.simHeatmap.profileLabel}{aj('simNozzleProfile')}
                   </label>
                   <select
                     id="sim-nozzle-profile"
@@ -2831,10 +2873,11 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <div>
                       <label className="block text-[11px] font-medium text-[#1A1A1A] mb-1">
-                        1. {t.uniformityInputs.paperTypeLabel}
+                        1. {t.uniformityInputs.paperTypeLabel}{aj('paperType')}
                       </label>
                       <select
-                        value={inputs.paperType}
+                        data-ajuda-de="paperType"
+value={inputs.paperType}
                         onChange={(e) =>
                           onChangeInput('paperType', e.target.value as PaperType)
                         }
@@ -2850,10 +2893,11 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
 
                     <div>
                       <label className="block text-[11px] font-medium text-[#1A1A1A] mb-1">
-                        {t.extras.contextExtra.productTypeLabel}
+                        {t.extras.contextExtra.productTypeLabel}{aj('tipoProduto')}
                       </label>
                       <select
-                        value={inputs.tipoProduto}
+                        data-ajuda-de="tipoProduto"
+value={inputs.tipoProduto}
                         onChange={(e) =>
                           onChangeInput(
                             'tipoProduto',
@@ -2874,7 +2918,8 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                   {inputs.paperType === 'other' && (
                     <input
                       type="text"
-                      value={inputs.customPaperType}
+                      data-ajuda-de="paperType"
+value={inputs.customPaperType}
                       placeholder={t.uniformityInputs.customPaperPlaceholder}
                       onChange={(e) =>
                         onChangeInput('customPaperType', e.target.value)
@@ -2912,18 +2957,18 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                         <tr>
                           <th className="py-1 px-1 text-center w-6">#</th>
                           <th className="py-1 px-1 text-left min-w-[95px]">
-                            {t.uniformityInputs.colPosition}
+                            {t.uniformityInputs.colPosition}{aj('amostraPosicao')}
                           </th>
                           <th className="py-1 px-1 text-left">
-                            {lang === 'pt' ? 'Estrato' : 'Stratum'}
+                            {lang === 'pt' ? 'Estrato' : 'Stratum'}{aj('amostraEstrato')}
                           </th>
                           <th className="py-1 px-1 text-left w-14">
-                            {t.uniformityInputs.colCount}
+                            {t.uniformityInputs.colCount}{aj('amostraContagem')}
                           </th>
-                          <th className="py-1 px-1 text-left w-14">cm²</th>
-                          <th className="py-1 px-1 text-left w-14">%</th>
+                          <th className="py-1 px-1 text-left w-14">cm²{aj('amostraArea')}</th>
+                          <th className="py-1 px-1 text-left w-14">%{aj('amostraCobertura')}</th>
                           <th className="py-1 px-1 text-center" title="Controle">
-                            Ctrl
+                            Ctrl{aj('amostraControle')}
                           </th>
                           <th className="py-1 px-1 w-6" />
                         </tr>
@@ -2939,7 +2984,8 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                               <td className="p-1">
                                 <input
                                   type="text"
-                                  value={sample.position}
+                                  data-ajuda-de="amostraPosicao"
+value={sample.position}
                                   placeholder={t.uniformityInputs.positionPlaceholder}
                                   onChange={(e) =>
                                     onChangeSample(
@@ -2953,7 +2999,8 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                               </td>
                               <td className="p-1">
                                 <select
-                                  value={sample.estrato || 'na'}
+                                  data-ajuda-de="amostraEstrato"
+value={sample.estrato || 'na'}
                                   onChange={(e) =>
                                     onChangeSample(
                                       sample.id,
@@ -2974,7 +3021,8 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                                 <input
                                   type="text"
                                   inputMode="numeric"
-                                  value={sample.count}
+                                  data-ajuda-de="amostraContagem"
+value={sample.count}
                                   onChange={(e) =>
                                     onChangeSample(sample.id, 'count', e.target.value)
                                   }
@@ -2989,7 +3037,8 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                                 <input
                                   type="text"
                                   inputMode="decimal"
-                                  value={sample.areaCm2}
+                                  data-ajuda-de="amostraArea"
+value={sample.areaCm2}
                                   onChange={(e) =>
                                     onChangeSample(
                                       sample.id,
@@ -3008,7 +3057,8 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                                 <input
                                   type="text"
                                   inputMode="decimal"
-                                  value={sample.coveragePct}
+                                  data-ajuda-de="amostraCobertura"
+value={sample.coveragePct}
                                   onChange={(e) =>
                                     onChangeSample(
                                       sample.id,
@@ -3026,7 +3076,8 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                               <td className="p-1 text-center">
                                 <input
                                   type="checkbox"
-                                  checked={Boolean(sample.isControlCard)}
+                                  data-ajuda-de="amostraControle"
+checked={Boolean(sample.isControlCard)}
                                   onChange={(e) =>
                                     onChangeSample(
                                       sample.id,
@@ -3058,12 +3109,13 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                   <div className="grid grid-cols-2 gap-2.5 pt-2 border-t border-[#E2E2E8]">
                     <div>
                       <label className="block text-[10px] font-medium text-[#3F3F46] mb-1">
-                        {t.uniformityInputs.targetDensityLabel}
+                        {t.uniformityInputs.targetDensityLabel}{aj('uniformityTargetDensity')}
                       </label>
                       <input
                         type="text"
                         inputMode="decimal"
-                        value={inputs.uniformityTargetDensity}
+                        data-ajuda-de="uniformityTargetDensity"
+value={inputs.uniformityTargetDensity}
                         placeholder="-"
                         onChange={(e) =>
                           onChangeInput('uniformityTargetDensity', e.target.value)
@@ -3073,12 +3125,13 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                     </div>
                     <div>
                       <label className="block text-[10px] font-medium text-[#3F3F46] mb-1">
-                        {t.uniformityInputs.targetCoverageLabel}
+                        {t.uniformityInputs.targetCoverageLabel}{aj('uniformityTargetCoverage')}
                       </label>
                       <input
                         type="text"
                         inputMode="decimal"
-                        value={inputs.uniformityTargetCoverage}
+                        data-ajuda-de="uniformityTargetCoverage"
+value={inputs.uniformityTargetCoverage}
                         placeholder="-"
                         onChange={(e) =>
                           onChangeInput('uniformityTargetCoverage', e.target.value)
@@ -3131,6 +3184,19 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
 
               {renderResultsContent()}
             </section>
+
+            <InterpretacaoPainel
+              lang={lang}
+              frases={interpretar({
+                tela: screen,
+                lang,
+                resultados: results,
+                entradas: inputs,
+                limiares,
+                errors,
+                sampleErrors,
+              })}
+            />
 
             {/* Nozzle Catalog, Recommender, ISO Table, 7 Families, ASABE S572.3 & Custom CRUD */}
             {screen === 'nozzles' && (
@@ -3368,6 +3434,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                   </div>
                 )}
 
+                <ComoLer id="croqui" lang={lang} />
                 <button
                   type="button"
                   onClick={() => setCroquiExpanded(false)}

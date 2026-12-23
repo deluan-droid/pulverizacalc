@@ -36,6 +36,7 @@ import {
 } from '../utils/formatting';
 import type { LimiaresMap } from '../data/limiares';
 import { ReportHeaderEmblem } from './croqui/SvgPrimitives';
+import { ComoLer } from './ComoLer';
 import { PermanentDisclaimerFooter } from './KnowledgeBadge';
 
 interface ReportViewProps {
@@ -317,6 +318,9 @@ export const ReportView: React.FC<ReportViewProps> = ({
               </strong>{' '}
               · v{APP_VERSION} · schema_version={SCHEMA_VERSION}
             </p>
+            <div className="mt-1">
+              <ComoLer id="relatorio" lang={lang} />
+            </div>
           </div>
         </div>
 
