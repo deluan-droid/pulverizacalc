@@ -22,3 +22,4 @@ export * from './tankMix';
 export * from './sprayMap';
 export * from './tools';
 export * from './paper';
+export * from './paperImage';
