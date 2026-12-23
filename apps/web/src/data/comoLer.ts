@@ -35,6 +35,24 @@ export const COMO_LER: Record<string, ComoLerItem> = {
       limites: 'It is a simulation with your inputs and an assumed nozzle shape; it is not a measurement. It does not show wind, drift or a clogged nozzle. Confirm with water-sensitive paper or a patternator test.',
     },
   },
+  fotoSobreposicao: {
+    pt: {
+      titulo: 'Como ler a imagem do cartão por foto',
+      eixos: 'A imagem é o cartão já endireitado pelos 4 cantos que você marcou: esquerda para direita é a largura do cartão, cima para baixo é a altura. Não há eixos numéricos; a escala vem da largura e da altura em mm que você informou.',
+      unidades: 'Cada mancha vira uma gota pelo fator de espalhamento que você informou. Densidade em gotas/cm2, cobertura em %, diâmetros em micrômetros (µm).',
+      cores: 'Azul translúcido: mancha contada. Cinza: ruído descartado (menor que a mancha mínima). Contorno laranja: mancha que provavelmente junta várias gotas. O botão Máscara mostra só as manchas, sem a foto.',
+      olharPrimeiro: 'Compare a máscara com a foto: o azul deve cobrir só as manchas reais. Se pegar fundo ou deixar manchas de fora, ajuste o limiar. Confira os 4 cantos antes de aceitar os números.',
+      limites: 'É uma estimativa por imagem, em validação. Luz, sombra, foto torta e o fator de espalhamento mudam o resultado. Manchas juntas contam como uma só e subestimam a contagem. Não substitui a contagem conferida por você.',
+    },
+    en: {
+      titulo: 'How to read the card photo image',
+      eixos: 'The image is the card straightened by the 4 corners you marked: left to right is the card width, top to bottom is the card height. There are no numeric axes; the scale comes from the width and height in mm you entered.',
+      unidades: 'Each stain becomes a droplet through the spread factor you entered. Density in droplets/cm2, coverage in %, diameters in micrometres (µm).',
+      cores: 'Translucent blue: counted stain. Grey: discarded noise (smaller than the minimum stain). Orange outline: stain that probably merges several droplets. The Mask button shows only the stains, without the photo.',
+      olharPrimeiro: 'Compare the mask with the photo: the blue should cover only real stains. If it takes background or leaves stains out, adjust the threshold. Check the 4 corners before accepting the numbers.',
+      limites: 'This is an image estimate, under validation. Light, shadow, a skewed photo and the spread factor change the result. Merged stains count as one and undercount. It does not replace the count checked by you.',
+    },
+  },
   croqui: {
     pt: {
       titulo: 'Como ler o croqui',

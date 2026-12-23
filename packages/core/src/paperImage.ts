@@ -4,7 +4,7 @@
  *
  * Classificação: índice por pixel = B - R (papel amarelo: R alto, B baixo => muito negativo;
  * mancha azul/escura: B > R => positivo). Limiar automático por Otsu sobre o histograma desse
- * índice já descontado do fundo local (iluminação desigual); limiar manual opcional na mesma escala (mancha se B - R >= limiar).
+ * índice já descontado do fundo local (iluminação desigual); limiar manual opcional na mesma escala (mancha se B - R - fundo local >= limiar).
  * Mancha mínima: padrão 9 px (3x3); abaixo disso conta como ruído e é descartada.
  * Rotulagem: 8-vizinhança, iterativa. Diâmetro da gota = diâmetro equivalente da mancha / fator de espalhamento.
  * Estatísticas de tamanho usam só manchas que não tocam a borda (cortadas), se houver alguma.
@@ -20,7 +20,7 @@ export interface PaperImageInput {
   cardHeight_mm: number;
   /** Obrigatório (do usuário): diâmetro da mancha / diâmetro da gota. */
   spreadFactor?: number;
-  /** Limiar manual em B - R (-255..255). Omitido: Otsu. */
+  /** Limiar manual em B - R acima do fundo local (mesma escala do automático). Omitido: Otsu. */
   threshold?: number;
   /** Mancha mínima em px (padrão 9 = 3x3). */
   minAreaPx?: number;
@@ -42,6 +42,7 @@ export interface PaperStain {
 export interface PaperImageResult {
   stainCount: number;
   discardedNoise: number;
+  cardArea_cm2: number;
   density_per_cm2: number;
   coverage_pct: number;
   /** Estatísticas de diâmetro de gota em µm; null se não há manchas. */
@@ -61,6 +62,8 @@ export interface PaperImageResult {
   label: 'IMAGE_ESTIMATE';
 }
 
+/** Mancha mínima padrão em px (3x3). */
+export const DEFAULT_MIN_AREA_PX = 9;
 export const SPREAD_FACTOR_RANGE = { min: 0.8, max: 4 } as const;
 const MIN_DETECTABLE_WARN_UM = 150;
 const COVERAGE_WARN_PCT = 20;
@@ -173,7 +176,7 @@ export function analyzePaperImage(input: PaperImageInput): Result<PaperImageResu
   if (errors.length > 0) return fail(errors);
   const spread = sf as number;
   const warnings: Issue[] = [];
-  const minArea = Math.max(1, Math.floor(input.minAreaPx ?? 9));
+  const minArea = Math.max(1, Math.floor(input.minAreaPx ?? DEFAULT_MIN_AREA_PX));
   const n = width * height;
   const mmX = cardWidth_mm / width;
   const mmY = cardHeight_mm / height;
@@ -182,12 +185,12 @@ export function analyzePaperImage(input: PaperImageInput): Result<PaperImageResu
   if (Math.abs(mmX - mmY) / Math.max(mmX, mmY) > 0.02) warnings.push({ code: 'W_SCALE_INCONSISTENT', value: mmX / mmY });
 
   const thresholdAuto = input.threshold === undefined;
-  // Auto: B - R acima do fundo local (threshold nessa escala); manual: B - R bruto, como antes.
-  const bg = thresholdAuto ? backgroundMap(rgba, width, height) : null;
-  const threshold = bg ? otsu(rgba, bg, n) : (input.threshold as number);
+  // Auto e manual na mesma escala: B - R acima do fundo local.
+  const bg = backgroundMap(rgba, width, height);
+  const threshold = thresholdAuto ? otsu(rgba, bg, n) : (input.threshold as number);
   // 1 candidato, 4 em visita, 5 mancha final, 2 ruído
   const mask = new Uint8Array(n);
-  for (let i = 0; i < n; i++) if ((rgba[4 * i + 2] as number) - (rgba[4 * i] as number) - (bg ? (bg[i] as number) : 0) >= threshold) mask[i] = 1;
+  for (let i = 0; i < n; i++) if ((rgba[4 * i + 2] as number) - (rgba[4 * i] as number) - (bg[i] as number) >= threshold) mask[i] = 1;
 
   const list = new Int32Array(n);
   const stains: PaperStain[] = [];
@@ -286,6 +289,7 @@ export function analyzePaperImage(input: PaperImageInput): Result<PaperImageResu
     {
       stainCount: stains.length,
       discardedNoise: noise,
+      cardArea_cm2,
       density_per_cm2: stains.length / cardArea_cm2,
       coverage_pct,
       dv01_um: dv01,

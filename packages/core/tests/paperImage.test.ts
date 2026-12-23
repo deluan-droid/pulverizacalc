@@ -102,10 +102,14 @@ describe('analyzePaperImage', () => {
     const r = analyzePaperImage({ ...base, rgba: img });
     expect(r.ok && r.value.stainCount).toBe(3);
     expect(r.ok && r.value.discardedNoise).toBe(1);
-    const m = analyzePaperImage({ ...base, rgba: img, threshold: 0 });
+    // limiar manual na mesma escala do automático (B - R acima do fundo local)
+    const m = analyzePaperImage({ ...base, rgba: img, threshold: 150 });
     expect(m.ok && m.value.thresholdAuto).toBe(false);
+    expect(m.ok && m.value.threshold).toBe(150);
     expect(m.ok && m.value.stainCount).toBe(3);
-    const none = analyzePaperImage({ ...base, rgba: img, threshold: 200 });
+    const same = analyzePaperImage({ ...base, rgba: img, threshold: r.ok ? r.value.threshold : 0 });
+    expect(same.ok && same.value.stainCount).toBe(3);
+    const none = analyzePaperImage({ ...base, rgba: img, threshold: 400 });
     expect(none.ok && none.value.stainCount).toBe(0);
   });
 

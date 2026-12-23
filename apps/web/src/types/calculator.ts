@@ -127,6 +127,7 @@ export interface DropletSampleInput {
   stainDiameterMm: string; // optional > 0 (or µm DMV tag)
   dmvUm: string; // optional 30..2000 µm estimated by image
   isControlCard?: boolean; // fora da área (D6)
+  origem?: 'foto'; // preenchido por leitura de foto (estimativa por imagem)
 }
 
 export interface DroneChecklistState {

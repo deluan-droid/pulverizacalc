@@ -9,6 +9,7 @@ import {
   fraction_to_percent,
   refillTimeShare,
 } from 'pulverizacalc-core';
+import type { Issue, PaperImageResult } from 'pulverizacalc-core';
 import type { LimiarKey, LimiaresMap } from '../data/limiares';
 import type {
   AllCalculatedResults,
@@ -765,4 +766,86 @@ export function interpretar(inp: EntradaInterpretacao): Frase[] {
     ];
   }
   return REGRAS[inp.tela](c);
+}
+
+// ---------------------------------------------------------------------------
+// Leitura de cartão por foto (estimativa por imagem, em validação)
+// ---------------------------------------------------------------------------
+export interface EntradaInterpretacaoFoto {
+  lang: Language;
+  resultado: PaperImageResult;
+  avisos: readonly Issue[];
+  limiares: LimiaresMap;
+}
+
+/** Frases do resultado por foto: só compara cobertura com os limiares de Configurações e repete os avisos do motor. */
+export function interpretarFoto(inp: EntradaInterpretacaoFoto): Frase[] {
+  // resultados e entradas da tela não são usados aqui; criaCtx só os lê sob demanda
+  const c = criaCtx({ tela: 'dropletUniformity', lang: inp.lang, resultados: {} as AllCalculatedResults, entradas: {} as CalculatorInputs, limiares: inp.limiares, errors: {}, sampleErrors: {} });
+  const r = inp.resultado;
+  const origem = c.t('estimativa por imagem (em validação)', 'image estimate (under validation)');
+  const fs: Frase[] = [
+    info(
+      c.t(
+        `Estimativa por imagem, em validação: ${r.stainCount} mancha(s), densidade ${c.n(r.density_per_cm2, 1)} gotas/cm2 e cobertura ${c.n(r.coverage_pct, 1)} %.`,
+        `Image estimate, under validation: ${r.stainCount} stain(s), density ${c.n(r.density_per_cm2, 1)} droplets/cm2 and coverage ${c.n(r.coverage_pct, 1)} %.`
+      ),
+      c.o(origem)
+    ),
+  ];
+  const sat = r.coverage_pct > c.v('coberturaAlertaSaturacaoPct');
+  const sob = r.coverage_pct > c.v('coberturaAlertaSobreposicaoPct');
+  if (sat || sob) {
+    fs.push(
+      aten(
+        sat
+          ? c.t(
+              `Cobertura ${c.n(r.coverage_pct, 1)} %, acima do limite de saturação de ${c.lv('coberturaAlertaSaturacaoPct')}: possível escorrimento; conferir o cartão.`,
+              `Coverage ${c.n(r.coverage_pct, 1)} %, above the saturation limit of ${c.lv('coberturaAlertaSaturacaoPct')}: possible run-off; check the card.`
+            )
+          : c.t(
+              `Cobertura ${c.n(r.coverage_pct, 1)} %, acima do limite de sobreposição de manchas de ${c.lv('coberturaAlertaSobreposicaoPct')}: a contagem pode estar subestimada.`,
+              `Coverage ${c.n(r.coverage_pct, 1)} %, above the stain overlap limit of ${c.lv('coberturaAlertaSobreposicaoPct')}: the count may be undercounted.`
+            ),
+        c.o(c.t('cobertura da leitura por foto', 'photo reading coverage'), 'coberturaAlertaSobreposicaoPct', 'coberturaAlertaSaturacaoPct')
+      )
+    );
+  } else {
+    fs.push(
+      ok(
+        c.t(
+          `Cobertura ${c.n(r.coverage_pct, 1)} %, dentro do limite de sobreposição de manchas de ${c.lv('coberturaAlertaSobreposicaoPct')}.`,
+          `Coverage ${c.n(r.coverage_pct, 1)} %, within the stain overlap limit of ${c.lv('coberturaAlertaSobreposicaoPct')}.`
+        ),
+        c.o(c.t('cobertura da leitura por foto', 'photo reading coverage'), 'coberturaAlertaSobreposicaoPct')
+      )
+    );
+  }
+  const sobrepostas = inp.avisos.find((a) => a.code === 'W_STAINS_OVERLAP');
+  if (sobrepostas) {
+    fs.push(
+      aten(
+        c.t(
+          `${c.n(sobrepostas.value, 0)} mancha(s) grande(s) e irregular(es) provavelmente juntam várias gotas e não foram divididas: o número de gotas pode estar subestimado.`,
+          `${c.n(sobrepostas.value, 0)} large irregular stain(s) probably merge several droplets and were not split: the droplet count may be undercounted.`
+        ),
+        c.o(c.t('manchas marcadas pelo motor como possível sobreposição', 'stains flagged by the engine as possible overlap'))
+      )
+    );
+  }
+  if (inp.avisos.some((a) => a.code === 'W_RESOLUTION_LOW')) {
+    fs.push(
+      aten(
+        c.t(
+          `A menor gota detectável é ${c.n(r.minDetectableDroplet_um, 0)} µm: gotas menores não aparecem nesta foto. Conferir a resolução.`,
+          `The smallest detectable droplet is ${c.n(r.minDetectableDroplet_um, 0)} µm: smaller droplets do not show in this photo. Check the resolution.`
+        ),
+        c.o(c.t('menor gota detectável da leitura', 'smallest detectable droplet of the reading'))
+      )
+    );
+  }
+  if (r.stainCount === 0) {
+    fs.push(info(c.t('Nenhuma mancha contada: conferir os cantos, o limiar e a mancha mínima.', 'No stain counted: check the corners, the threshold and the minimum stain.'), c.o(origem)));
+  }
+  return fs;
 }

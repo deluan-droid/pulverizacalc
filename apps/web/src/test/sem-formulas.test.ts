@@ -37,6 +37,7 @@ export const EXCECOES_PREFIXO: Record<string, string> = {
   'components/croqui/': 'geometria de desenho SVG (coordenadas e escala em pixels)',
   'components/CroquiSvg.tsx': 'geometria de desenho SVG (coordenadas e escala em pixels)',
   'components/OperationHeatmap.tsx': 'escala em pixels do mapa de uniformidade; os valores vêm do core',
+  'components/PaperPhotoReader.tsx': 'pixels da foto: redução, cantos arrastáveis e pintura da máscara; homografia, amostragem e contagem vivem no core',
   'components/PaperUniformityExtras.tsx': 'gráfico de barras em SVG: escala em pixels; os valores vêm do core',
 };
 

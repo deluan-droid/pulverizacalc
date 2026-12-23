@@ -23,3 +23,4 @@ export * from './sprayMap';
 export * from './tools';
 export * from './paper';
 export * from './paperImage';
+export * from './imageWarp';

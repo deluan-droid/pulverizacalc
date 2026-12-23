@@ -122,8 +122,8 @@ export const PaperUniformityExtras: React.FC<PaperUniformityExtrasProps> = ({
               </li>
               <li>
                 {lang === 'pt'
-                  ? 'Fotografar/escanear imediatamente após secagem em escala conhecida (1 cm²), o PulverizaCalc não realiza leitura automática de imagem.'
-                  : 'Photograph/scan promptly after drying against a known 1 cm² scale, PulverizaCalc does not process raw images.'}
+                  ? 'Fotografar/escanear imediatamente após secagem em escala conhecida (1 cm²), para ler a foto no app use Ler cartão por foto (estimativa por imagem, em validação).'
+                  : 'Photograph/scan promptly after drying against a known 1 cm² scale, to read the photo in the app use Read card from photo (image estimate, under validation).'}
               </li>
             </ul>
           </div>

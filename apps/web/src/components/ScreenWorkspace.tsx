@@ -73,6 +73,7 @@ import { FerramentasProPanel } from './FerramentasProPanel';
 import RegistroOperacaoPanel from './RegistroOperacaoPanel';
 import { OperationHeatmap } from './OperationHeatmap';
 import { PaperUniformityExtras } from './PaperUniformityExtras';
+import { PaperPhotoReader } from './PaperPhotoReader';
 import {
   BoomHeightPanel,
   CollectionTimerPanel,
@@ -2927,6 +2928,8 @@ value={inputs.customPaperType}
                       className="w-full h-7 px-2 text-xs bg-[#FFFFFF] border border-[#D4D4DC] rounded-[2px]"
                     />
                   )}
+
+                  <PaperPhotoReader lang={lang} limiares={limiares} samples={inputs.dropletSamples} onChangeSample={onChangeSample} />
 
                   <div className="flex items-center justify-between gap-2">
                     <div>

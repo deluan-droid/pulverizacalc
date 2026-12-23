@@ -326,6 +326,59 @@ export const TRANSLATIONS: Record<
       targetDensityLabel: string;
       targetCoverageLabel: string;
     };
+    photoReader: {
+      title: string;
+      intro: string;
+      openBtn: string;
+      closeBtn: string;
+      chooseFile: string;
+      resolutionReduced: string;
+      resolutionEffective: string;
+      decodeError: string;
+      cornersTitle: string;
+      cornersHint: string;
+      cornerNames: string[];
+      cardWidth: string;
+      cardHeight: string;
+      spreadFactor: string;
+      spreadHint: string;
+      placeholderWidth: string;
+      placeholderHeight: string;
+      thresholdAuto: string;
+      thresholdManualLabel: string;
+      thresholdUsed: string;
+      minArea: string;
+      minAreaDefault: string;
+      analyze: string;
+      analyzing: string;
+      fieldEmpty: string;
+      fieldInvalid: string;
+      fieldRange: string;
+      blockedHint: string;
+      overlayTitle: string;
+      viewPhoto: string;
+      viewMask: string;
+      legend: string;
+      resultTitle: string;
+      resultNote: string;
+      stainCount: string;
+      noise: string;
+      density: string;
+      coverage: string;
+      dv05: string;
+      dv01: string;
+      dv09: string;
+      span: string;
+      nmd: string;
+      minDetectable: string;
+      applyTo: string;
+      cardOption: string;
+      useValues: string;
+      applied: string;
+      warningsTitle: string;
+      warnings: Record<string, string>;
+      errors: Record<string, string>;
+    };
     report: {
       title: string;
       subtitle: string;
@@ -1077,7 +1130,7 @@ export const TRANSLATIONS: Record<
         other: 'Outro informado pelo usuário',
       },
       userMeasuredNotice:
-        'Contagem e cobertura são medidas/informadas pelo usuário (contagem manual ou aplicativo externo); o PulverizaCalc não analisa imagem nem inventa valores.',
+        'Contagem e cobertura são medidas/informadas pelo usuário (contagem manual ou aplicativo externo); o PulverizaCalc não inventa valores; a leitura por foto é uma estimativa por imagem que você revisa antes de usar.',
       samplesTitle: 'Amostras / cartões avaliados',
       samplesHint: 'Mín. 2 para CV · Máx. 12 amostras',
       addSampleBtn: 'Adicionar amostra',
@@ -1094,6 +1147,71 @@ export const TRANSLATIONS: Record<
         'Deixe em branco se não houver meta definida; nenhuma meta padrão é assumida.',
       targetDensityLabel: 'Densidade-alvo (gotas/cm²)',
       targetCoverageLabel: 'Cobertura-alvo (%)',
+    },
+    photoReader: {
+      title: 'Leitura de cartão por foto',
+      intro: 'Envie a foto do papel hidrossensível seco, marque os 4 cantos do cartão e confira a leitura. É uma estimativa por imagem, em validação.',
+      openBtn: 'Ler cartão por foto',
+      closeBtn: 'Fechar leitura por foto',
+      chooseFile: 'Foto do cartão',
+      resolutionReduced: 'Foto reduzida de {w0} x {h0} px para {w} x {h} px (máximo de 3000 px no lado maior). Resolução efetiva: {w} x {h} px.',
+      resolutionEffective: 'Resolução efetiva: {w} x {h} px.',
+      decodeError: 'Não foi possível abrir esta imagem. Tente uma foto em JPG ou PNG.',
+      cornersTitle: 'Cantos do cartão',
+      cornersHint: 'Arraste os 4 pontos até os cantos do cartão. Com o teclado, use Tab para trocar de canto e as setas para mover (Shift move mais).',
+      cornerNames: ['superior esquerdo', 'superior direito', 'inferior direito', 'inferior esquerdo'],
+      cardWidth: 'Largura do cartão (mm)',
+      cardHeight: 'Altura do cartão (mm)',
+      spreadFactor: 'Fator de espalhamento',
+      spreadHint: 'Vem do fabricante do papel ou da literatura e depende da calda. Faixa aceita: de {min} a {max}.',
+      placeholderWidth: '76',
+      placeholderHeight: '26',
+      thresholdAuto: 'Limiar automático',
+      thresholdManualLabel: 'Ajustar o limiar manualmente',
+      thresholdUsed: 'Limiar usado: {v} níveis acima do fundo do papel',
+      minArea: 'Mancha mínima (px)',
+      minAreaDefault: 'Padrão do motor: {v} px',
+      analyze: 'Analisar cartão',
+      analyzing: 'Analisando...',
+      fieldEmpty: 'Preencha este campo.',
+      fieldInvalid: 'Valor inválido. Use número no formato do idioma.',
+      fieldRange: 'Fora da faixa aceita.',
+      blockedHint: 'Preencha largura, altura e fator de espalhamento para analisar.',
+      overlayTitle: 'Imagem retificada com as manchas',
+      viewPhoto: 'Foto com manchas',
+      viewMask: 'Máscara',
+      legend: 'Azul: mancha contada. Cinza: ruído descartado. Contorno laranja: possível sobreposição de gotas.',
+      resultTitle: 'Estimativa por imagem (em validação)',
+      resultNote: 'O resultado depende da foto, da luz e do fator de espalhamento que você informou. Confira com a máscara.',
+      stainCount: 'Manchas contadas',
+      noise: 'Ruído descartado',
+      density: 'Densidade (gotas/cm²)',
+      coverage: 'Cobertura (%)',
+      dv05: 'DMV, Dv0,5 (µm)',
+      dv01: 'Dv0,1 (µm)',
+      dv09: 'Dv0,9 (µm)',
+      span: 'Amplitude relativa',
+      nmd: 'Diâmetro médio numérico (µm)',
+      minDetectable: 'Menor gota detectável (µm)',
+      applyTo: 'Aplicar ao cartão',
+      cardOption: 'Cartão {n}',
+      useValues: 'Usar estes valores',
+      applied: 'Valores aplicados ao cartão {n}, com origem foto. Revise na tabela de amostras.',
+      warningsTitle: 'Avisos da leitura',
+      warnings: {
+        W_SCALE_INCONSISTENT: 'A escala em x e em y difere em mais de 2 %: a proporção da imagem não bate com a largura e a altura informadas. Confira os cantos e as medidas do cartão.',
+        W_RESOLUTION_LOW: 'A menor gota detectável é grande (acima de 150 µm) para esta resolução: gotas pequenas não aparecem. Fotografe mais perto.',
+        W_COVERAGE_HIGH: 'Cobertura acima de 20 %: manchas juntas contam como uma só e a contagem tende a ser subestimada.',
+        W_STAINS_OVERLAP: 'Há manchas grandes e irregulares, que provavelmente juntam várias gotas (contornadas em laranja). Elas não foram divididas.',
+        W_NO_STAINS: 'Nenhuma mancha encontrada. Confira os cantos, o limiar e a mancha mínima.',
+      },
+      errors: {
+        E_INVALID_IMAGE: 'Imagem inválida ou vazia.',
+        E_OUT_OF_RANGE: 'Largura ou altura do cartão inválida: informe um valor maior que zero.',
+        E_SPREAD_FACTOR_MISSING: 'Informe o fator de espalhamento: o app não assume valor.',
+        E_SPREAD_FACTOR_OUT_OF_RANGE: 'Fator de espalhamento fora da faixa aceita.',
+        E_DEGENERATE_CORNERS: 'Os 4 cantos não formam um quadrilátero válido. Reposicione os pontos.',
+      },
     },
     report: {
       title: 'Relatório Técnico Consolidado de Pulverização',
@@ -1856,7 +1974,7 @@ export const TRANSLATIONS: Record<
         other: 'Other (user-entered)',
       },
       userMeasuredNotice:
-        'Counts and coverage are measured/entered by the user (manual count or external app); PulverizaCalc does not analyze images or invent values.',
+        'Counts and coverage are measured/entered by the user (manual count or external app); PulverizaCalc never invents values; a photo reading is an image estimate you review before using.',
       samplesTitle: 'Evaluated samples / cards',
       samplesHint: 'Min 2 for CV · Max 12 samples',
       addSampleBtn: 'Add sample',
@@ -1873,6 +1991,71 @@ export const TRANSLATIONS: Record<
         'Leave blank if no target is set; no hidden default target is ever assumed.',
       targetDensityLabel: 'Target density (drops/cm²)',
       targetCoverageLabel: 'Target coverage (%)',
+    },
+    photoReader: {
+      title: 'Card reading from a photo',
+      intro: 'Upload a photo of the dried water-sensitive paper, mark the 4 card corners and check the reading. This is an image estimate, under validation.',
+      openBtn: 'Read card from photo',
+      closeBtn: 'Close photo reading',
+      chooseFile: 'Card photo',
+      resolutionReduced: 'Photo scaled down from {w0} x {h0} px to {w} x {h} px (maximum 3000 px on the long side). Effective resolution: {w} x {h} px.',
+      resolutionEffective: 'Effective resolution: {w} x {h} px.',
+      decodeError: 'This image could not be opened. Try a JPG or PNG photo.',
+      cornersTitle: 'Card corners',
+      cornersHint: 'Drag the 4 points to the card corners. With the keyboard, use Tab to switch corner and the arrow keys to move (Shift moves more).',
+      cornerNames: ['top left', 'top right', 'bottom right', 'bottom left'],
+      cardWidth: 'Card width (mm)',
+      cardHeight: 'Card height (mm)',
+      spreadFactor: 'Spread factor',
+      spreadHint: 'It comes from the paper maker or the literature and depends on the spray mix. Accepted range: {min} to {max}.',
+      placeholderWidth: '76',
+      placeholderHeight: '26',
+      thresholdAuto: 'Automatic threshold',
+      thresholdManualLabel: 'Adjust the threshold manually',
+      thresholdUsed: 'Threshold used: {v} levels above the paper background',
+      minArea: 'Minimum stain (px)',
+      minAreaDefault: 'Engine default: {v} px',
+      analyze: 'Analyze card',
+      analyzing: 'Analyzing...',
+      fieldEmpty: 'Fill in this field.',
+      fieldInvalid: 'Invalid value. Use a number in the language format.',
+      fieldRange: 'Outside the accepted range.',
+      blockedHint: 'Fill in width, height and spread factor to analyze.',
+      overlayTitle: 'Straightened image with the stains',
+      viewPhoto: 'Photo with stains',
+      viewMask: 'Mask',
+      legend: 'Blue: counted stain. Grey: discarded noise. Orange outline: possible droplet overlap.',
+      resultTitle: 'Image estimate (under validation)',
+      resultNote: 'The result depends on the photo, the light and the spread factor you entered. Check it against the mask.',
+      stainCount: 'Stains counted',
+      noise: 'Noise discarded',
+      density: 'Density (droplets/cm²)',
+      coverage: 'Coverage (%)',
+      dv05: 'VMD, Dv0.5 (µm)',
+      dv01: 'Dv0.1 (µm)',
+      dv09: 'Dv0.9 (µm)',
+      span: 'Relative span',
+      nmd: 'Number mean diameter (µm)',
+      minDetectable: 'Smallest detectable droplet (µm)',
+      applyTo: 'Apply to card',
+      cardOption: 'Card {n}',
+      useValues: 'Use these values',
+      applied: 'Values applied to card {n}, with photo origin. Review them in the samples table.',
+      warningsTitle: 'Reading warnings',
+      warnings: {
+        W_SCALE_INCONSISTENT: 'The x and y scales differ by more than 2 %: the image proportion does not match the width and height entered. Check the corners and the card measurements.',
+        W_RESOLUTION_LOW: 'The smallest detectable droplet is large (above 150 µm) for this resolution: small droplets do not show. Shoot closer.',
+        W_COVERAGE_HIGH: 'Coverage above 20 %: merged stains count as one and the count tends to be undercounted.',
+        W_STAINS_OVERLAP: 'There are large irregular stains that probably merge several droplets (outlined in orange). They were not split.',
+        W_NO_STAINS: 'No stains found. Check the corners, the threshold and the minimum stain.',
+      },
+      errors: {
+        E_INVALID_IMAGE: 'Invalid or empty image.',
+        E_OUT_OF_RANGE: 'Invalid card width or height: enter a value greater than zero.',
+        E_SPREAD_FACTOR_MISSING: 'Enter the spread factor: the app does not assume a value.',
+        E_SPREAD_FACTOR_OUT_OF_RANGE: 'Spread factor outside the accepted range.',
+        E_DEGENERATE_CORNERS: 'The 4 corners do not form a valid quadrilateral. Move the points.',
+      },
     },
     report: {
       title: 'Consolidated Technical Spraying Report',

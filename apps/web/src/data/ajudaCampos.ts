@@ -33,6 +33,48 @@ const SEM_FAIXA_PT = 'Sem faixa fixa: depende do equipamento e da bula.';
 const SEM_FAIXA_EN = 'No fixed range: it depends on the equipment and the label.';
 
 export const AJUDA_CAMPOS: Record<string, AjudaCampo> = {
+  // ---------- Leitura de cartão por foto (estimativa por imagem, em validação) ----------
+  fotoArquivo: H(
+    ['Foto do papel hidrossensível já seco, que o app lê para estimar manchas, densidade e cobertura.', 'Arquivo de imagem', 'Fotografe o cartão de cima, em superfície plana, com luz uniforme e sem sombra nem reflexo. O cartão deve ocupar boa parte da foto.', 'Foto de celular de um cartão de 76 x 26 mm.', 'Fotos acima de 3000 px no lado maior são reduzidas, e o app mostra a resolução efetiva.'],
+    ['Photo of the dried water-sensitive paper that the app reads to estimate stains, density and coverage.', 'Image file', 'Shoot the card from above, on a flat surface, with even light and no shadow or glare. The card should fill a good part of the photo.', 'Phone photo of a 76 x 26 mm card.', 'Photos above 3000 px on the long side are scaled down, and the app shows the effective resolution.'],
+    ['F-TJ51A']
+  ),
+  fotoCantos: H(
+    ['Os 4 pontos que marcam os cantos do cartão na foto. O app usa eles para endireitar o cartão antes de contar.', 'Posição na foto (px)', 'Arraste cada ponto até o canto do cartão, ou use Tab para trocar de canto e as setas para mover. Ordem: superior esquerdo, superior direito, inferior direito, inferior esquerdo.', 'Pontos sobre os 4 cantos do papel amarelo.', 'Cantos fora do cartão deslocam a escala e mudam a densidade.'],
+    ['The 4 points that mark the card corners in the photo. The app uses them to straighten the card before counting.', 'Position in the photo (px)', 'Drag each point to the card corner, or use Tab to switch corner and the arrow keys to move. Order: top left, top right, bottom right, bottom left.', 'Points on the 4 corners of the yellow paper.', 'Corners off the card shift the scale and change the density.']
+  ),
+  fotoCartaoLargura: H(
+    ['Largura real do cartão, medida entre os dois lados maiores. Define a escala em mm por pixel.', 'mm', 'Meça o cartão com régua, ou use o tamanho informado pelo fabricante do papel. Sem valor padrão: o campo vazio bloqueia a leitura.', '76 mm.', 'Cartões comuns têm cerca de 76 x 26 mm (confira o seu).'],
+    ['Real card width, measured between the two longer sides. It sets the mm per pixel scale.', 'mm', 'Measure the card with a ruler, or use the size given by the paper maker. No default value: an empty field blocks the reading.', '76 mm.', 'Common cards are about 76 x 26 mm (check yours).'],
+    ['F-TJ51A']
+  ),
+  fotoCartaoAltura: H(
+    ['Altura real do cartão, medida entre os dois lados menores. Junto com a largura, define a escala.', 'mm', 'Meça o cartão com régua, ou use o tamanho informado pelo fabricante do papel. Sem valor padrão: o campo vazio bloqueia a leitura.', '26 mm.', 'Cartões comuns têm cerca de 76 x 26 mm (confira o seu).'],
+    ['Real card height, measured between the two shorter sides. With the width, it sets the scale.', 'mm', 'Measure the card with a ruler, or use the size given by the paper maker. No default value: an empty field blocks the reading.', '26 mm.', 'Common cards are about 76 x 26 mm (check yours).'],
+    ['F-TJ51A']
+  ),
+  fotoFatorEspalhamento: H(
+    ['Quanto a gota se alarga ao bater no papel: diâmetro da mancha dividido pelo diâmetro da gota. Converte o tamanho da mancha em tamanho de gota.', 'Número sem unidade', 'Vem do fabricante do papel ou da literatura, e depende da calda e do papel. O app não assume valor: você informa. Se não souber, peça ao fabricante ou use um valor de ensaio seu.', '2,0 significa mancha com o dobro do diâmetro da gota.', 'Entre 0,8 e 4. Fora disso o app bloqueia.'],
+    ['How much the droplet widens on hitting the paper: stain diameter divided by droplet diameter. It turns stain size into droplet size.', 'Number, no unit', 'It comes from the paper maker or from the literature, and depends on the spray mix and the paper. The app does not assume a value: you enter it. If unsure, ask the maker or use a value from your own test.', '2.0 means a stain twice the droplet diameter.', 'Between 0.8 and 4. Outside that the app blocks.'],
+    ['F-TJ51A', 'F-SYNGCA']
+  ),
+  fotoLimiarAuto: H(
+    ['Escolha automática do ponto a partir do qual um pixel conta como mancha, comparando as manchas azuis com o fundo amarelo do papel.', 'Opção (ligada ou desligada)', 'Deixe ligada na primeira leitura. Desligue só se a máscara pegar fundo como mancha ou deixar manchas de fora.', 'Ligada.']
+    ,
+    ['Automatic choice of the point from which a pixel counts as a stain, comparing the blue stains with the yellow paper background.', 'Option (on or off)', 'Keep it on for the first reading. Turn it off only if the mask takes background as stain or leaves stains out.', 'On.']
+  ),
+  fotoLimiar: H(
+    ['Limiar manual: quanto o azul de um pixel precisa passar do fundo local do papel para contar como mancha. Valor maior marca menos área.', 'Níveis de cor (0 a 255), acima do fundo local', 'Mova o controle e veja a máscara: as manchas devem cobrir só o azul, sem pegar o fundo.', '120.', 'De 5 a 255.'],
+    ['Manual threshold: how far a pixel blue must rise above the local paper background to count as a stain. A higher value marks less area.', 'Colour levels (0 to 255), above the local background', 'Move the slider and watch the mask: the stains should cover only the blue, without taking the background.', '120.', 'From 5 to 255.']
+  ),
+  fotoManchaMinima: H(
+    ['Menor área, em pixels, que ainda conta como mancha. Menor que isso é ruído e é descartado.', 'px (pixels)', 'O padrão do motor é 9 px (3 x 3). Aumente se a máscara contar poeira e pontos da câmera como mancha.', '9 px.', 'Número inteiro a partir de 1.'],
+    ['Smallest area, in pixels, that still counts as a stain. Smaller than that is noise and is dropped.', 'px (pixels)', 'The engine default is 9 px (3 x 3). Raise it if the mask counts dust and camera specks as stains.', '9 px.', 'Integer from 1.']
+  ),
+  fotoCartaoDestino: H(
+    ['Cartão da tabela de amostras que vai receber os valores lidos na foto (contagem, área, cobertura e DMV).', 'Lista', 'Escolha o cartão e clique em Usar estes valores. Nada é gravado antes do clique, e o cartão fica marcado com origem foto.', 'Cartão 1.'],
+    ['Card in the samples table that will receive the values read from the photo (count, area, coverage and DMV).', 'List', 'Pick the card and click Use these values. Nothing is written before the click, and the card is marked with photo origin.', 'Card 1.']
+  ),
   // ---------- Contexto compartilhado ----------
   cropType: H(
     ['Cultura da área onde a aplicação acontece. Serve para identificar o registro e o relatório.', 'Lista', 'Escolha a cultura do talhão. Se não estiver na lista, escolha Outra e digite o nome.', 'Soja, milho, algodão.'],
