@@ -73,6 +73,23 @@ describe('analyzePaperImage', () => {
     expect(!r2.ok && r2.errors[0]?.code).toBe('E_SPREAD_FACTOR_OUT_OF_RANGE');
   });
 
+  it('fundo com gradiente de iluminação: Otsu não corta o fundo e a contagem se mantém', () => {
+    const img = makeImage(760, 260, three);
+    // papel mais escuro à esquerda e mais claro à direita: B - R do fundo varia ~150 níveis
+    for (let y = 0; y < 260; y++)
+      for (let x = 0; x < 760; x++) {
+        const q = 4 * (y * 760 + x);
+        if ((img[q + 2] as number) === 160) continue; // mancha
+        img[q] = 100 + Math.round((150 * x) / 759);
+      }
+    const r = analyzePaperImage({ ...base, rgba: img });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.value.stainCount).toBe(3);
+    const analytic = ((Math.PI * (100 + 400 + 400)) / (760 * 260)) * 100;
+    expect(Math.abs(r.value.coverage_pct - analytic) / analytic).toBeLessThan(0.05);
+  });
+
   it('escala inconsistente e cobertura alta avisam', () => {
     const r = analyzePaperImage({ ...base, cardHeight_mm: 40, rgba: makeImage(760, 260, three) });
     expect(r.ok && r.warnings.some((w) => w.code === 'W_SCALE_INCONSISTENT')).toBe(true);

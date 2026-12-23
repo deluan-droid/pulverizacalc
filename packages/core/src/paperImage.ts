@@ -4,7 +4,7 @@
  *
  * Classificação: índice por pixel = B - R (papel amarelo: R alto, B baixo => muito negativo;
  * mancha azul/escura: B > R => positivo). Limiar automático por Otsu sobre o histograma desse
- * índice; limiar manual opcional na mesma escala (mancha se B - R >= limiar).
+ * índice já descontado do fundo local (iluminação desigual); limiar manual opcional na mesma escala (mancha se B - R >= limiar).
  * Mancha mínima: padrão 9 px (3x3); abaixo disso conta como ruído e é descartada.
  * Rotulagem: 8-vizinhança, iterativa. Diâmetro da gota = diâmetro equivalente da mancha / fator de espalhamento.
  * Estatísticas de tamanho usam só manchas que não tocam a borda (cortadas), se houver alguma.
@@ -64,23 +64,74 @@ export interface PaperImageResult {
 export const SPREAD_FACTOR_RANGE = { min: 0.8, max: 4 } as const;
 const MIN_DETECTABLE_WARN_UM = 150;
 const COVERAGE_WARN_PCT = 20;
+const BG_CAP_MARGIN = 25;
 const OVERLAP_AREA_RATIO = 1.6;
 const OVERLAP_CIRCULARITY = 0.8;
 
-/** Limiar de Otsu em B - R; Infinity se não há separação (imagem uniforme). */
-function otsu(rgba: Uint8ClampedArray, n: number): number {
-  const hist = new Float64Array(511);
-  let lo = 510;
+/**
+ * Fundo local de B - R: percentil 25 por bloco (manchas cobrem menos de 75% do bloco) e interpolação
+ * bilinear entre os centros. Corrige iluminação/papel desigual (gradiente), que fazia o Otsu cortar o fundo.
+ */
+function backgroundMap(rgba: Uint8ClampedArray, width: number, height: number): Float32Array {
+  const tile = Math.max(16, Math.round(Math.min(width, height) / 6));
+  const gx = Math.max(1, Math.round(width / tile));
+  const gy = Math.max(1, Math.round(height / tile));
+  const tw = width / gx;
+  const th = height / gy;
+  const grid = new Float32Array(gx * gy);
+  const hist = new Uint32Array(511);
+  for (let j = 0; j < gy; j++) {
+    for (let i = 0; i < gx; i++) {
+      hist.fill(0);
+      let cnt = 0;
+      const xa = Math.floor(i * tw), xb = Math.floor((i + 1) * tw), ya = Math.floor(j * th), yb = Math.floor((j + 1) * th);
+      for (let y = ya; y < yb; y++) {
+        for (let x = xa; x < xb; x++) {
+          const q = 4 * (y * width + x);
+          const b = (rgba[q + 2] as number) - (rgba[q] as number) + 255;
+          hist[b] = (hist[b] as number) + 1;
+          cnt++;
+        }
+      }
+      let acc = 0;
+      let k = 0;
+      while (k < 510 && acc + (hist[k] as number) < cnt * 0.25) acc += hist[k++] as number;
+      grid[j * gx + i] = k - 255;
+    }
+  }
+  // Mancha maior que o bloco puxaria o fundo para cima: limita ao fundo típico (mediana dos blocos) + folga.
+  const cap = ([...grid].sort((a, b) => a - b)[grid.length >> 1] as number) + BG_CAP_MARGIN;
+  for (let t = 0; t < grid.length; t++) if ((grid[t] as number) > cap) grid[t] = cap;
+  const bg = new Float32Array(width * height);
+  for (let y = 0; y < height; y++) {
+    const fy = Math.min(gy - 1, Math.max(0, (y + 0.5) / th - 0.5));
+    const j0 = Math.floor(fy), j1 = Math.min(gy - 1, j0 + 1), wy = fy - j0;
+    for (let x = 0; x < width; x++) {
+      const fx = Math.min(gx - 1, Math.max(0, (x + 0.5) / tw - 0.5));
+      const i0 = Math.floor(fx), i1 = Math.min(gx - 1, i0 + 1), wx = fx - i0;
+      const top = (grid[j0 * gx + i0] as number) * (1 - wx) + (grid[j0 * gx + i1] as number) * wx;
+      const bot = (grid[j1 * gx + i0] as number) * (1 - wx) + (grid[j1 * gx + i1] as number) * wx;
+      bg[y * width + x] = top * (1 - wy) + bot * wy;
+    }
+  }
+  return bg;
+}
+
+/** Limiar de Otsu sobre B - R menos o fundo local (escala "acima do fundo"); Infinity se não há separação. */
+function otsu(rgba: Uint8ClampedArray, bg: Float32Array, n: number): number {
+  const OFF = 511;
+  const hist = new Float64Array(1023);
+  let lo = 1022;
   let hi = 0;
   for (let i = 0; i < n; i++) {
-    const b = (rgba[4 * i + 2] as number) - (rgba[4 * i] as number) + 255;
+    const b = Math.round((rgba[4 * i + 2] as number) - (rgba[4 * i] as number) - (bg[i] as number)) + OFF;
     hist[b] = (hist[b] as number) + 1;
     if (b < lo) lo = b;
     if (b > hi) hi = b;
   }
   if (hi - lo < 30) return Infinity; // shortcut: sem contraste mínimo não há mancha
   let sumAll = 0;
-  for (let k = 0; k < 511; k++) sumAll += k * (hist[k] as number);
+  for (let k = 0; k < 1023; k++) sumAll += k * (hist[k] as number);
   let w0 = 0;
   let s0 = 0;
   let best = -1;
@@ -97,7 +148,7 @@ function otsu(rgba: Uint8ClampedArray, n: number): number {
       bestK = k;
     }
   }
-  return bestK + 1 - 255;
+  return bestK + 1 - OFF;
 }
 
 function dvAt(sortedD: number[], cumVol: number[], p: number): number {
@@ -131,10 +182,12 @@ export function analyzePaperImage(input: PaperImageInput): Result<PaperImageResu
   if (Math.abs(mmX - mmY) / Math.max(mmX, mmY) > 0.02) warnings.push({ code: 'W_SCALE_INCONSISTENT', value: mmX / mmY });
 
   const thresholdAuto = input.threshold === undefined;
-  const threshold = thresholdAuto ? otsu(rgba, n) : (input.threshold as number);
+  // Auto: B - R acima do fundo local (threshold nessa escala); manual: B - R bruto, como antes.
+  const bg = thresholdAuto ? backgroundMap(rgba, width, height) : null;
+  const threshold = bg ? otsu(rgba, bg, n) : (input.threshold as number);
   // 1 candidato, 4 em visita, 5 mancha final, 2 ruído
   const mask = new Uint8Array(n);
-  for (let i = 0; i < n; i++) if ((rgba[4 * i + 2] as number) - (rgba[4 * i] as number) >= threshold) mask[i] = 1;
+  for (let i = 0; i < n; i++) if ((rgba[4 * i + 2] as number) - (rgba[4 * i] as number) - (bg ? (bg[i] as number) : 0) >= threshold) mask[i] = 1;
 
   const list = new Int32Array(n);
   const stains: PaperStain[] = [];
