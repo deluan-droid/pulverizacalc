@@ -93,9 +93,12 @@ import {
 import { desembrulhar } from '../calc/nucleo';
 import type { FolgaPneu } from '../calc/tireClearance';
 import { decimaisPt, formatNumber, parseStrictNumber } from './formatting';
+import pkg from '../../package.json';
 
-export const APP_VERSION = '2.0.0';
-export const SCHEMA_VERSION = 7;
+// Versão única: a do package.json do app.
+export const APP_VERSION: string = pkg.version;
+/** Versão do esquema de dados salvos e exportados. 8: estado versionado com registros de operação e favoritos. */
+export const SCHEMA_VERSION = 8;
 
 export interface IsoNozzlePreset {
   code: Exclude<NozzleIsoCode, 'custom'>;
@@ -1193,7 +1196,9 @@ export function calculateCalibration(
       const desvioTaxaPct = relativeDeviation_pct(taxaRealLHa, target);
 
       const coletaAlertas: Alerta[] = [];
-      coletaAlertas.push(avaliarRegraR4TaxaReal(taxaRealLHa, target, limiares));
+      const r4Coleta = avaliarRegraR4TaxaReal(taxaRealLHa, target, limiares);
+      // rótulo próprio: a taxa da coleta por bico pode divergir da vazão coletada informada
+      coletaAlertas.push({ ...r4Coleta, texto: `Coleta por bico: ${r4Coleta.texto}`, textoEn: `Per-nozzle collection: ${r4Coleta.textoEn}` });
 
       let countOut10 = 0;
       const bicos = flows.map((item) => {

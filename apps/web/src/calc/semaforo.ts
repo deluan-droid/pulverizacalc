@@ -104,8 +104,8 @@ export function avaliarRegraR4TaxaReal(
   return {
     nivel: 'vermelho',
     codigo: 'R4',
-    texto: decimaisPt(`Taxa real difere mais de ${tolAmarelo}% da alvo (${diffPct >= 0 ? '+' : ''}${diffPct.toFixed(1)}%): recalibre ou troque a ponta.`),
-    textoEn: `Actual rate differs more than ${tolAmarelo}% from target (${diffPct >= 0 ? '+' : ''}${diffPct.toFixed(1)}%): recalibrate or change nozzle.`,
+    texto: decimaisPt(`Taxa real difere mais de ${tolAmarelo}% da alvo (${diffPct >= 0 ? '+' : ''}${diffPct.toFixed(1)}%): conferir regulagem e pontas.`),
+    textoEn: `Actual rate differs more than ${tolAmarelo}% from target (${diffPct >= 0 ? '+' : ''}${diffPct.toFixed(1)}%): check settings and nozzles.`,
     fonteId: 'F-ESALQ',
   };
 }

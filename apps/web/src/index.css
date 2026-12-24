@@ -65,9 +65,15 @@
 }
 
 @media print {
+  /* A4, margens; número de página no rodapé (margin box, Chrome 131+ e Firefox) */
   @page {
     size: A4 portrait;
-    margin: 12mm;
+    margin: 14mm 12mm 18mm 12mm;
+    @bottom-right {
+      content: "Pág. " counter(page) " / " counter(pages);
+      font-size: 8pt;
+      color: #333333;
+    }
   }
 
   html,
@@ -76,7 +82,8 @@
     height: auto !important;
     overflow: visible !important;
     background: #FFFFFF !important;
-    color: #1A1A1A !important;
+    color: #111111 !important;
+    font-size: 10pt;
   }
 
   .no-print {
@@ -84,6 +91,7 @@
   }
 
   .print-container {
+    display: block !important;
     overflow: visible !important;
     height: auto !important;
     width: 100% !important;
@@ -92,8 +100,64 @@
     background: #FFFFFF !important;
   }
 
+  .print-container > div {
+    flex: none !important;
+  }
+
+  .print-body {
+    display: block !important;
+    overflow: visible !important;
+    height: auto !important;
+    max-height: none !important;
+    padding: 0 !important;
+  }
+
+  .print-body > * + * {
+    margin-top: 4mm;
+  }
+
+  /* Legível em preto e branco: texto escuro, bordas sólidas; o nível vai escrito ([VERDE], [AMARELO]...) */
+  .print-body *,
+  .print-container header * {
+    color: #111111 !important;
+    box-shadow: none !important;
+  }
+
   .print-card {
+    background: #FFFFFF !important;
     break-inside: avoid;
-    border-color: #D4D4DC !important;
+    border: 0.3mm solid #555555 !important;
+    border-radius: 0 !important;
+    max-width: none !important;
+  }
+
+  /* uma tela por página */
+  .print-tela {
+    break-before: page;
+  }
+
+  .print-tela:first-of-type {
+    break-before: auto;
+  }
+
+  /* gráficos SVG: mantêm as cores próprias e não se partem entre páginas */
+  .print-body svg {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    max-width: 100%;
+    break-inside: avoid;
+  }
+
+  .print-body .max-w-5xl {
+    max-width: none !important;
+  }
+
+  .print-rodape {
+    display: block !important;
+    position: fixed;
+    left: 0;
+    bottom: -13mm;
+    font-size: 8pt;
+    color: #333333;
   }
 }

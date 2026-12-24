@@ -714,7 +714,7 @@ export const TRANSLATIONS: Record<
         observations: [
           'Colete a vazão de pelo menos 4 bicos ao longo da barra por 60 segundos com água limpa e rotação nominal da TDP/bomba.',
           'Meça a velocidade real no próprio talhão em condição de solo e carga representativas da operação.',
-          'Desvios além de ±5% exigem ajuste de pressão (dentro da faixa da ponta), alteração de velocidade ou troca de pontas conforme orientação técnica.',
+          'Desvios além da tolerância definida em Configurações (padrão ±5%) indicam conferir pressão (dentro da faixa da ponta), velocidade e pontas, conforme orientação técnica.',
         ],
         concepts: [
           {
@@ -960,10 +960,10 @@ export const TRANSLATIONS: Record<
         deviation: 'Desvio em relação ao alvo',
         requiredFlow: 'Vazão necessária por bico para o alvo',
         classification: 'Faixa de tolerância',
-        withinTolerance: 'Dentro da tolerância (±5%)',
-        outsideTolerance: 'Fora da tolerância (±5%)',
+        withinTolerance: 'Dentro da tolerância (±{v}%)',
+        outsideTolerance: 'Fora da tolerância (±{v}%)',
         warnOutsideTolerance:
-          'Desvio superior a ±5% em relação ao volume-alvo. Ajuste a pressão ou a velocidade e recalibre antes de operar.',
+          'Desvio acima de ±{v}% (limite definido em Configurações) em relação ao volume-alvo. Conferir pressão, velocidade e pontas antes de operar.',
       },
       speedCapacity: {
         speedKmh: 'Velocidade de deslocamento',
@@ -1562,7 +1562,7 @@ export const TRANSLATIONS: Record<
         observations: [
           'Collect output from at least 4 nozzles across the boom for 60 seconds using clean water at rated PTO/pump RPM.',
           'Measure actual travel speed inside the field under representative soil and load conditions.',
-          'Deviations beyond ±5% require pressure adjustment (within tip limits), ground speed adjustment, or tip change per technical guidance.',
+          'Deviations beyond the tolerance set in Settings (default ±5%) call for checking pressure (within tip limits), ground speed and nozzles, per technical guidance.',
         ],
         concepts: [
           {
@@ -1577,7 +1577,7 @@ export const TRANSLATIONS: Record<
           {
             term: '±5% Tolerance',
             definition:
-              'Standard reference margin used for field boom calibration checks.',
+              'Default reference margin for field boom calibration checks; editable in Settings.',
           },
         ],
       },
@@ -1805,10 +1805,10 @@ export const TRANSLATIONS: Record<
         deviation: 'Deviation vs. target',
         requiredFlow: 'Required nozzle flow for target',
         classification: 'Tolerance band',
-        withinTolerance: 'Within tolerance (±5%)',
-        outsideTolerance: 'Outside tolerance (±5%)',
+        withinTolerance: 'Within tolerance (±{v}%)',
+        outsideTolerance: 'Outside tolerance (±{v}%)',
         warnOutsideTolerance:
-          'Deviation exceeds ±5% from target volume. Adjust pressure or travel speed and recalibrate before operating.',
+          'Deviation above ±{v}% (limit set in Settings) from target volume. Check pressure, speed and nozzles before operating.',
       },
       speedCapacity: {
         speedKmh: 'Ground speed',

@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { lengthCm_to_m } from 'pulverizacalc-core';
 import {
   AlertTriangle,
@@ -21,6 +21,8 @@ import { TRANSLATIONS } from '../i18n/translations';
 import {
   AllCalculatedResults,
   CalculatorInputs,
+  DropletSampleValidationMap,
+  FieldValidationMap,
   Language,
   NumericInputKey,
   RegistroHistorico,
@@ -35,8 +37,12 @@ import {
   parseStrictNumber,
 } from '../utils/formatting';
 import type { LimiaresMap } from '../data/limiares';
+import { hashDoEstado, type EstadoApp, type RegistroOperacao } from '../persistencia/estado';
+import { extrasDaTela, TELAS_RELATORIO, type ExtrasTela } from '../relatorio/extras';
+import type { TelaCalculo } from '../regras/interpretacao';
 import { ReportHeaderEmblem } from './croqui/SvgPrimitives';
 import { ComoLer } from './ComoLer';
+import { OperationHeatmap } from './OperationHeatmap';
 import { PermanentDisclaimerFooter } from './KnowledgeBadge';
 
 interface ReportViewProps {
@@ -44,13 +50,17 @@ interface ReportViewProps {
   inputs: CalculatorInputs;
   results: AllCalculatedResults;
   limiares: LimiaresMap;
+  errors: FieldValidationMap;
+  sampleErrors: DropletSampleValidationMap;
+  /** Estado completo (mesmo que vai para o JSON): é dele que sai o código de conferência. */
+  estado: EstadoApp;
   historico: RegistroHistorico[];
   onCopySuccess: () => void;
   onSaveToHistory: () => void;
   onRestoreHistory: (rec: RegistroHistorico) => void;
   onDeleteHistory: (id: string) => void;
-  onExportJsonBackup: () => void;
-  onImportJsonBackup: (rawText: string) => void;
+  onExportJsonBackup: () => void | Promise<void>;
+  onImportJsonBackup: (rawText: string) => void | Promise<void>;
 }
 
 export const ReportView: React.FC<ReportViewProps> = ({
@@ -58,6 +68,9 @@ export const ReportView: React.FC<ReportViewProps> = ({
   inputs,
   results,
   limiares,
+  errors,
+  sampleErrors,
+  estado,
   historico,
   onCopySuccess,
   onSaveToHistory,
@@ -70,7 +83,22 @@ export const ReportView: React.FC<ReportViewProps> = ({
   const [copied, setCopied] = useState(false);
   const [historyFilter, setHistoryFilter] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const now = new Date();
+  const [now] = useState(() => new Date());
+  const [hash, setHash] = useState<string | null | undefined>(undefined);
+  useEffect(() => {
+    let vivo = true;
+    hashDoEstado(estado).then((h) => vivo && setHash(h), () => vivo && setHash(null));
+    return () => {
+      vivo = false;
+    };
+  }, [estado]);
+  const hashTexto =
+    hash === undefined
+      ? lang === 'pt' ? 'calculando...' : 'computing...'
+      : hash ?? (lang === 'pt' ? 'indisponível neste navegador' : 'unavailable in this browser');
+  const extras = Object.fromEntries(
+    TELAS_RELATORIO.map((tela) => [tela, extrasDaTela(tela, { lang, inputs, results, limiares, errors, sampleErrors })])
+  ) as Record<TelaCalculo, ExtrasTela>;
 
   const f = (
     val: number | null | undefined,
@@ -106,6 +134,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
           ? 'g'
           : 'kg';
 
+  const fotoCount = inputs.dropletSamples.filter((x) => x.origem === 'foto').length;
   const checklistCheckedCount = Object.values(inputs.droneChecklist).filter(
     Boolean
   ).length;
@@ -318,6 +347,10 @@ export const ReportView: React.FC<ReportViewProps> = ({
               </strong>{' '}
               · v{APP_VERSION} · schema_version={SCHEMA_VERSION}
             </p>
+            <p className="text-[10px] text-[#555562] mt-0.5 tabular-nums break-all">
+              {lang === 'pt' ? 'Código de conferência (SHA-256 do estado)' : 'Check code (SHA-256 of the state)'}:{' '}
+              <span className="font-mono">{hashTexto}</span>
+            </p>
             <div className="mt-1">
               <ComoLer id="relatorio" lang={lang} />
             </div>
@@ -398,13 +431,13 @@ export const ReportView: React.FC<ReportViewProps> = ({
             className="h-8 px-3 bg-[#2F7D32] hover:bg-[#256428] text-[#FFFFFF] text-xs font-semibold rounded-[3px] flex items-center gap-1.5 cursor-pointer"
           >
             <Printer className="w-3.5 h-3.5" />
-            <span>{t.report.printBtn}</span>
+            <span>{lang === 'pt' ? 'Gerar PDF' : 'Generate PDF'}</span>
           </button>
         </div>
       </div>
 
       {/* Scrollable body */}
-      <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-3.5">
+      <div className="print-body flex-1 min-h-0 overflow-y-auto p-4 space-y-3.5">
         {/* Saved History Section (no-print) */}
         <section className="no-print max-w-5xl mx-auto bg-[#FFFFFF] border border-[#E2E2E8] rounded-[3px] p-3.5 space-y-2.5">
           <div className="flex items-center justify-between gap-2 flex-wrap border-b border-[#E2E2E8] pb-2">
@@ -481,6 +514,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
           {/* 0. Crop & Equipment Context */}
           <div className="md:col-span-2">
             <ReportSection
+              lang={lang}
               title={t.report.sectionContext}
               valid={true}
               incompleteText={t.report.incompleteSection}
@@ -529,7 +563,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
                     const nomes = juntaNomes(tcr.faltam.map((k) => rotuloCampo(k, lang)), lang);
                     rows.push([
                       `${t.context.leftMinClearanceLabel} / ${t.context.rightMinClearanceLabel}`,
-                      lang === 'pt' ? `bloqueada: preencha ${nomes}` : `blocked: fill in ${nomes}`,
+                      lang === 'pt' ? `não calculado: falta ${nomes}` : `not calculated: missing ${nomes}`,
                     ]);
                   }
                   return rows;
@@ -541,17 +575,19 @@ export const ReportView: React.FC<ReportViewProps> = ({
 
           {/* 1. Calibration */}
           <ReportSection
+              lang={lang}
             title={t.report.sectionCalibration}
             valid={results.calibration.valid}
+            extras={extras.calibration}
             incompleteText={t.report.incompleteSection}
             inputsCol={t.report.inputsCol}
             outputsCol={t.report.outputsCol}
             statusBadge={
               results.calibration.valid ? (
                 results.calibration.withinTolerance ? (
-                  <Badge tone="ok" text={t.results.calibration.withinTolerance} />
+                  <Badge tone="ok" text={comLimiar(t.results.calibration.withinTolerance, limiares.calibracaoDesvioVerdePct.valor, lang)} />
                 ) : (
-                  <Badge tone="danger" text={t.results.calibration.outsideTolerance} />
+                  <Badge tone="danger" text={comLimiar(t.results.calibration.outsideTolerance, limiares.calibracaoDesvioVerdePct.valor, lang)} />
                 )
               ) : null
             }
@@ -574,8 +610,10 @@ export const ReportView: React.FC<ReportViewProps> = ({
 
           {/* 2. Speed & Capacity */}
           <ReportSection
+              lang={lang}
             title={t.report.sectionSpeed}
             valid={results.speedCapacity.valid}
+            extras={extras.speedCapacity}
             incompleteText={t.report.incompleteSection}
             inputsCol={t.report.inputsCol}
             outputsCol={t.report.outputsCol}
@@ -599,8 +637,10 @@ export const ReportView: React.FC<ReportViewProps> = ({
 
           {/* 3. Nozzles */}
           <ReportSection
+              lang={lang}
             title={t.report.sectionNozzles}
             valid={results.nozzles.valid}
+            extras={extras.nozzles}
             incompleteText={t.report.incompleteSection}
             inputsCol={t.report.inputsCol}
             outputsCol={t.report.outputsCol}
@@ -636,14 +676,24 @@ export const ReportView: React.FC<ReportViewProps> = ({
 
           {/* 4. Paper Uniformity */}
           <ReportSection
+              lang={lang}
             title={t.report.sectionUniformity}
             valid={results.dropletUniformity.valid}
+            extras={extras.dropletUniformity}
             incompleteText={t.report.incompleteSection}
             inputsCol={t.report.inputsCol}
             outputsCol={t.report.outputsCol}
             inputsList={[
               [t.uniformityInputs.paperTypeLabel, t.uniformityInputs.paperTypes[inputs.paperType]],
               [t.results.dropletUniformity.sampleCountLabel, `${results.dropletUniformity.sampleCount}`],
+              [
+                lang === 'pt' ? 'Origem das contagens' : 'Count origin',
+                fotoCount > 0
+                  ? lang === 'pt'
+                    ? `${fotoCount} de ${inputs.dropletSamples.length} cartões: estimativa por imagem (em validação)`
+                    : `${fotoCount} of ${inputs.dropletSamples.length} cards: image estimate (under validation)`
+                  : lang === 'pt' ? 'contagem manual' : 'manual count',
+              ],
             ]}
             outputsList={
               results.dropletUniformity.valid
@@ -659,8 +709,10 @@ export const ReportView: React.FC<ReportViewProps> = ({
 
           {/* 5. Dilution */}
           <ReportSection
+              lang={lang}
             title={t.report.sectionDilution}
             valid={results.dilutionTank.valid}
+            extras={extras.dilutionTank}
             incompleteText={t.report.incompleteSection}
             inputsCol={t.report.inputsCol}
             outputsCol={t.report.outputsCol}
@@ -684,8 +736,10 @@ export const ReportView: React.FC<ReportViewProps> = ({
 
           {/* 6. Weather */}
           <ReportSection
+              lang={lang}
             title={t.report.sectionWeather}
             valid={results.weatherDeltaT.valid}
+            extras={extras.weatherDeltaT}
             incompleteText={t.report.incompleteSection}
             inputsCol={t.report.inputsCol}
             outputsCol={t.report.outputsCol}
@@ -708,8 +762,21 @@ export const ReportView: React.FC<ReportViewProps> = ({
 
           {/* 7. Simulation */}
           <ReportSection
+              lang={lang}
             title={t.report.sectionSimulation}
             valid={results.operationSim.valid}
+            extras={extras.operationSim}
+            grafico={
+              results.operationSim.heatmap && results.operationSim.heatmap.valid ? (
+                <OperationHeatmap
+                  lang={lang}
+                  heatmap={results.operationSim.heatmap}
+                  dropletUniformity={results.dropletUniformity}
+                  onOpenFonte={() => undefined}
+                />
+              ) : undefined
+            }
+            nota={lang === 'pt' ? 'Simulação: valores de um modelo com os dados informados, não medições de campo.' : 'Simulation: values from a model using the entered data, not field measurements.'}
             incompleteText={t.report.incompleteSection}
             inputsCol={t.report.inputsCol}
             outputsCol={t.report.outputsCol}
@@ -739,8 +806,10 @@ export const ReportView: React.FC<ReportViewProps> = ({
 
           {/* 8. Drone & MAPA 298 */}
           <ReportSection
+              lang={lang}
             title={t.report.sectionDrone}
             valid={results.droneSprayer.valid}
+            extras={extras.droneSprayer}
             incompleteText={t.report.incompleteSection}
             inputsCol={t.report.inputsCol}
             outputsCol={t.report.outputsCol}
@@ -799,8 +868,20 @@ export const ReportView: React.FC<ReportViewProps> = ({
           </div>
         </div>
 
-        <div className="max-w-5xl mx-auto">
+        <RegistrosOperacaoReport lang={lang} registros={estado.registrosOperacao} favoritos={estado.favoritos.length} />
+
+        {/* Aviso legal: aparece na tela e no PDF. */}
+        <div className="max-w-5xl mx-auto print-card px-3.5 py-2 border border-[#E2E2E8] rounded-[2px] text-[11px] text-[#555562]">
+          {t.knowledge.footerDisclaimer}
+        </div>
+
+        <div className="max-w-5xl mx-auto no-print">
           <PermanentDisclaimerFooter lang={lang} />
+        </div>
+
+        {/* Rodapé que se repete em cada página impressa */}
+        <div className="print-rodape hidden">
+          PulverizaCalc v{APP_VERSION} · schema {SCHEMA_VERSION} · {lang === 'pt' ? 'conferência' : 'check'} {hash ? hash.slice(0, 16) : '-'}
         </div>
       </div>
     </div>
@@ -841,7 +922,20 @@ const Badge: React.FC<{
   );
 };
 
+const NOME_NIVEL: Record<'verde' | 'amarelo' | 'vermelho', { pt: string; en: string }> = {
+  verde: { pt: 'VERDE', en: 'GREEN' },
+  amarelo: { pt: 'AMARELO', en: 'YELLOW' },
+  vermelho: { pt: 'VERMELHO', en: 'RED' },
+};
+const NOME_FRASE: Record<string, { pt: string; en: string }> = {
+  ok: { pt: 'DENTRO', en: 'WITHIN' },
+  atencao: { pt: 'ATENÇÃO', en: 'ATTENTION' },
+  info: { pt: 'INFO', en: 'INFO' },
+  bloqueado: { pt: 'BLOQUEADO', en: 'BLOCKED' },
+};
+
 const ReportSection: React.FC<{
+  lang: Language;
   title: string;
   valid: boolean;
   incompleteText: string;
@@ -850,7 +944,11 @@ const ReportSection: React.FC<{
   statusBadge?: React.ReactNode;
   inputsList: [string, string][];
   outputsList: [string, string][];
+  extras?: ExtrasTela;
+  nota?: string;
+  grafico?: React.ReactNode;
 }> = ({
+  lang,
   title,
   valid,
   incompleteText,
@@ -859,17 +957,33 @@ const ReportSection: React.FC<{
   statusBadge,
   inputsList,
   outputsList,
+  extras,
+  nota,
+  grafico,
 }) => (
-  <section className="print-card bg-[#FFFFFF] border border-[#E2E2E8] rounded-[3px] p-3.5 flex flex-col">
+  <section className={`print-card ${extras ? 'print-tela' : ''} bg-[#FFFFFF] border border-[#E2E2E8] rounded-[3px] p-3.5 flex flex-col`}>
     <div className="flex items-center justify-between gap-2 pb-2 mb-2.5 border-b border-[#E2E2E8]">
       <h2 className="text-xs font-bold text-[#1A1A1A]">{title}</h2>
       {statusBadge}
     </div>
 
+    {nota && <div className="text-[11px] font-semibold text-[#1A1A1A] mb-2">{nota}</div>}
+
     {!valid ? (
-      <div className="text-xs text-[#6E6E7A] py-3">{incompleteText}</div>
+      <div className="text-xs text-[#1A1A1A] py-3 font-semibold">
+        {extras?.bloqueio ?? incompleteText}
+        <div className="mt-2 font-normal text-[#555562]">
+          <div className="font-semibold text-[#555562] mb-1.5 uppercase tracking-wide text-[10px]">{inputsCol}</div>
+          {inputsList.map(([k, v], i) => (
+            <div key={i} className="flex items-baseline justify-between gap-2 text-[11px]">
+              <span>{k}</span>
+              <span className="tabular-nums shrink-0">{v}</span>
+            </div>
+          ))}
+        </div>
+      </div>
     ) : (
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[11px]">
+      <div className="grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-3 text-[11px]">
         <div>
           <div className="font-semibold text-[#555562] mb-1.5 uppercase tracking-wide text-[10px]">
             {inputsCol}
@@ -877,7 +991,7 @@ const ReportSection: React.FC<{
           <div className="space-y-1">
             {inputsList.map(([k, v], i) => (
               <div key={i} className="flex items-baseline justify-between gap-2">
-                <span className="text-[#555562] truncate">{k}</span>
+                <span className="text-[#555562]">{k}</span>
                 <span className="font-medium text-[#1A1A1A] tabular-nums shrink-0">
                   {v}
                 </span>
@@ -893,7 +1007,7 @@ const ReportSection: React.FC<{
           <div className="space-y-1">
             {outputsList.map(([k, v], i) => (
               <div key={i} className="flex items-baseline justify-between gap-2">
-                <span className="text-[#555562] truncate">{k}</span>
+                <span className="text-[#555562]">{k}</span>
                 <span className="font-semibold text-[#1A1A1A] tabular-nums shrink-0">
                   {v}
                 </span>
@@ -903,5 +1017,101 @@ const ReportSection: React.FC<{
         </div>
       </div>
     )}
+
+    {valid && grafico && <div className="mt-3 print-card">{grafico}</div>}
+
+    {extras && extras.alertas.length > 0 && (
+      <div className="mt-3 text-[11px]">
+        <div className="font-semibold text-[#555562] mb-1 uppercase tracking-wide text-[10px]">
+          {lang === 'pt' ? 'Alertas (nível e fonte)' : 'Alerts (level and source)'}
+        </div>
+        <ul className="space-y-0.5">
+          {extras.alertas.map((a, i) => (
+            <li key={i} className="text-[#1A1A1A]">
+              <strong>[{NOME_NIVEL[a.nivel][lang]}]</strong> {a.codigo}: {a.texto}
+              {a.fonte ? ` (${lang === 'pt' ? 'fonte' : 'source'}: ${a.fonte})` : ''}
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
+
+    {extras && extras.frases.length > 0 && (
+      <div className="mt-3 text-[11px]">
+        <div className="font-semibold text-[#555562] mb-1 uppercase tracking-wide text-[10px]">
+          {lang === 'pt' ? 'Interpretação do resultado (regras do app)' : 'Result interpretation (app rules)'}
+        </div>
+        <ul className="space-y-0.5">
+          {extras.frases.map((f, i) => (
+            <li key={i} className="text-[#1A1A1A]">
+              <strong>[{NOME_FRASE[f.nivel][lang]}]</strong> {f.texto}{' '}
+              <span className="text-[#555562]">({lang === 'pt' ? 'origem' : 'origin'}: {f.origem})</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
+
+    {extras && extras.limiares.length > 0 && (
+      <div className="mt-3 text-[11px]">
+        <div className="font-semibold text-[#555562] mb-1 uppercase tracking-wide text-[10px]">
+          {lang === 'pt' ? 'Limiares usados (valores vigentes nas Configurações)' : 'Thresholds used (current Settings values)'}
+        </div>
+        <ul className="grid grid-cols-1 print:grid-cols-2 gap-x-4 gap-y-0.5">
+          {extras.limiares.map((l, i) => (
+            <li key={i} className="flex items-baseline justify-between gap-2 text-[#555562]">
+              <span>{l.rotulo}</span>
+              <span className="tabular-nums shrink-0 text-[#1A1A1A]">
+                {l.valor} ({l.fonte})
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
   </section>
 );
+
+const RegistrosOperacaoReport: React.FC<{ lang: Language; registros: RegistroOperacao[]; favoritos: number }> = ({
+  lang,
+  registros,
+  favoritos,
+}) => {
+  const pt = lang === 'pt';
+  const mostra = registros.slice(0, 20);
+  const val = (v: number | null | undefined) => (v === null || v === undefined ? (pt ? 'não informado' : 'not entered') : formatNumber(v, lang, 2, { trimTrailingZeros: true }));
+  return (
+    <section className="max-w-5xl mx-auto print-card print-tela bg-[#FFFFFF] border border-[#E2E2E8] rounded-[3px] p-3.5 text-[11px]">
+      <h2 className="text-xs font-bold text-[#1A1A1A] pb-2 mb-2 border-b border-[#E2E2E8]">
+        {pt ? '9. Registros de operação (salvos neste aparelho)' : '9. Operation records (saved on this device)'}
+      </h2>
+      <p className="text-[#555562] mb-2">
+        {pt
+          ? `${registros.length} registro(s) e ${favoritos} bico(s) favorito(s). Registro do que o usuário informou; o app não indica produto nem dose.`
+          : `${registros.length} record(s) and ${favoritos} favorite nozzle(s). A log of what the user entered; the app does not indicate product or dose.`}
+      </p>
+      {mostra.length === 0 ? (
+        <div className="text-[#555562]">{pt ? 'Nenhum registro salvo.' : 'No saved record.'}</div>
+      ) : (
+        <ul className="space-y-1.5">
+          {mostra.map((r) => (
+            <li key={r.id} className="text-[#1A1A1A]">
+              <strong>{r.criadoEm.slice(0, 16).replace('T', ' ')}</strong> · {r.talhao || '-'} · {r.cultura || '-'} · {pt ? 'produto informado' : 'product entered'}: {r.produtoInformado || '-'} · {pt ? 'bico' : 'nozzle'}: {r.bicoId || '-'}
+              <div className="text-[#555562]">
+                {pt ? 'Vento' : 'Wind'} {val(r.condicoes.vento)} km/h · {pt ? 'Temperatura' : 'Temperature'} {val(r.condicoes.temp)} °C · {pt ? 'Umidade' : 'Humidity'} {val(r.condicoes.umidade)}% · Delta T {val(r.condicoes.deltaT)} °C
+                {' | '}
+                {pt ? 'Limites informados' : 'Entered limits'}: {pt ? 'vento' : 'wind'} {val(r.limites.ventoMax)}, {pt ? 'temp.' : 'temp.'} {val(r.limites.tempMax)}, {pt ? 'umidade mín.' : 'min. humidity'} {val(r.limites.umidadeMin)}, Delta T {val(r.limites.deltaTMax)}
+              </div>
+              {r.avisos.length > 0 && <div className="text-[#1A1A1A]">{pt ? 'Avisos' : 'Warnings'}: {r.avisos.join(' ')}</div>}
+            </li>
+          ))}
+        </ul>
+      )}
+      {registros.length > 20 && (
+        <div className="mt-2 text-[#555562]">
+          {pt ? `Mais ${registros.slice(mostra.length).length} registro(s) constam só no JSON exportado.` : `${registros.slice(mostra.length).length} more record(s) are only in the exported JSON.`}
+        </div>
+      )}
+    </section>
+  );
+};

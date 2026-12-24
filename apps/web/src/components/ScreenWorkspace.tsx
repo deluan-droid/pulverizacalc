@@ -377,7 +377,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
     const warns: string[] = [];
     if (screen === 'calibration' && results.calibration.valid) {
       if (results.calibration.withinTolerance === false) {
-        warns.push(t.results.calibration.warnOutsideTolerance);
+        warns.push(lim(t.results.calibration.warnOutsideTolerance, 'calibracaoDesvioVerdePct'));
       }
       const spd = parseStrictNumber(inputs.speed, lang);
       if (spd.ok && spd.value > limiares.velocidadeAvisoKmH.valor) {
@@ -661,8 +661,8 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                 nivel={res.nivel ?? 'vermelho'}
                 label={
                   res.withinTolerance
-                    ? t.results.calibration.withinTolerance
-                    : t.results.calibration.outsideTolerance
+                    ? lim(t.results.calibration.withinTolerance, 'calibracaoDesvioVerdePct')
+                    : lim(t.results.calibration.outsideTolerance, 'calibracaoDesvioVerdePct')
                 }
                 fonteId="F-IDR"
                 onOpenFonte={onOpenFonte}

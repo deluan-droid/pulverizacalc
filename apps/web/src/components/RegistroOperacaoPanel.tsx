@@ -3,14 +3,15 @@ import { avaliarRegistro, type CondicaoRegistro } from '../calc/registroOperacao
 import { formatNumber, parseStrictNumber } from '../utils/formatting';
 import type { Language } from '../types/calculator';
 import { pacoteAuditoria } from '../calc/auditoria';
+import { CHAVE_FAVORITOS, CHAVE_REGISTROS, sanitizeFavoritos, sanitizeRegistros, type RegistroOperacao } from '../persistencia/estado';
 import { AjudaCampo } from './AjudaCampo';
 import { CATALOGO_BICOS_PADRAO } from '../data/bicos';
 import { CATALOGO_TEEJET_AIXR } from '../data/catalogoFabricantes';
 import { CATALOGO_FABRICANTES_EXTRA } from '../data/catalogoFabricantesExtra';
 
-const FAV_KEY = 'pulverizacalc:favoritos-v1';
-const REG_KEY = 'pulverizacalc:registros-operacao-v1';
-type Registro = { id: string; criadoEm: string; talhao: string; cultura: string; produtoInformado: string; bicoId: string; avisos: string[]; condicoes: Record<string, number>; limites: Record<string, number> };
+const FAV_KEY = CHAVE_FAVORITOS;
+const REG_KEY = CHAVE_REGISTROS;
+type Registro = RegistroOperacao;
 function ler<T>(key: string, fallback: T): T { try { return JSON.parse(localStorage.getItem(key) || '') as T; } catch { return fallback; } }
 
 type CampoLimite = 'ventoMax' | 'tempMax' | 'umidadeMin' | 'deltaTMax';
@@ -18,11 +19,11 @@ type CampoLimite = 'ventoMax' | 'tempMax' | 'umidadeMin' | 'deltaTMax';
 export default function RegistroOperacaoPanel({ lang, deltaT }: { lang: Language; deltaT: number | null }) {
   const pt = lang === 'pt';
   const bicos = useMemo(() => [...CATALOGO_TEEJET_AIXR, ...CATALOGO_FABRICANTES_EXTRA, ...CATALOGO_BICOS_PADRAO], []);
-  const [favoritos, setFavoritos] = useState<string[]>(() => ler(FAV_KEY, []));
-  const [registros, setRegistros] = useState<Registro[]>(() => ler(REG_KEY, []));
+  const [favoritos, setFavoritos] = useState<string[]>(() => sanitizeFavoritos(ler(FAV_KEY, [])));
+  const [registros, setRegistros] = useState<Registro[]>(() => sanitizeRegistros(ler(REG_KEY, [])));
   const [bicoId, setBicoId] = useState(bicos[0]?.id || '');
   const [talhao, setTalhao] = useState(''); const [cultura, setCultura] = useState(''); const [produto, setProduto] = useState('');
-  // Sem valor pré-preenchido: vazio é ausente. O Delta T vem só da tela Clima e Delta T (somente leitura).
+  // Ausente é null no registro (nunca NaN). Sem valor pré-preenchido: vazio é ausente. O Delta T vem só da tela Clima e Delta T (somente leitura).
   const [vento, setVento] = useState(''); const [temp, setTemp] = useState(''); const [umidade, setUmidade] = useState('');
   const [ventoMax, setVentoMax] = useState(''); const [tempMax, setTempMax] = useState(''); const [umidadeMin, setUmidadeMin] = useState(''); const [deltaTMax, setDeltaTMax] = useState('');
   const num = (v: string) => { const p = parseStrictNumber(v, lang, { allowNegative: true }); return p.ok ? p.value : null; };
@@ -37,7 +38,7 @@ export default function RegistroOperacaoPanel({ lang, deltaT }: { lang: Language
     deltaT: pt ? 'Delta T (calcule na tela Clima e Delta T)' : 'Delta T (calculate on the Weather and Delta T screen)',
   };
   const alternarFavorito = () => { const next = favoritos.includes(bicoId) ? favoritos.filter((x) => x !== bicoId) : [...favoritos, bicoId]; setFavoritos(next); localStorage.setItem(FAV_KEY, JSON.stringify(next)); };
-  const salvar = () => { if (!avaliacao.ok) return; const reg: Registro = { id: crypto.randomUUID(), criadoEm: new Date().toISOString(), talhao, cultura, produtoInformado: produto, bicoId, avisos, condicoes: { vento: num(vento) ?? NaN, temp: num(temp) ?? NaN, umidade: num(umidade) ?? NaN, deltaT: deltaT ?? NaN }, limites: { ventoMax: num(ventoMax) ?? NaN, tempMax: num(tempMax) ?? NaN, umidadeMin: num(umidadeMin) ?? NaN, deltaTMax: num(deltaTMax) ?? NaN } }; const next = [reg, ...registros].slice(0, 200); setRegistros(next); localStorage.setItem(REG_KEY, JSON.stringify(next)); };
+  const salvar = () => { if (!avaliacao.ok) return; const reg: Registro = { id: crypto.randomUUID(), criadoEm: new Date().toISOString(), talhao, cultura, produtoInformado: produto, bicoId, avisos, condicoes: { vento: num(vento) ?? null, temp: num(temp) ?? null, umidade: num(umidade) ?? null, deltaT: deltaT ?? null }, limites: { ventoMax: num(ventoMax) ?? null, tempMax: num(tempMax) ?? null, umidadeMin: num(umidadeMin) ?? null, deltaTMax: num(deltaTMax) ?? null } }; const next = [reg, ...registros].slice(0, 200); setRegistros(next); localStorage.setItem(REG_KEY, JSON.stringify(next)); };
   const exportar = () => { const blob = new Blob([JSON.stringify(pacoteAuditoria(registros, favoritos), null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'pulverizacalc-registros-operacao.json'; a.click(); URL.revokeObjectURL(a.href); };
   const campo = (label: string, value: string, set: (v: string) => void, aj: string) => <label className="text-xs">{label}<AjudaCampo id={aj} lang={lang} /><input inputMode="decimal" value={value} onChange={(e) => set(e.target.value)} className="mt-1 w-full rounded border p-2" /></label>;
   return <section className="rounded-xl border bg-white p-4 shadow-sm">

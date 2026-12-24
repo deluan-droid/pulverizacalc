@@ -66,9 +66,23 @@ import {
   parseStrictNumber,
 } from './utils/formatting';
 import { runGoldenTests } from './utils/goldenTests';
-
-const PRIMARY_STORAGE_KEY = 'pulverizacalc:v1';
-const LEGACY_STORAGE_KEY = 'pulverizacalc_saved_v1';
+import {
+  carregarEstadoSalvo,
+  criarPacote,
+  gravarRegistrosEFavoritos,
+  lerFavoritosArmazenados,
+  lerImportacao,
+  lerRegistrosArmazenados,
+  montarEstado,
+  salvarEstado,
+  type EstadoApp,
+} from './persistencia/estado';
+import {
+  cloneInputs,
+  convertInputsLanguage,
+  mergeInputsWithDefaults,
+  mergeLimiares,
+} from './persistencia/normalizar';
 
 interface InitialBootState {
   lang: Language;
@@ -78,6 +92,7 @@ interface InitialBootState {
   historico: RegistroHistorico[];
   highContrast: boolean;
   docState: DocumentState;
+  aviso: 'migrado' | 'corrompido' | 'versaoFutura' | null;
 }
 
 function loadInitialBootState(): InitialBootState {
@@ -89,55 +104,20 @@ function loadInitialBootState(): InitialBootState {
     historico: [],
     highContrast: false,
     docState: 'example',
+    aviso: null,
   };
-
   try {
-    const raw =
-      localStorage.getItem(PRIMARY_STORAGE_KEY) ||
-      localStorage.getItem(LEGACY_STORAGE_KEY);
-    if (!raw) return fallback;
-
-    const parsed: unknown = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object') return fallback;
-    const record = parsed as Record<string, unknown>;
-    if (!record.inputs || typeof record.inputs !== 'object') return fallback;
-
-    const rawSchema = record.schema_version;
-    const sourceLang: Language =
-      record.language === 'en' || record.lang === 'en' ? 'en' : 'pt';
-
-    const canMigrate =
-      rawSchema === SCHEMA_VERSION ||
-      rawSchema === 1 ||
-      rawSchema === 2 ||
-      rawSchema === 3 ||
-      rawSchema === 4 ||
-      rawSchema === 5 ||
-      rawSchema === 6 ||
-      (rawSchema === undefined &&
-        typeof (record.inputs as Record<string, unknown>).nozzleFlow === 'string');
-
-    if (!canMigrate) return fallback;
-
-    const mergedInputs = mergeInputsWithDefaults(
-      record.inputs as Record<string, unknown>,
-      sourceLang,
-      sourceLang
-    );
-
-    const limiares = mergeLimiares(record.limiares);
-    const customNozzles = sanitizeCustomNozzles(record.bicosCustom);
-    const historico = sanitizeHistorico(record.historico, sourceLang);
-    const highContrast = Boolean(record.highContrast);
-
+    const { estado, aviso } = carregarEstadoSalvo(localStorage);
+    if (!estado) return { ...fallback, aviso };
     return {
-      lang: sourceLang,
-      inputs: mergedInputs,
-      limiares,
-      customNozzles,
-      historico,
-      highContrast,
+      lang: estado.language,
+      inputs: estado.inputs,
+      limiares: mergeLimiares(estado.limiares),
+      customNozzles: estado.bicosCustom,
+      historico: estado.historico,
+      highContrast: estado.highContrast,
       docState: 'saved',
+      aviso,
     };
   } catch {
     return fallback;
@@ -181,27 +161,20 @@ export default function App() {
     document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en';
   }, [lang]);
 
-  const buildPayload = (): SavedPayloadV2 => {
-    const overrides: Partial<Record<LimiarKey, number>> = {};
-    (Object.keys(limiares) as LimiarKey[]).forEach((k) => {
-      if (Math.abs(limiares[k].valor - DEFAULT_LIMIARES[k].valor) > 1e-6) {
-        overrides[k] = limiares[k].valor;
-      }
-    });
-    return {
-      schema_version: SCHEMA_VERSION,
-      app_version: APP_VERSION,
-      saved_at: new Date().toISOString(),
+  // Registros de operação e favoritos têm dono próprio (RegistroOperacaoPanel, no localStorage); entram no estado na hora de salvar, exportar e imprimir.
+  const montaEstadoAtual = (): EstadoApp =>
+    montarEstado({
       language: lang,
       inputs,
-      limiares: overrides,
+      limiares,
       bicosCustom: customNozzles,
       historico,
       highContrast,
-    };
-  };
+      registrosOperacao: lerRegistrosArmazenados(localStorage),
+      favoritos: lerFavoritosArmazenados(localStorage),
+    });
 
-  // Debounced auto-save (500ms) to localStorage under pulverizacalc:v1
+  // Debounced auto-save (500ms) to localStorage under pulverizacalc:v2 (versioned)
   useEffect(() => {
     if (isFirstAutoSave.current) {
       isFirstAutoSave.current = false;
@@ -209,7 +182,7 @@ export default function App() {
     }
     const timer = window.setTimeout(() => {
       try {
-        localStorage.setItem(PRIMARY_STORAGE_KEY, JSON.stringify(buildPayload()));
+        salvarEstado(localStorage, montaEstadoAtual());
       } catch {
         // Ignore quota / private-mode storage errors on background auto-save
       }
@@ -224,6 +197,17 @@ export default function App() {
       setToastMessage((prev) => (prev?.text === text ? null : prev));
     }, 3500);
   };
+
+  // Aviso da leitura do navegador (dado migrado, ilegível ou de versão futura). O dado antigo fica guardado em pulverizacalc:backup:*.
+  useEffect(() => {
+    if (!initialBoot.aviso) return;
+    const pt = initialBoot.lang === 'pt';
+    if (initialBoot.aviso === 'migrado') triggerToast(t.status.toastMigrated);
+    else if (initialBoot.aviso === 'corrompido')
+      triggerToast(pt ? 'Dados salvos ilegíveis: uma cópia foi guardada e o app abriu com o exemplo.' : 'Saved data unreadable: a copy was kept and the app opened with the example.', true);
+    else triggerToast(pt ? 'Dados salvos de uma versão mais nova: uma cópia foi guardada e o app abriu com o exemplo.' : 'Saved data from a newer version: a copy was kept and the app opened with the example.', true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Golden tests executed at startup & on language change
   const goldenTests = useMemo(() => runGoldenTests(lang), [lang]);
@@ -515,10 +499,7 @@ export default function App() {
 
   const handleSaveBrowser = () => {
     try {
-      const payload = buildPayload();
-      const serialized = JSON.stringify(payload);
-      localStorage.setItem(PRIMARY_STORAGE_KEY, serialized);
-      localStorage.setItem(LEGACY_STORAGE_KEY, serialized);
+      salvarEstado(localStorage, montaEstadoAtual());
       setDocState('saved');
       triggerToast(t.status.toastSaved);
     } catch {
@@ -526,79 +507,33 @@ export default function App() {
     }
   };
 
-  const restoreFromParsedPayload = (raw: string, silentMigrate = false) => {
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(raw);
-    } catch {
-      triggerToast(t.status.toastCorruptError, true);
-      return;
-    }
-
-    if (!parsed || typeof parsed !== 'object') {
-      triggerToast(t.status.toastCorruptError, true);
-      return;
-    }
-
-    const record = parsed as Record<string, unknown>;
-    if (!record.inputs || typeof record.inputs !== 'object') {
-      triggerToast(t.status.toastCorruptError, true);
-      return;
-    }
-
-    const rawSchema = record.schema_version;
-    const savedInputs = record.inputs as Record<string, unknown>;
-    const sourceLang: Language =
-      record.language === 'en' || record.lang === 'en' ? 'en' : 'pt';
-
-    const isExactSchema = rawSchema === SCHEMA_VERSION;
-    const isMigratable =
-      rawSchema === 1 ||
-      rawSchema === 2 ||
-      rawSchema === 3 ||
-      rawSchema === 4 ||
-      rawSchema === 5 ||
-      (rawSchema === undefined &&
-        typeof savedInputs.nozzleFlow === 'string' &&
-        typeof savedInputs.speed === 'string');
-
-    if (!isExactSchema && !isMigratable) {
-      triggerToast(t.status.toastSchemaError, true);
-      return;
-    }
-
-    const merged = mergeInputsWithDefaults(savedInputs, sourceLang, lang);
-    setInputs(merged);
-    if (record.limiares) {
-      setLimiares(mergeLimiares(record.limiares));
-    }
-    if (Array.isArray(record.bicosCustom)) {
-      setCustomNozzles(sanitizeCustomNozzles(record.bicosCustom));
-    }
-    if (Array.isArray(record.historico)) {
-      setHistorico(sanitizeHistorico(record.historico, lang));
-    }
-    if (typeof record.highContrast === 'boolean') {
-      setHighContrast(record.highContrast);
+  /** Aplica um estado já validado (importação ou leitura do navegador). Só é chamado com estado íntegro. */
+  const aplicarEstado = (estado: EstadoApp, gravaRegistros: boolean) => {
+    setLang(estado.language);
+    setInputs(estado.inputs);
+    setLimiares(mergeLimiares(estado.limiares));
+    setCustomNozzles(estado.bicosCustom);
+    setHistorico(estado.historico);
+    setHighContrast(estado.highContrast);
+    if (gravaRegistros) {
+      try {
+        gravarRegistrosEFavoritos(localStorage, estado);
+      } catch {
+        // sem espaço no navegador: o restante do estado já foi aplicado
+      }
     }
     setDocState('saved');
-    triggerToast(
-      isExactSchema || silentMigrate
-        ? t.status.toastRestored
-        : t.status.toastMigrated
-    );
   };
 
   const handleRestoreSaved = () => {
     try {
-      const raw =
-        localStorage.getItem(PRIMARY_STORAGE_KEY) ||
-        localStorage.getItem(LEGACY_STORAGE_KEY);
-      if (!raw) {
-        triggerToast(t.status.toastNoSaved);
+      const { estado, aviso } = carregarEstadoSalvo(localStorage);
+      if (!estado) {
+        triggerToast(aviso ? t.status.toastCorruptError : t.status.toastNoSaved, aviso !== null);
         return;
       }
-      restoreFromParsedPayload(raw);
+      aplicarEstado(estado, false);
+      triggerToast(aviso === 'migrado' ? t.status.toastMigrated : t.status.toastRestored);
     } catch {
       triggerToast(t.status.toastCorruptError, true);
     }
@@ -663,9 +598,9 @@ export default function App() {
     setHistorico((prev) => prev.filter((item) => item.id !== id));
   };
 
-  const handleExportJsonBackup = () => {
-    const payload = buildPayload();
-    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+  const handleExportJsonBackup = async () => {
+    const pacote = await criarPacote(montaEstadoAtual());
+    const blob = new Blob([JSON.stringify(pacote, null, 2)], {
       type: 'application/json;charset=utf-8;',
     });
     const url = URL.createObjectURL(blob);
@@ -678,13 +613,19 @@ export default function App() {
     URL.revokeObjectURL(url);
     triggerToast(
       lang === 'pt'
-        ? 'Backup JSON exportado.'
-        : 'JSON backup exported.'
+        ? `Backup JSON exportado${pacote.hash ? ` (conferência ${pacote.hash.slice(0, 12)})` : ''}.`
+        : `JSON backup exported${pacote.hash ? ` (check ${pacote.hash.slice(0, 12)})` : ''}.`
     );
   };
 
-  const handleImportJsonBackup = (rawText: string) => {
-    restoreFromParsedPayload(rawText, true);
+  const handleImportJsonBackup = async (rawText: string) => {
+    const r = await lerImportacao(rawText, lang);
+    if (!r.ok) {
+      triggerToast(r.mensagem, true);
+      return;
+    }
+    aplicarEstado(r.estado, true);
+    triggerToast(r.versaoOrigem === SCHEMA_VERSION ? t.status.toastRestored : t.status.toastMigrated);
   };
 
   const handleUpdateLimiar = (key: LimiarKey, value: number) => {
@@ -782,6 +723,9 @@ export default function App() {
               inputs={inputs}
               results={results}
               limiares={limiares}
+              errors={errors}
+              sampleErrors={sampleErrors}
+              estado={montaEstadoAtual()}
               historico={historico}
               onCopySuccess={() => triggerToast(t.status.toastCopied)}
               onSaveToHistory={handleSaveToHistory}
@@ -886,421 +830,3 @@ function mapFamiliaToNozzleType(familia: FamiliaBicoId): NozzleType {
   }
 }
 
-function cloneInputs(src: CalculatorInputs): CalculatorInputs {
-  return {
-    ...src,
-    collectedVolumesMl: [...src.collectedVolumesMl],
-    caldaProdutos: src.caldaProdutos.map((p) => ({ ...p })),
-    droneChecklist: { ...src.droneChecklist },
-    droneMapa298: { ...src.droneMapa298 },
-    dropletSamples: src.dropletSamples.map((s) => ({ ...s })),
-  };
-}
-
-function convertInputsLanguage(
-  prev: CalculatorInputs,
-  prevLang: Language,
-  nextLang: Language
-): CalculatorInputs {
-  const conv = (v: string, allowNeg = false) =>
-    convertInputSeparator(v, prevLang, nextLang, allowNeg);
-
-  const converted: CalculatorInputs = { ...prev };
-  (Object.keys(prev) as (keyof CalculatorInputs)[]).forEach((k) => {
-    if (!isNumericInputKey(k)) return;
-    converted[k] = conv(prev[k], FIELD_SPECS[k].allowNegative);
-  });
-
-  converted.nozzlesPerRow = conv(prev.nozzlesPerRow);
-  converted.timeSecRep2 = conv(prev.timeSecRep2);
-  converted.timeSecRep3 = conv(prev.timeSecRep3);
-  converted.collectedVolumesMl = prev.collectedVolumesMl.map((v) => conv(v));
-  converted.caldaProdutos = prev.caldaProdutos.map((p) => ({
-    ...p,
-    dose: conv(p.dose),
-  }));
-  converted.windGust = conv(prev.windGust);
-  converted.rainForecastHours = conv(prev.rainForecastHours);
-  converted.rainFreeLabelHours = conv(prev.rainFreeLabelHours);
-  converted.droneAutonomyMin = conv(prev.droneAutonomyMin);
-  converted.droneLabelMinRate = conv(prev.droneLabelMinRate);
-  converted.droneLabelHeight = conv(prev.droneLabelHeight);
-  converted.droneLabelSwath = conv(prev.droneLabelSwath);
-  converted.droneMeasuredSwath = conv(prev.droneMeasuredSwath);
-  converted.uniformityTargetDensity = conv(prev.uniformityTargetDensity);
-  converted.uniformityTargetCoverage = conv(prev.uniformityTargetCoverage);
-
-  converted.dropletSamples = prev.dropletSamples.map((s) => ({
-    ...s,
-    areaCm2: conv(s.areaCm2),
-    coveragePct: conv(s.coveragePct),
-    stainDiameterMm: conv(s.stainDiameterMm),
-    posicaoX: conv(s.posicaoX, true),
-    dmvUm: conv(s.dmvUm),
-  }));
-
-  return converted;
-}
-
-const VALID_CROPS = new Set<CropType>([
-  'soybean', 'corn', 'cotton', 'bean', 'wheat',
-  'sugarcane', 'coffee', 'pasture', 'vegetables', 'other',
-]);
-const VALID_NOZZLE_TYPES = new Set<NozzleType>([
-  'flatFan', 'airInductionFlatFan', 'twinFlatFan',
-  'hollowCone', 'fullCone', 'directedJet', 'custom',
-]);
-const VALID_FAN_ANGLES = new Set<FanAngle>(['65', '80', '110', '120']);
-const VALID_ISO_CODES = new Set<NozzleIsoCode>([
-  ...ISO_NOZZLE_ORDER,
-  'custom',
-]);
-const VALID_MESHES = new Set<FilterMesh>(['unknown', '50', '80', '100']);
-const VALID_PAPER_TYPES = new Set<PaperType>([
-  'waterSensitive',
-  'photoSensitive',
-  'oilSensitive',
-  'other',
-]);
-const VALID_ALVOS = new Set<AlvoAplicacao>(['soloPalhada', 'folha', 'dossel']);
-const VALID_TIPOS_PRODUTO = new Set<TipoProdutoAplicacao>([
-  'herbicidaPre',
-  'herbicidaPosSist',
-  'herbicidaPosCont',
-  'inseticidaSist',
-  'inseticidaCont',
-  'fungicidaSist',
-  'fungicidaCont',
-  'outro',
-]);
-const VALID_ESTRATOS = new Set<EstratoPapel>([
-  'superior',
-  'medio',
-  'inferior',
-  'solo',
-  'na',
-]);
-const VALID_DOSE_UNITS = new Set<ProductDoseUnit>([
-  'L/ha',
-  'kg/ha',
-  'mL/ha',
-  'g/ha',
-]);
-const VALID_WIND_DIRS = new Set<DirecaoVento>([
-  'N',
-  'NE',
-  'L',
-  'SE',
-  'S',
-  'SO',
-  'O',
-  'NO',
-]);
-const VALID_DAY_PERIODS = new Set<PeriodoDia>([
-  'madrugada',
-  'manha',
-  'tarde',
-  'noite',
-]);
-const VALID_SIM_PROFILES = new Set<SimNozzleProfile>([
-  'triangular',
-  'trapezoidal',
-  'uniforme',
-]);
-
-function mergeInputsWithDefaults(
-  saved: Record<string, unknown>,
-  fromLang: Language,
-  targetLang: Language
-): CalculatorInputs {
-  const defaults = getInitialExampleInputs(targetLang);
-  const result: CalculatorInputs = cloneInputs(defaults);
-  const conv = (v: string, allowNeg = false) =>
-    convertInputSeparator(v, fromLang, targetLang, allowNeg);
-
-  (Object.keys(defaults) as (keyof CalculatorInputs)[]).forEach((k) => {
-    const rawVal = saved[k];
-    if (rawVal === undefined || rawVal === null) return;
-
-    if (k === 'productDoseUnit') {
-      if (typeof rawVal === 'string' && VALID_DOSE_UNITS.has(rawVal as ProductDoseUnit)) {
-        result.productDoseUnit = rawVal as ProductDoseUnit;
-      }
-      return;
-    }
-    if (k === 'cropType') {
-      if (typeof rawVal === 'string' && VALID_CROPS.has(rawVal as CropType)) {
-        result.cropType = rawVal as CropType;
-      }
-      return;
-    }
-    if (k === 'alvo') {
-      if (typeof rawVal === 'string' && VALID_ALVOS.has(rawVal as AlvoAplicacao)) {
-        result.alvo = rawVal as AlvoAplicacao;
-      }
-      return;
-    }
-    if (k === 'tipoProduto') {
-      if (
-        typeof rawVal === 'string' &&
-        VALID_TIPOS_PRODUTO.has(rawVal as TipoProdutoAplicacao)
-      ) {
-        result.tipoProduto = rawVal as TipoProdutoAplicacao;
-      }
-      return;
-    }
-    if (k === 'nozzleType') {
-      if (typeof rawVal === 'string' && VALID_NOZZLE_TYPES.has(rawVal as NozzleType)) {
-        result.nozzleType = rawVal as NozzleType;
-      }
-      return;
-    }
-    if (k === 'fanAngle') {
-      if (typeof rawVal === 'string' && VALID_FAN_ANGLES.has(rawVal as FanAngle)) {
-        result.fanAngle = rawVal as FanAngle;
-      }
-      return;
-    }
-    if (k === 'nozzleIsoCode') {
-      if (typeof rawVal === 'string' && VALID_ISO_CODES.has(rawVal as NozzleIsoCode)) {
-        result.nozzleIsoCode = rawVal as NozzleIsoCode;
-      }
-      return;
-    }
-    if (k === 'filterMesh') {
-      if (typeof rawVal === 'string' && VALID_MESHES.has(rawVal as FilterMesh)) {
-        result.filterMesh = rawVal as FilterMesh;
-      }
-      return;
-    }
-    if (k === 'paperType') {
-      if (typeof rawVal === 'string' && VALID_PAPER_TYPES.has(rawVal as PaperType)) {
-        result.paperType = rawVal as PaperType;
-      }
-      return;
-    }
-    if (k === 'pressureUnit') {
-      if (rawVal === 'bar' || rawVal === 'psi' || rawVal === 'kPa') {
-        result.pressureUnit = rawVal;
-      }
-      return;
-    }
-    if (k === 'windUnit') {
-      if (rawVal === 'km/h' || rawVal === 'm/s') {
-        result.windUnit = rawVal;
-      }
-      return;
-    }
-    if (k === 'tireWidthUnit') {
-      if (rawVal === 'm' || rawVal === 'cm') {
-        result.tireWidthUnit = rawVal;
-      }
-      return;
-    }
-    if (k === 'windDirection') {
-      if (typeof rawVal === 'string' && VALID_WIND_DIRS.has(rawVal as DirecaoVento)) {
-        result.windDirection = rawVal as DirecaoVento;
-      }
-      return;
-    }
-    if (k === 'dayPeriod') {
-      if (typeof rawVal === 'string' && VALID_DAY_PERIODS.has(rawVal as PeriodoDia)) {
-        result.dayPeriod = rawVal as PeriodoDia;
-      }
-      return;
-    }
-    if (k === 'simNozzleProfile') {
-      if (typeof rawVal === 'string' && VALID_SIM_PROFILES.has(rawVal as SimNozzleProfile)) {
-        result.simNozzleProfile = rawVal as SimNozzleProfile;
-      }
-      return;
-    }
-    if (k === 'dronePreset') {
-      if (rawVal === 't50_2' || rawVal === 't50_4' || rawVal === 'custom') {
-        result.dronePreset = rawVal;
-      }
-      return;
-    }
-    if (k === 'sprayerEquipment') {
-      if (rawVal === 'selfPropelled' || rawVal === 'mountedTractor') {
-        result.sprayerEquipment = rawVal as SprayerEquipmentType;
-      }
-      return;
-    }
-    if (
-      k === 'directedMode' ||
-      k === 'windTowardSensitiveArea' ||
-      k === 'clearSky' ||
-      k === 'hasAirInductionNozzle'
-    ) {
-      if (typeof rawVal === 'boolean') {
-        result[k] = rawVal;
-      }
-      return;
-    }
-    if (k === 'collectedVolumesMl' && Array.isArray(rawVal)) {
-      const cleaned = rawVal
-        .slice(0, 60)
-        .map((item) => (typeof item === 'string' ? conv(item) : ''));
-      if (cleaned.length >= 1) {
-        result.collectedVolumesMl = cleaned;
-      }
-      return;
-    }
-    if (k === 'caldaProdutos' && Array.isArray(rawVal) && rawVal.length > 0) {
-      const prods: CaldaProdutoInput[] = rawVal
-        .slice(0, 8)
-        .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object'))
-        .map((item, idx) => ({
-          id: typeof item.id === 'string' && item.id ? item.id : `p${idx + 1}`,
-          nome: typeof item.nome === 'string' ? item.nome : '',
-          dose: typeof item.dose === 'string' ? conv(item.dose) : '',
-          unit:
-            typeof item.unit === 'string' &&
-            VALID_DOSE_UNITS.has(item.unit as ProductDoseUnit)
-              ? (item.unit as ProductDoseUnit)
-              : 'L/ha',
-          formulacao: typeof item.formulacao === 'string' ? item.formulacao : '',
-        }));
-      if (prods.length > 0) result.caldaProdutos = prods;
-      return;
-    }
-    if (k === 'droneChecklist' && typeof rawVal === 'object') {
-      const obj = rawVal as Record<string, unknown>;
-      const next = { ...defaults.droneChecklist };
-      (Object.keys(next) as (keyof DroneChecklistState)[]).forEach((ck) => {
-        if (typeof obj[ck] === 'boolean') next[ck] = obj[ck] as boolean;
-      });
-      result.droneChecklist = next;
-      return;
-    }
-    if (k === 'droneMapa298' && typeof rawVal === 'object') {
-      const obj = rawVal as Record<string, unknown>;
-      const next = { ...defaults.droneMapa298 };
-      (Object.keys(next) as (keyof Mapa298Fields)[]).forEach((mk) => {
-        if (typeof obj[mk] === 'string') next[mk] = obj[mk] as string;
-      });
-      result.droneMapa298 = next;
-      return;
-    }
-    if (k === 'dropletSamples') {
-      if (Array.isArray(rawVal) && rawVal.length > 0) {
-        const sanitized: DropletSampleInput[] = rawVal
-          .slice(0, 60)
-          .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object'))
-          .map((item, idx) => ({
-            id: typeof item.id === 'string' && item.id ? item.id : `s${idx + 1}`,
-            position: typeof item.position === 'string' ? item.position : '',
-            posicaoX: typeof item.posicaoX === 'string' ? conv(item.posicaoX, true) : '',
-            estrato:
-              typeof item.estrato === 'string' &&
-              VALID_ESTRATOS.has(item.estrato as EstratoPapel)
-                ? (item.estrato as EstratoPapel)
-                : 'na',
-            repeticao: typeof item.repeticao === 'string' ? item.repeticao : '1',
-            count: typeof item.count === 'string' ? item.count : '',
-            areaCm2: typeof item.areaCm2 === 'string' ? conv(item.areaCm2) : '',
-            coveragePct:
-              typeof item.coveragePct === 'string' ? conv(item.coveragePct) : '',
-            stainDiameterMm:
-              typeof item.stainDiameterMm === 'string'
-                ? conv(item.stainDiameterMm)
-                : '',
-            dmvUm: typeof item.dmvUm === 'string' ? conv(item.dmvUm) : '',
-            isControlCard: Boolean(item.isControlCard),
-          }));
-        if (sanitized.length > 0) {
-          result.dropletSamples = sanitized;
-        }
-      }
-      return;
-    }
-
-    if (typeof rawVal === 'string') {
-      if (isNumericInputKey(k)) {
-        result[k] = conv(rawVal, FIELD_SPECS[k].allowNegative);
-      } else if (
-        k === 'nozzlesPerRow' ||
-        k === 'timeSecRep2' ||
-        k === 'timeSecRep3' ||
-        k === 'windGust' ||
-        k === 'rainForecastHours' ||
-        k === 'rainFreeLabelHours' ||
-        k === 'droneAutonomyMin' ||
-        k === 'droneLabelMinRate' ||
-        k === 'droneLabelHeight' ||
-        k === 'droneLabelSwath' ||
-        k === 'droneMeasuredSwath' ||
-        k === 'uniformityTargetDensity' ||
-        k === 'uniformityTargetCoverage'
-      ) {
-        result[k] = conv(rawVal);
-      } else {
-        (result as unknown as Record<string, unknown>)[k] = rawVal;
-      }
-    }
-  });
-
-  return result;
-}
-
-function mergeLimiares(raw: unknown): LimiaresMap {
-  const base = cloneDefaultLimiares();
-  if (!raw || typeof raw !== 'object') return base;
-  const obj = raw as Record<string, unknown>;
-  (Object.keys(base) as LimiarKey[]).forEach((k) => {
-    const val = obj[k];
-    if (
-      typeof val === 'number' &&
-      Number.isFinite(val) &&
-      val >= base[k].min &&
-      val <= base[k].max
-    ) {
-      base[k] = { ...base[k], valor: val };
-    }
-  });
-  return base;
-}
-
-function sanitizeCustomNozzles(raw: unknown): BicoCatalogo[] {
-  if (!Array.isArray(raw)) return [];
-  return raw.filter(
-    (item): item is BicoCatalogo =>
-      Boolean(
-        item &&
-          typeof item === 'object' &&
-          typeof (item as BicoCatalogo).id === 'string' &&
-          typeof (item as BicoCatalogo).qRef === 'number'
-      )
-  );
-}
-
-function sanitizeHistorico(
-  raw: unknown,
-  targetLang: Language
-): RegistroHistorico[] {
-  if (!Array.isArray(raw)) return [];
-  return raw
-    .slice(0, 100)
-    .filter(
-      (item): item is RegistroHistorico =>
-        Boolean(
-          item &&
-            typeof item === 'object' &&
-            typeof (item as RegistroHistorico).id === 'string' &&
-            (item as RegistroHistorico).inputs &&
-            typeof (item as RegistroHistorico).inputs === 'object'
-        )
-    )
-    .map((item) => ({
-      ...item,
-      inputs: mergeInputsWithDefaults(
-        item.inputs as unknown as Record<string, unknown>,
-        targetLang,
-        targetLang
-      ),
-      alertas: Array.isArray(item.alertas) ? item.alertas : [],
-      fontesUsadas: Array.isArray(item.fontesUsadas) ? item.fontesUsadas : [],
-      observacoes: typeof item.observacoes === 'string' ? item.observacoes : '',
-    }));
-}

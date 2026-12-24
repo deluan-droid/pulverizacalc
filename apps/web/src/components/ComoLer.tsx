@@ -52,7 +52,7 @@ export const ComoLer: React.FC<{ id: string; lang: Language }> = ({ id, lang }) 
         aria-haspopup="dialog"
         aria-controls={aberto ? uid : undefined}
         onClick={() => setAberto((v) => !v)}
-        className="h-6 px-2 text-[10px] font-semibold rounded-[2px] border border-[#B8D8B9] bg-[#FFFFFF] text-[#2F7D32] hover:bg-[#EDF5ED] inline-flex items-center gap-1 whitespace-nowrap cursor-pointer"
+        className="print:hidden h-6 px-2 text-[10px] font-semibold rounded-[2px] border border-[#B8D8B9] bg-[#FFFFFF] text-[#2F7D32] hover:bg-[#EDF5ED] inline-flex items-center gap-1 whitespace-nowrap cursor-pointer"
       >
         <BookOpen className="w-3 h-3" aria-hidden="true" />
         {rot.botao}
