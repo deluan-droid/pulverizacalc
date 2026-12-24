@@ -1,6 +1,6 @@
 import React from 'react';
 import { SprayerEquipmentType } from '../../types/calculator';
-import { computeCropRowPositions, TopDownPlantRosette } from './SvgPrimitives';
+import { computeCropRowPositions, type EixoPx, TopDownPlantRosette } from './SvgPrimitives';
 
 export interface ParametricBoomProps {
   cx: number;
@@ -1836,6 +1836,7 @@ export const MountedTractorFront: React.FC<{
   highlightNozzles?: boolean;
   tireWidthPx?: number;
   hasCrushingRisk?: boolean;
+  frontAxle?: EixoPx | null;
 }> = ({
   cx,
   yGround,
@@ -1849,14 +1850,15 @@ export const MountedTractorFront: React.FC<{
   highlightNozzles,
   tireWidthPx,
   hasCrushingRisk = false,
+  frontAxle,
 }) => {
   const rearW = Math.max(6, Math.min(38, tireWidthPx ?? 21));
   const rearH = 50;
-  const frontW = Math.max(4.5, Math.min(24, Math.round(rearW * 0.65)));
+  const frontW = frontAxle?.width ?? Math.max(4.5, Math.min(24, Math.round(rearW * 0.65)));
   const frontH = 34;
   const rearFenderSpan = Math.max(9, rearW * 0.65);
   const frontFenderSpan = Math.max(6.5, frontW * 0.65);
-  const frontHalfTrack = Math.max(15, halfTrack * 0.85);
+  const frontHalfTrack = frontAxle?.half ?? Math.max(15, halfTrack * 0.85);
   const yHoodBot = yGround - 25;
   const yHoodTop = yHoodBot - 26;
   const yCabTop = yHoodTop - 36;
@@ -1920,7 +1922,7 @@ export const MountedTractorFront: React.FC<{
             strokeWidth={2.2}
             strokeLinecap="round"
           />
-          <RearChevronTire cx={wx} yBottom={yGround} width={frontW} height={frontH} lugs={6} />
+          <RearChevronTire cx={wx} yBottom={yGround} width={frontW} height={frontH} lugs={6} highlightOverlap={Boolean(frontAxle?.risk)} />
         </g>
       ))}
 

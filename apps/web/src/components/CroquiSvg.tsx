@@ -31,6 +31,7 @@ import {
   CadGridDefs,
   CalloutBadge,
   computeCropRowPositions,
+  type EixoPx,
   CropCanopyRow,
   SprayFanWithDroplets,
   SprayerTopView,
@@ -40,6 +41,8 @@ import {
 export interface CroquiDimensions {
   /** Folga pneu x linha vinda de results.tireClearance; null quando falta dado (sem valor padrão). */
   tireClearance?: TireClearanceCalcResult | null;
+  /** Folga do eixo dianteiro do trator; null quando falta dado. */
+  frontTireClearance?: TireClearanceCalcResult | null;
   equipmentType?: SprayerEquipmentType;
   speedKmh?: string;
   nozzleSpacingM?: string;
@@ -152,10 +155,30 @@ export const CroquiSvg: React.FC<CroquiSvgProps> = ({
   const tireWidthPx = clamp(tireWidthM * 28, 4.5, 36);
   const tireClearance = dimensions.tireClearance ?? null;
   const tireRisk = tireClearance?.hasCrushingRisk ?? false;
+  const ehTrator = equipmentType === 'mountedTractor';
+  const frontClearance = ehTrator ? dimensions.frontTireClearance ?? null : null;
+  const eixoDianteiro = (escala: number): EixoPx | null =>
+    frontClearance && {
+      half: clamp((frontClearance.trackWidthM / 2) * 28, 12, 60) * escala,
+      width: clamp(frontClearance.tireWidthM * 28, 4.5, 36) * escala,
+      risk: frontClearance.hasCrushingRisk,
+    };
+  const algumRisco = tireRisk || Boolean(frontClearance?.hasCrushingRisk);
+  const semDados = !tireClearance || (ehTrator && !frontClearance && !algumRisco);
   const fmt1 = (v: number) => v.toFixed(1).replace('.', lang === 'pt' ? ',' : '.');
   const minClearStr = tireClearance ? fmt1(tireClearance.actualMinClearanceCm) : '';
   const overlapStr = tireClearance ? fmt1(tireClearance.overlapCm) : '';
   const semFolga = t('Folga: dados incompletos', 'Clearance: incomplete data');
+  const textoEixo = (c: TireClearanceCalcResult | null) =>
+    !c
+      ? t('sem dados', 'no data')
+      : c.hasCrushingRisk
+      ? t(`sobrepõe ${fmt1(c.overlapCm)} cm`, `overlaps ${fmt1(c.overlapCm)} cm`)
+      : t(`folga ${fmt1(c.actualMinClearanceCm)} cm`, `clears ${fmt1(c.actualMinClearanceCm)} cm`);
+  const folgaTrator =
+    ehTrator && tireClearance
+      ? `${algumRisco ? '⚠ ' : semDados ? '' : '✓ '}${t('Traseiro', 'Rear')}: ${textoEixo(tireClearance)} · ${t('Dianteiro', 'Front')}: ${textoEixo(frontClearance)}`
+      : null;
   const tireStr = dimensions.tireWidthM
     ? `${t('Pneu', 'Tire')} ${dimensions.tireWidthM}`
     : t('Pneu (m)', 'Tire (m)');
@@ -308,8 +331,8 @@ export const CroquiSvg: React.FC<CroquiSvgProps> = ({
               width={292}
               height={14}
               rx={2}
-              fill={!tireClearance ? '#F4F4F6' : tireRisk ? '#FEE2E2' : '#F0FDF4'}
-              stroke={!tireClearance ? '#A1A1AA' : tireRisk ? '#DC2626' : '#16A34A'}
+              fill={semDados ? '#F4F4F6' : algumRisco ? '#FEE2E2' : '#F0FDF4'}
+              stroke={semDados ? '#A1A1AA' : algumRisco ? '#DC2626' : '#16A34A'}
               strokeWidth={0.85}
             />
             <text
@@ -317,9 +340,11 @@ export const CroquiSvg: React.FC<CroquiSvgProps> = ({
               y={35.5}
               fontSize="6.5"
               fontWeight="700"
-              fill={!tireClearance ? '#555562' : tireRisk ? '#B91C1C' : '#15803D'}
+              fill={semDados ? '#555562' : algumRisco ? '#B91C1C' : '#15803D'}
             >
-              {!tireClearance
+              {folgaTrator
+                ? folgaTrator
+                : !tireClearance
                 ? semFolga
                 : tireRisk
                 ? t(
@@ -344,6 +369,7 @@ export const CroquiSvg: React.FC<CroquiSvgProps> = ({
             alignTrackHalf={halfTrackPx}
             tireWidthPx={tireWidthPx}
             hasCrushingRisk={tireRisk}
+            frontAxle={eixoDianteiro(1)}
           />
 
           {/* Equipment Front or Rear Chassis + Parametric Boom & Nozzles */}
@@ -362,6 +388,7 @@ export const CroquiSvg: React.FC<CroquiSvgProps> = ({
                 highlightNozzles={activeField === 1}
                 tireWidthPx={tireWidthPx}
                 hasCrushingRisk={tireRisk}
+                frontAxle={eixoDianteiro(1)}
               />
             ) : (
               <SelfPropelledFront
@@ -810,6 +837,7 @@ export const CroquiSvg: React.FC<CroquiSvgProps> = ({
             equipmentType={equipmentType}
             tireWidthPx={tireWidthPx}
             hasCrushingRisk={tireRisk}
+            frontAxle={eixoDianteiro(1)}
           />
 
           {/* Clearance & Crushing Risk Header Badge */}
@@ -820,8 +848,8 @@ export const CroquiSvg: React.FC<CroquiSvgProps> = ({
               width={224}
               height={14}
               rx={2}
-              fill={!tireClearance ? '#F4F4F6' : tireRisk ? '#FEE2E2' : '#F0FDF4'}
-              stroke={!tireClearance ? '#A1A1AA' : tireRisk ? '#DC2626' : '#16A34A'}
+              fill={semDados ? '#F4F4F6' : algumRisco ? '#FEE2E2' : '#F0FDF4'}
+              stroke={semDados ? '#A1A1AA' : algumRisco ? '#DC2626' : '#16A34A'}
               strokeWidth={0.85}
             />
             <text
@@ -829,9 +857,11 @@ export const CroquiSvg: React.FC<CroquiSvgProps> = ({
               y={35.5}
               fontSize="6.3"
               fontWeight="700"
-              fill={!tireClearance ? '#555562' : tireRisk ? '#B91C1C' : '#15803D'}
+              fill={semDados ? '#555562' : algumRisco ? '#B91C1C' : '#15803D'}
             >
-              {!tireClearance
+              {folgaTrator
+                ? folgaTrator
+                : !tireClearance
                 ? semFolga
                 : tireRisk
                 ? t(
@@ -992,6 +1022,7 @@ export const CroquiSvg: React.FC<CroquiSvgProps> = ({
               fanHalfWidth={mistHalfWidth}
               tireWidthPx={clamp(tireWidthPx * 0.85, 4.0, 31)}
               hasCrushingRisk={tireRisk}
+              frontAxle={eixoDianteiro(0.85)}
             />
           ) : (
             <SelfPropelledIsometric
@@ -1017,7 +1048,7 @@ export const CroquiSvg: React.FC<CroquiSvgProps> = ({
             height={60}
             rx={2}
             fill="#FFFFFF"
-            stroke={!tireClearance ? '#A1A1AA' : tireRisk ? '#DC2626' : '#2E7D32'}
+            stroke={semDados ? '#A1A1AA' : algumRisco ? '#DC2626' : '#2E7D32'}
             strokeWidth={1}
           />
           <text x={282} y={18} fontSize="6.9" fontWeight="700" fill="#1A1A1A">
@@ -1034,9 +1065,11 @@ export const CroquiSvg: React.FC<CroquiSvgProps> = ({
             y={51}
             fontSize="6.5"
             fontWeight="700"
-            fill={!tireClearance ? '#555562' : tireRisk ? '#DC2626' : '#15803D'}
+            fill={semDados ? '#555562' : algumRisco ? '#DC2626' : '#15803D'}
           >
-            {!tireClearance
+            {folgaTrator
+              ? folgaTrator
+              : !tireClearance
               ? semFolga
               : tireRisk
               ? t(`⚠ Sobreposição (E/D): ${overlapStr} cm · Risco de amassamento`, `⚠ Overlap (L/R): ${overlapStr} cm · Crushing risk`)

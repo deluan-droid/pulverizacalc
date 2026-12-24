@@ -148,6 +148,9 @@ describe('ajuda: todo campo de entrada renderizado tem o botão "i"', () => {
   it('calibração com aplicação dirigida e tipo "outro" de cultura mostra os campos extras com ajuda', () => {
     confere('calibration-extras', renderTela('calibration', 'pt', { cropType: 'other', directedMode: true }));
   });
+  it.each(['pt', 'en'] as const)('calibração com trator mostra o eixo dianteiro com ajuda (%s)', (l) => {
+    confere('trator', renderTela('calibration', l, { sprayerEquipment: 'mountedTractor', frontTireSpec: 'medida fora da lista' }));
+  });
   it('papel com tipo de papel "outro"', () => {
     confere('papel-outro', renderTela('dropletUniformity', 'pt', { paperType: 'other' }));
   });

@@ -175,7 +175,11 @@ export interface CalculatorInputs {
   trackWidth: string; // m
   tireSpec: string;
   tireWidth: string; // m ou cm conforme tireWidthUnit
-  tireWidthUnit: TireWidthUnit;
+  tireWidthUnit: TireWidthUnit; // vale para os dois eixos
+  /** Eixo dianteiro, só no trator (no autopropelido os 4 pneus são iguais). */
+  frontTrackWidth: string; // m
+  frontTireSpec: string;
+  frontTireWidth: string; // m ou cm conforme tireWidthUnit
   groundClearance: string; // m
 
   // Nozzle Selection & Recommender filters
@@ -283,6 +287,8 @@ export type NumericInputKey =
   | 'plantHeight'
   | 'trackWidth'
   | 'tireWidth'
+  | 'frontTrackWidth'
+  | 'frontTireWidth'
   | 'groundClearance'
   | 'nozzleFlow'
   | 'speed'

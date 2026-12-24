@@ -5,6 +5,7 @@ import { getAjuda, ROTULOS_AJUDA } from '../data/ajudaCampos';
 import { getFonteById } from '../data/fontes';
 import type { Language } from '../types/calculator';
 import { aoApertarTecla } from '../utils/painelAcessivel';
+import { MiniaturaCampo } from './croqui/MiniaturaCampo';
 
 /** Nome do campo lido do rótulo que envolve o botão (sem o próprio botão e sem controles). */
 function nomeDoCampo(btn: HTMLElement): string {
@@ -28,6 +29,7 @@ export const AjudaCampo: React.FC<{ id: string; lang: Language }> = ({ id, lang 
   const uid = useId();
   const rot = ROTULOS_AJUDA[lang];
   const [nome, setNome] = useState('');
+  const [posicao, setPosicao] = useState<React.CSSProperties>();
   useEffect(() => {
     if (botao.current) setNome(nomeDoCampo(botao.current));
   }, [lang]);
@@ -60,9 +62,8 @@ export const AjudaCampo: React.FC<{ id: string; lang: Language }> = ({ id, lang 
   const a = ajuda[lang];
   const linhas: [string, string | undefined][] = [
     [rot.oQueE, a.oQueE],
-    [rot.unidade, a.unidade],
     [rot.comoMedir, a.comoMedir],
-    [rot.exemplo, a.exemplo],
+    [`${rot.unidade} · ${rot.exemplo}`, `${a.unidade} · ${a.exemplo}`],
     [rot.faixa, a.faixa],
   ];
   const fontes = (ajuda.fontes ?? []).map((f) => getFonteById(f)).filter((f): f is NonNullable<typeof f> => Boolean(f));
@@ -80,6 +81,13 @@ export const AjudaCampo: React.FC<{ id: string; lang: Language }> = ({ id, lang 
         onClick={(e) => {
           e.preventDefault();
           e.stopPropagation();
+          // Tela larga: abre ao lado do campo. No celular fica no topo, centralizado (classes abaixo).
+          const r = e.currentTarget.getBoundingClientRect();
+          setPosicao(
+            window.matchMedia('(min-width: 768px)').matches
+              ? { left: `min(calc(${r.right}px + 10px), calc(100vw - 23rem))`, top: `min(${r.top}px, 35vh)`, right: 'auto', width: '22rem', maxHeight: '62vh' }
+              : undefined
+          );
           setAberto((v) => !v);
         }}
         className="relative inline-flex items-center justify-center w-4 h-4 ml-1 before:content-[''] before:absolute before:-inset-2.5 sm:before:hidden align-middle shrink-0 rounded-full border border-[#B8D8B9] bg-[#FFFFFF] text-[#2F7D32] text-[10px] font-bold leading-none cursor-pointer hover:bg-[#EDF5ED] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F7D32]"
@@ -94,10 +102,11 @@ export const AjudaCampo: React.FC<{ id: string; lang: Language }> = ({ id, lang 
             role="dialog"
             aria-label={rot.titulo}
             tabIndex={-1}
+            style={posicao}
             className="fixed z-[70] left-3 right-3 top-24 mx-auto max-w-[22rem] max-h-[70vh] overflow-y-auto bg-[#FFFFFF] border border-[#B8D8B9] rounded-[3px] shadow-lg p-3 text-xs text-[#1A1A1A] outline-none"
           >
             <div className="flex items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-[#E2E2E8]">
-              <span className="text-[11px] font-semibold uppercase tracking-wide text-[#2F7D32]">{rot.titulo}</span>
+              <span className="text-[11px] font-semibold uppercase tracking-wide text-[#2F7D32]">{nome || rot.titulo}</span>
               <button
                 type="button"
                 aria-label={rot.fechar}
@@ -110,6 +119,7 @@ export const AjudaCampo: React.FC<{ id: string; lang: Language }> = ({ id, lang 
                 <X className="w-3.5 h-3.5" />
               </button>
             </div>
+            <MiniaturaCampo id={id} pt={lang === 'pt'} />
             <dl className="space-y-1.5">
               {linhas.map(([titulo, texto]) =>
                 texto ? (

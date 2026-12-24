@@ -301,4 +301,6 @@ export const BIBLIOGRAFIA_COMPLETA: BibliografiaItem[] = [
   { num: 56, titulo: '2,4-D Spray Tips (TeeJet)', url: 'https://www.teejet.com/spray-application-products/spray-product-type/spray-tips/24d' },
   { num: 57, titulo: 'TTI TURBO TEEJET INDUCTION FLAT SPRAY TIP #05-BROWN', url: 'https://www.agspray.com/spray-tips-nozzles-boom-components/nozzles-tips/ai-air-inducted-nozzles/pid9770/tti-turbo-teejet-induction-flat-spray-tip-05-brown/' },
   { num: 58, titulo: 'Drones agrícolas no Brasil expõem novo gargalo no agro (Economic News Brasil)', url: 'https://economicnewsbrasil.com.br/2026/10/02/drones-agricolas-no-brasil/' },
+  { num: 59, titulo: 'Manual Técnico Pneus Agrícolas (Prometeon, marca Pirelli)', url: 'https://prometeon-website-assets.s3-eu-west-1.amazonaws.com/uploads/2662c7ec-dd0f-446f-a912-48c5dc34ae85.pdf' },
+  { num: 60, titulo: 'Agriculture and Compact Equipment Tires, Technical Data Book 2023 (Michelin)', url: 'https://dxm.contentcenter.michelin.com/api/wedia/dam/variation/micasset/659669/original' },
 ];

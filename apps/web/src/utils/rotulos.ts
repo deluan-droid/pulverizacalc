@@ -22,6 +22,8 @@ export const ROTULO_CAMPO: Record<NumericInputKey, { pt: string; en: string }> =
   plantHeight: R('Altura da planta', 'Plant height'),
   trackWidth: R('Bitola', 'Track width'),
   tireWidth: R('Largura do pneu / roda', 'Tire / wheel width'),
+  frontTrackWidth: R('Bitola dianteira', 'Front track width'),
+  frontTireWidth: R('Largura do pneu dianteiro', 'Front tire width'),
   groundClearance: R('Vão livre', 'Ground clearance'),
   nozzleFlow: R('Vazão do bico', 'Nozzle flow'),
   speed: R('Velocidade', 'Speed'),

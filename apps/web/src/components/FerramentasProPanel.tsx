@@ -23,7 +23,7 @@ function Campo({ label, value, set, ph, aj, lang }: { label: string; value: stri
 
 const T = {
   pt: {
-    pwmTitle: 'PWM: vazão média sem fingir classe',
+    pwmTitle: 'PWM: vazão média',
     pwmHint: 'Pressão mantida; a classe só muda se o fabricante publicar. Aqui é conta de duty cycle.',
     q: 'Vazão na pressão (L/min)', duty: 'Duty (%)', freq: 'Frequência (Hz)',
     custoTitle: 'Custo do erro de taxa',
@@ -36,7 +36,7 @@ const T = {
     ptsDentro: 'pontos dentro da faixa', media: 'média', min: 'mín', max: 'máx', semDados: 'sem dados suficientes',
   },
   en: {
-    pwmTitle: 'PWM: mean flow without faking a class',
+    pwmTitle: 'PWM: mean flow',
     pwmHint: 'Pressure held; the class only changes if the manufacturer publishes it. This is a duty cycle calculation.',
     q: 'Flow at pressure (L/min)', duty: 'Duty (%)', freq: 'Frequency (Hz)',
     custoTitle: 'Rate error cost',

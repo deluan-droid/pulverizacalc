@@ -192,6 +192,8 @@ export const FIELD_SPECS: Record<NumericInputKey, FieldSpec> = {
   plantHeight: { min: 0.05, max: 5, mustBePositive: true, allowNegative: false, unit: 'm' },
   trackWidth: { min: 0.8, max: 5, mustBePositive: true, allowNegative: false, unit: 'm' },
   tireWidth: { min: 0.1, max: 1.2, mustBePositive: true, allowNegative: false, unit: 'm' },
+  frontTrackWidth: { min: 0.8, max: 5, mustBePositive: true, allowNegative: false, unit: 'm' },
+  frontTireWidth: { min: 0.1, max: 1.2, mustBePositive: true, allowNegative: false, unit: 'm' },
   groundClearance: { min: 0.2, max: 3.5, mustBePositive: true, allowNegative: false, unit: 'm' },
 
   nozzleFlow: { min: 0.05, max: 40, mustBePositive: true, allowNegative: false, unit: 'L/min' },
@@ -370,6 +372,8 @@ export const CONTEXT_NUMERIC_FIELDS: NumericInputKey[] = [
   'plantHeight',
   'trackWidth',
   'tireWidth',
+  'frontTrackWidth',
+  'frontTireWidth',
   'groundClearance',
 ];
 
@@ -393,6 +397,9 @@ export function getInitialExampleInputs(lang: Language): CalculatorInputs {
     tireSpec: '380/90 R46',
     tireWidth: sep('0,38'),
     tireWidthUnit: 'm',
+    frontTrackWidth: sep('2,40'),
+    frontTireSpec: '14.9-24',
+    frontTireWidth: sep('0,378'),
     groundClearance: sep('1,60'),
 
     nozzleType: 'flatFan',
@@ -613,6 +620,9 @@ export function getEmptyInputs(): CalculatorInputs {
     tireSpec: '',
     tireWidth: '',
     tireWidthUnit: 'm',
+    frontTrackWidth: '',
+    frontTireSpec: '',
+    frontTireWidth: '',
     groundClearance: '',
 
     nozzleType: 'flatFan',
@@ -756,6 +766,9 @@ export function getScreenExamplePatch(
     patch.tireSpec = full.tireSpec;
     patch.tireWidth = full.tireWidth;
     patch.tireWidthUnit = full.tireWidthUnit;
+    patch.frontTrackWidth = full.frontTrackWidth;
+    patch.frontTireSpec = full.frontTireSpec;
+    patch.frontTireWidth = full.frontTireWidth;
     patch.groundClearance = full.groundClearance;
   }
   if (screen === 'calibration') {
@@ -815,7 +828,7 @@ export function validateInputs(
 
   (Object.keys(FIELD_SPECS) as NumericInputKey[]).forEach((key) => {
     let spec = FIELD_SPECS[key];
-    if (key === 'tireWidth' && inputs.tireWidthUnit === 'cm') {
+    if ((key === 'tireWidth' || key === 'frontTireWidth') && inputs.tireWidthUnit === 'cm') {
       spec = { min: 10, max: 120, mustBePositive: true, allowNegative: false, unit: 'cm' };
     }
     const unit = key === 'productDose' ? inputs.productDoseUnit : spec.unit;
@@ -823,6 +836,14 @@ export function validateInputs(
 
     // Optional numeric fields (allow blank without E001)
     if (key === 'maxMachineSpeed' && (!raw || raw.trim().length === 0)) {
+      return;
+    }
+
+    // Eixo dianteiro: só existe no trator e pode ficar em branco (a tela avisa que não foi avaliado)
+    if (
+      (key === 'frontTrackWidth' || key === 'frontTireWidth') &&
+      (inputs.sprayerEquipment !== 'mountedTractor' || !raw || raw.trim().length === 0)
+    ) {
       return;
     }
 
@@ -1658,11 +1679,18 @@ export function calculateTireClearance(inputs: CalculatorInputs, lang: Language)
     const p = parseStrictNumber(raw, lang);
     return p.ok ? p.value : null;
   };
-  const tw = num(inputs.tireWidth);
+  const larguraM = (raw: string) => {
+    const v = num(raw);
+    return v !== null && inputs.tireWidthUnit === 'cm' ? lengthCm_to_m(v) : v;
+  };
   return folgaPneu({
     rowSpacingM: num(inputs.cropRowSpacing),
     trackWidthM: num(inputs.trackWidth),
-    tireWidthM: tw !== null && inputs.tireWidthUnit === 'cm' ? lengthCm_to_m(tw) : tw,
+    tireWidthM: larguraM(inputs.tireWidth),
+    dianteiro:
+      inputs.sprayerEquipment === 'mountedTractor'
+        ? { trackWidthM: num(inputs.frontTrackWidth), tireWidthM: larguraM(inputs.frontTireWidth) }
+        : undefined,
   });
 }
 

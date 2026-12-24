@@ -11,8 +11,8 @@ Data: 24/12/2026. Branch `aistudio/telas-pulverizacalc`, PR #2 (sem merge).
 | Verificação | Resultado em 24/12/2026 |
 |---|---|
 | Tipos (`npm run typecheck`) | Sem erro |
-| Testes do motor | 153 de 153 |
-| Testes do app | 424 de 424 |
+| Testes do motor | 168 de 168 |
+| Testes do app | 440 de 440 |
 | Autotestes dentro do programa | 25 de 25 |
 | Build do site e do HTML único | Sem erro |
 | `npm audit` | 0 vulnerabilidades conhecidas |
@@ -23,7 +23,7 @@ Data: 24/12/2026. Branch `aistudio/telas-pulverizacalc`, PR #2 (sem merge).
 
 A passagem a 1280 px e a imagem do Edge foram feitas antes da correção da seção 3. Depois da revisão da seção 3.1, foram repetidos os testes, os builds e a passagem pelas 11 telas em janela larga e a 360 px, no servidor local. O Edge não foi reaberto.
 
-HTML final: 2255985 bytes, SHA-256 `43baefe900774f6ff8d8dd69c16e082265d40b9e0d16d2cb44ec472c7010282a`. Substitui o hash do relatório da Fase 6.
+HTML final: 2311441 bytes, SHA-256 `d646d48dfb8bab732f3c53dd0cd9063b6747173af56c3d2df824651c24d7f215`. Substitui o hash do relatório da Fase 6.
 
 ## 3. Problema achado e corrigido nesta fase
 
@@ -41,6 +41,15 @@ Na Calibração, o exemplo mostrava "dentro da tolerância" e, ao lado, "100 % d
 - Configurações mostrava o grupo de operação duas vezes. Corrigido.
 - A observação da Calibração pedia 4 bicos na coleta, e o limite do app é 8. Corrigido para 8.
 - O registro de operação tinha textos só em português na versão em inglês. Corrigido.
+
+### 3.2 Eixo dianteiro, pneus e uso da tela
+
+- **Eixo dianteiro do trator:** só o traseiro era avaliado, e o pneu da frente era desenhado com medida estimada. Agora o dianteiro tem pneu, largura e bitola próprios e é conferido na posição lateral definida pelo traseiro. Sem os dados, a tela diz "Falta o eixo dianteiro". No autopropelido, os quatro pneus são considerados iguais.
+- **Lista de pneus:** 60 medidas (39 radiais e 21 diagonais) dos manuais da Prometeon (Pirelli) e da Michelin, mais a opção de digitar outra. A largura é a nominal da própria medida; a real varia com aro, pressão e marca e deve ser conferida com trena.
+- **Trocar o equipamento** não muda mais a largura do pneu para um valor padrão.
+- **Tela:** divisória ajustável entre desenho e resultados, com opção de esconder cada lado; entradas logo abaixo do desenho; identificação e ferramentas extras recolhidas; miniatura cotada no botão "i".
+- **Campos ligados:** volume de calda, largura da passada, velocidade e capacidade acompanham a origem até serem digitados com outro valor.
+- **Marca:** logo e dados da BENOGUST na barra lateral, no rodapé, no Sobre e no relatório.
 
 ## 4. Situação por item
 

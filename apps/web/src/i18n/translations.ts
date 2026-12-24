@@ -134,7 +134,6 @@ export const TRANSLATIONS: Record<
       customCropLabel: string;
       customCropPlaceholder: string;
       cropRowSpacingLabel: string;
-      cropRowSpacingHint: string;
       boomHeightLabel: string;
       plantHeightLabel: string;
       fieldPlotLabel: string;
@@ -150,6 +149,27 @@ export const TRANSLATIONS: Record<
       tireSpecLabel: string;
       tireSpecPlaceholder: string;
       tireWidthLabel: string;
+      tireOther: string;
+      tirePick: string;
+      tireRadial: string;
+      tireBias: string;
+      tireNominalNote: string;
+      frontTrackWidthLabel: string;
+      frontTireSpecLabel: string;
+      frontTireWidthLabel: string;
+      rearAxle: string;
+      frontAxle: string;
+      minClearanceLabel: string;
+      frontMissing: string;
+      frontMissingBadge: string;
+      hypothesisTractor: string;
+      hypothesisSelf: string;
+      axle: string;
+      bothAxles: string;
+      overlapsBy: string;
+      groupCrop: string;
+      groupMachine: string;
+      groupId: string;
       tireClearanceTitle: string;
       hypothesisLabel: string;
       hypothesisText: string;
@@ -408,7 +428,6 @@ export const TRANSLATIONS: Record<
       aboutFamily: string;
       aboutPurpose: string;
       aboutOfflineNotice: string;
-      aboutBullets: string[];
       conceptsTitle: string;
       howCalculatedTitle: string;
       goldenTestsTitle: string;
@@ -617,13 +636,12 @@ export const TRANSLATIONS: Record<
       droneTankCapacity: 'Capacidade do tanque do drone',
     },
     context: {
-      panelTitle: 'Cultura e equipamento, especificações do usuário',
+      panelTitle: 'Cultura e equipamento',
       panelHint: 'Contexto compartilhado (sem indicação de produto ou dose)',
       cropLabel: 'Cultura',
       customCropLabel: 'Cultura informada pelo usuário',
       customCropPlaceholder: 'Ex.: Sorgo, Girassol...',
       cropRowSpacingLabel: 'Espaçamento entre linhas da cultura',
-      cropRowSpacingHint: '≠ espaçamento entre bicos',
       boomHeightLabel: 'Altura da barra sobre o alvo',
       plantHeightLabel: 'Altura da planta',
       fieldPlotLabel: 'Talhão / identificação (opcional)',
@@ -639,10 +657,31 @@ export const TRANSLATIONS: Record<
       tireSpecLabel: 'Pneu',
       tireSpecPlaceholder: 'Ex.: 380/90 R46',
       tireWidthLabel: 'Largura do pneu / roda',
-      tireClearanceTitle: 'Folga pneu × linha da cultura (análise geométrica)',
+      tireOther: 'Outra medida (digitar)',
+      tirePick: 'Escolha a medida',
+      tireRadial: 'Radial',
+      tireBias: 'Diagonal',
+      tireNominalNote: 'Largura pela medida do pneu é nominal: confira com trena.',
+      frontTrackWidthLabel: 'Bitola dianteira',
+      frontTireSpecLabel: 'Pneu dianteiro',
+      frontTireWidthLabel: 'Largura do pneu dianteiro',
+      rearAxle: 'Eixo traseiro',
+      frontAxle: 'Eixo dianteiro',
+      minClearanceLabel: 'Folga mínima',
+      frontMissing: 'Não avaliado: preencha {campos}.',
+      frontMissingBadge: 'Falta o eixo dianteiro',
+      hypothesisTractor: 'O dianteiro é avaliado nessa mesma posição.',
+      hypothesisSelf: 'Pneus dianteiros e traseiros iguais, na mesma bitola.',
+      axle: 'Eixo',
+      bothAxles: 'Dianteiro e traseiro',
+      overlapsBy: 'sobrepõe {cm} cm',
+      groupCrop: 'Cultura e alvo',
+      groupMachine: 'Máquina e pneus',
+      groupId: 'Identificação para o relatório (opcional)',
+      tireClearanceTitle: 'Folga dos pneus na entrelinha',
       hypothesisLabel: 'Hipótese adotada',
       hypothesisText:
-        'máquina deslocada para igualar a folga das duas rodas.',
+        'máquina deslocada para igualar a folga das duas rodas traseiras.',
       hypothesisMultipleNote:
         'Bitola múltipla do espaçamento: as duas rodas centram juntas na entrelinha.',
       leftMinClearanceLabel: 'Folga mín. real (roda esq.)',
@@ -1236,11 +1275,6 @@ export const TRANSLATIONS: Record<
       aboutPurpose:
         'O PulverizaCalc apoia engenheiros agrônomos, técnicos e operadores na calibração de barras, verificação de regulagem e desgaste de bicos, preparo de calda, psicrometria com altitude e planejamento logístico.',
       aboutOfflineNotice: 'Funciona offline; nenhum dado sai do navegador.',
-      aboutBullets: [
-        'Cálculos determinísticos locais e testes dourados executados automaticamente.',
-        'Validação estrita por idioma (vírgula em PT-BR, ponto em EN) com códigos de erro E001-E005.',
-        'Persistência local versionada (schema_version) em localStorage.',
-      ],
       conceptsTitle: 'Conceitos Técnicos, ',
       howCalculatedTitle: 'Detalhamento dos Cálculos, ',
       goldenTestsTitle: 'Testes Dourados de Verificação',
@@ -1455,13 +1489,12 @@ export const TRANSLATIONS: Record<
       droneTankCapacity: 'Drone tank capacity',
     },
     context: {
-      panelTitle: 'Crop & equipment, user specifications',
+      panelTitle: 'Crop and equipment',
       panelHint: 'Shared context (no product or dose indication)',
       cropLabel: 'Crop',
       customCropLabel: 'User-entered crop',
       customCropPlaceholder: 'e.g. Sorghum, Sunflower...',
       cropRowSpacingLabel: 'Crop row spacing',
-      cropRowSpacingHint: '≠ nozzle spacing',
       boomHeightLabel: 'Boom height above target',
       plantHeightLabel: 'Plant height',
       fieldPlotLabel: 'Field / plot ID (optional)',
@@ -1477,10 +1510,31 @@ export const TRANSLATIONS: Record<
       tireSpecLabel: 'Tire',
       tireSpecPlaceholder: 'e.g. 380/90 R46',
       tireWidthLabel: 'Tire / wheel width',
-      tireClearanceTitle: 'Tire-to-row clearance (geometric analysis)',
+      tireOther: 'Other size (type it)',
+      tirePick: 'Pick the size',
+      tireRadial: 'Radial',
+      tireBias: 'Bias ply',
+      tireNominalNote: 'Width from the tire size is nominal: check with a tape.',
+      frontTrackWidthLabel: 'Front track width',
+      frontTireSpecLabel: 'Front tire',
+      frontTireWidthLabel: 'Front tire width',
+      rearAxle: 'Rear axle',
+      frontAxle: 'Front axle',
+      minClearanceLabel: 'Min. clearance',
+      frontMissing: 'Not evaluated: fill in {campos}.',
+      frontMissingBadge: 'Front axle missing',
+      hypothesisTractor: 'The front axle is evaluated in that same position.',
+      hypothesisSelf: 'Front and rear tires are equal, on the same track width.',
+      axle: 'Axle',
+      bothAxles: 'Front and rear',
+      overlapsBy: 'overlaps {cm} cm',
+      groupCrop: 'Crop and target',
+      groupMachine: 'Machine and tires',
+      groupId: 'Identification for the report (optional)',
+      tireClearanceTitle: 'Tire clearance between rows',
       hypothesisLabel: 'Adopted hypothesis',
       hypothesisText:
-        'machine shifted sideways so both wheels have equal clearance.',
+        'machine shifted sideways so both rear wheels have equal clearance.',
       hypothesisMultipleNote:
         'Track width is a multiple of row spacing: both wheels center together.',
       leftMinClearanceLabel: 'Actual min. clear. (left wheel)',
@@ -2072,11 +2126,6 @@ export const TRANSLATIONS: Record<
       aboutPurpose:
         'PulverizaCalc supports agronomists, technicians, and operators with boom calibration, nozzle regulation vs. wear checks, tank dilution, altitude psychrometry, and operational logistics.',
       aboutOfflineNotice: 'Works offline; no data leaves the browser.',
-      aboutBullets: [
-        'Local deterministic calculations with automatic golden-test verification.',
-        'Strict per-language numeric parsing (comma in PT-BR, dot in EN) with E001-E005 error codes.',
-        'Versioned local browser persistence (schema_version) via localStorage.',
-      ],
       conceptsTitle: 'Technical Concepts, ',
       howCalculatedTitle: 'Calculation Breakdown, ',
       goldenTestsTitle: 'Golden Verification Tests',

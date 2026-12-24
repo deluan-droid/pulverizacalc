@@ -1,6 +1,6 @@
 import React from 'react';
 import { computeNozzlePositions } from './EquipmentModels';
-import { computeCropRowPositions, hashUnit } from './SvgPrimitives';
+import { computeCropRowPositions, type EixoPx, hashUnit, linhasSobPneus } from './SvgPrimitives';
 
 const ISO_GREENS = ['#2E7D32', '#388E3C', '#43A047', '#4CAF50', '#558B2F'] as const;
 
@@ -378,7 +378,8 @@ const IsoCropField: React.FC<{
   halfTrackPx: number;
   tireWidthPx?: number;
   hasCrushingRisk?: boolean;
-}> = ({ cx, cy, rowStepPx, plantHeightPx, halfTrackPx, tireWidthPx, hasCrushingRisk }) => {
+  frontAxle?: EixoPx | null;
+}> = ({ cx, cy, rowStepPx, plantHeightPx, halfTrackPx, tireWidthPx, hasCrushingRisk, frontAxle }) => {
   const p = (x: number, y: number, z: number) => isoProject(cx, cy, x, y, z);
   const groundQuad = [p(-165, -75, 0), p(165, -75, 0), p(165, 75, 0), p(-165, 75, 0)];
   const rowXs = computeCropRowPositions(-138, 138, rowStepPx, 0, halfTrackPx);
@@ -387,24 +388,11 @@ const IsoCropField: React.FC<{
   const maxSpan = Math.max(5.0, Math.min(10.5, rowStepPx * 0.35));
   const halfTw = tireWidthPx != null ? Math.max(2.0, tireWidthPx / 2) : 0;
 
-  const overlappedIsoRows = new Set<number>();
-  if (hasCrushingRisk && tireWidthPx != null) {
-    rowXs.forEach((rx) => {
-      if (Math.abs(rx - halfTrackPx) <= halfTw + 0.6 || Math.abs(rx + halfTrackPx) <= halfTw + 0.6) {
-        overlappedIsoRows.add(rx);
-      }
-    });
-    if (overlappedIsoRows.size === 0 && rowXs.length > 0) {
-      let bestL = rowXs[0];
-      let bestR = rowXs[0];
-      rowXs.forEach((rx) => {
-        if (Math.abs(rx + halfTrackPx) < Math.abs(bestL + halfTrackPx)) bestL = rx;
-        if (Math.abs(rx - halfTrackPx) < Math.abs(bestR - halfTrackPx)) bestR = rx;
-      });
-      overlappedIsoRows.add(bestL);
-      overlappedIsoRows.add(bestR);
-    }
-  }
+  const eixos: EixoPx[] = [
+    ...(tireWidthPx != null ? [{ half: halfTrackPx, width: halfTw * 2, risk: Boolean(hasCrushingRisk) }] : []),
+    ...(frontAxle ? [frontAxle] : []),
+  ];
+  const overlappedIsoRows = linhasSobPneus(rowXs, 0, eixos);
 
   return (
     <g>
@@ -412,27 +400,22 @@ const IsoCropField: React.FC<{
       <polygon points={pts(groundQuad)} fill="#EAE3D4" fillOpacity={0.78} stroke="#CFC4AE" strokeWidth={0.85} />
 
       {/* Wheel travel compacted soil lanes (pegada dos pneus na entrelinha) */}
-      {tireWidthPx != null && (
-        <>
-          {[-halfTrackPx, halfTrackPx].map((wx, wIdx) => {
-            const lane = [
-              p(wx - halfTw, -75, 0),
-              p(wx + halfTw, -75, 0),
-              p(wx + halfTw, 75, 0),
-              p(wx - halfTw, 75, 0),
-            ];
-            return (
-              <polygon
-                key={`iso-wheel-lane-${wIdx}`}
-                points={pts(lane)}
-                fill={hasCrushingRisk ? '#DC2626' : '#D1C3AB'}
-                fillOpacity={hasCrushingRisk ? 0.28 : 0.7}
-                stroke={hasCrushingRisk ? '#DC2626' : '#B8A78F'}
-                strokeWidth={hasCrushingRisk ? 0.9 : 0.6}
-              />
-            );
-          })}
-        </>
+      {eixos.map((e, eIdx) =>
+        [-e.half, e.half].map((wx) => (
+          <polygon
+            key={`iso-wheel-lane-${eIdx}-${wx}`}
+            points={pts([
+              p(wx - e.width / 2, -75, 0),
+              p(wx + e.width / 2, -75, 0),
+              p(wx + e.width / 2, 75, 0),
+              p(wx - e.width / 2, 75, 0),
+            ])}
+            fill={e.risk ? '#DC2626' : '#D1C3AB'}
+            fillOpacity={e.risk ? 0.28 : 0.7}
+            stroke={e.risk ? '#DC2626' : '#B8A78F'}
+            strokeWidth={e.risk ? 0.9 : 0.6}
+          />
+        ))
       )}
 
       {/* Planting furrow lines & individual 3D multi-leaf botanical plants */}
@@ -953,6 +936,7 @@ export const MountedTractorIsometric: React.FC<{
   fanHalfWidth: number;
   tireWidthPx?: number;
   hasCrushingRisk?: boolean;
+  frontAxle?: EixoPx | null;
 }> = ({
   cx,
   cyGround,
@@ -965,12 +949,13 @@ export const MountedTractorIsometric: React.FC<{
   fanHalfWidth,
   tireWidthPx,
   hasCrushingRisk,
+  frontAxle,
 }) => {
   const p = (x: number, y: number, z: number) => isoProject(cx, cyGround, x, y, z);
   const ht = halfTrackPx;
   const isoRearW = Math.max(4.5, Math.min(33, tireWidthPx ?? 12));
-  const isoFrontW = Math.max(3.5, Math.min(20, Math.round(isoRearW * 0.65)));
-  const frontHt = Math.max(14, ht * 0.85);
+  const isoFrontW = frontAxle?.width ?? Math.max(3.5, Math.min(20, Math.round(isoRearW * 0.65)));
+  const frontHt = frontAxle?.half ?? Math.max(14, ht * 0.85);
 
   return (
     <g>
@@ -982,13 +967,14 @@ export const MountedTractorIsometric: React.FC<{
         halfTrackPx={ht}
         tireWidthPx={tireWidthPx}
         hasCrushingRisk={hasCrushingRisk}
+        frontAxle={frontAxle}
       />
       {/* Soft contact shadow beneath tractor & implement */}
       <ellipse cx={p(0, -4, 0)[0]} cy={p(0, -4, 0)[1] + 2} rx={ht + 22} ry={17} fill="url(#pcSoftShadow)" />
 
       {/* Left tractor wheels (far side) with curved rear fender */}
       <IsoWheel cx={cx} cy={cyGround} wxCenter={-ht} wyCenter={-15} radius={18.5} width={isoRearW} rimRadius={11} fenderGreen fenderWide highlightOverlap={Boolean(hasCrushingRisk)} />
-      <IsoWheel cx={cx} cy={cyGround} wxCenter={-frontHt} wyCenter={27} radius={11.5} width={isoFrontW} rimRadius={6.5} />
+      <IsoWheel cx={cx} cy={cyGround} wxCenter={-frontHt} wyCenter={27} radius={11.5} width={isoFrontW} rimRadius={6.5} highlightOverlap={Boolean(frontAxle?.risk)} />
 
       {/* Rear Boom on implement lift mast */}
       <IsoBoomAssembly
@@ -1229,7 +1215,7 @@ export const MountedTractorIsometric: React.FC<{
 
       {/* Right foreground wide tractor drive wheel with wide curved green fender + small steered front wheel */}
       <IsoWheel cx={cx} cy={cyGround} wxCenter={ht} wyCenter={-15} radius={18.5} width={isoRearW} rimRadius={11} fenderGreen fenderWide highlightOverlap={Boolean(hasCrushingRisk)} />
-      <IsoWheel cx={cx} cy={cyGround} wxCenter={frontHt} wyCenter={27} radius={11.5} width={isoFrontW} rimRadius={6.5} />
+      <IsoWheel cx={cx} cy={cyGround} wxCenter={frontHt} wyCenter={27} radius={11.5} width={isoFrontW} rimRadius={6.5} highlightOverlap={Boolean(frontAxle?.risk)} />
     </g>
   );
 };

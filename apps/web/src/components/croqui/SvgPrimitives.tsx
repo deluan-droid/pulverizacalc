@@ -492,6 +492,27 @@ export const SingleCropPlant: React.FC<{
   );
 };
 
+/** Um eixo em pixels: meia bitola, largura do pneu e se pega a linha da cultura (vem do motor). */
+export interface EixoPx {
+  half: number;
+  width: number;
+  risk: boolean;
+}
+
+/** Linhas da cultura sob os pneus dos eixos com sobreposição: posição da linha -> largura do pneu. */
+export function linhasSobPneus(rows: number[], cx: number, eixos: (EixoPx | null | undefined)[]): Map<number, number> {
+  const linhas = new Map<number, number>();
+  for (const e of eixos) {
+    if (!e?.risk || rows.length === 0) continue;
+    for (const wx of [cx - e.half, cx + e.half]) {
+      const sob = rows.filter((r) => Math.abs(r - wx) <= e.width / 2 + 0.6);
+      if (sob.length === 0) sob.push(rows.reduce((m, r) => (Math.abs(r - wx) < Math.abs(m - wx) ? r : m)));
+      for (const r of sob) linhas.set(r, Math.max(e.width, linhas.get(r) ?? 0));
+    }
+  }
+  return linhas;
+}
+
 export const CropCanopyRow: React.FC<{
   ySoil: number;
   xStart?: number;
@@ -502,6 +523,7 @@ export const CropCanopyRow: React.FC<{
   alignTrackHalf?: number;
   tireWidthPx?: number;
   hasCrushingRisk?: boolean;
+  frontAxle?: EixoPx | null;
 }> = ({
   ySoil,
   xStart = 18,
@@ -512,33 +534,17 @@ export const CropCanopyRow: React.FC<{
   alignTrackHalf,
   tireWidthPx,
   hasCrushingRisk = false,
+  frontAxle,
 }) => {
   const plants = computeCropRowPositions(xStart, xEnd, step, cx, alignTrackHalf);
   const maxHalfW = Math.max(3.6, Math.min(11, step * 0.31));
   const tw = Math.max(4.5, Math.min(36, tireWidthPx ?? 12));
   const halfTw = tw / 2;
 
-  const overlappedRowSet = new Set<number>();
-  if (hasCrushingRisk && cx !== undefined && alignTrackHalf !== undefined && alignTrackHalf > 0) {
-    plants.forEach((px) => {
-      const dLeft = Math.abs(px - (cx - alignTrackHalf));
-      const dRight = Math.abs(px - (cx + alignTrackHalf));
-      if (dLeft <= halfTw + 0.6 || dRight <= halfTw + 0.6) {
-        overlappedRowSet.add(px);
-      }
-    });
-    if (overlappedRowSet.size === 0 && plants.length > 0) {
-      let bestL = plants[0];
-      let bestR = plants[0];
-      plants.forEach((px) => {
-        if (Math.abs(px - (cx - alignTrackHalf)) < Math.abs(bestL - (cx - alignTrackHalf))) bestL = px;
-        if (Math.abs(px - (cx + alignTrackHalf)) < Math.abs(bestR - (cx + alignTrackHalf))) bestR = px;
-      });
-      overlappedRowSet.add(bestL);
-      overlappedRowSet.add(bestR);
-    }
-  }
-  const isWheelOverlap = (px: number) => overlappedRowSet.has(px);
+  const overlappedRows =
+    cx !== undefined && alignTrackHalf !== undefined && alignTrackHalf > 0
+      ? linhasSobPneus(plants, cx, [{ half: alignTrackHalf, width: tw, risk: hasCrushingRisk }, frontAxle])
+      : new Map<number, number>();
 
   return (
     <g>
@@ -651,13 +657,14 @@ export const CropCanopyRow: React.FC<{
       ))}
       {/* Translucent red overlap highlighting on affected crop rows */}
       {plants.map((px) => {
-        if (!isWheelOverlap(px)) return null;
+        const larguraPneu = overlappedRows.get(px);
+        if (larguraPneu === undefined) return null;
         return (
           <g key={`overlap-band-${px}`}>
             <rect
-              x={px - Math.max(5.5, halfTw * 0.72)}
+              x={px - Math.max(5.5, larguraPneu * 0.36)}
               y={ySoil - height - 3.5}
-              width={Math.max(11, halfTw * 1.44)}
+              width={Math.max(11, larguraPneu * 0.72)}
               height={height + 5.5}
               rx={1.5}
               fill="#DC2626"
@@ -1246,6 +1253,7 @@ export const SprayerTopView: React.FC<{
   equipmentType?: 'selfPropelled' | 'mountedTractor';
   tireWidthPx?: number;
   hasCrushingRisk?: boolean;
+  frontAxle?: EixoPx | null;
 }> = ({
   cx,
   yFront,
@@ -1257,11 +1265,13 @@ export const SprayerTopView: React.FC<{
   equipmentType = 'selfPropelled',
   tireWidthPx,
   hasCrushingRisk,
+  frontAxle,
 }) => {
   const isTractor = equipmentType === 'mountedTractor';
   const rearTireW = Math.max(5, Math.min(36, tireWidthPx ?? (isTractor ? 18 : 11.5)));
+  // Sem os dados do eixo dianteiro, o pneu da frente é só ilustrativo e nunca fica vermelho.
   const frontTireW = isTractor
-    ? Math.max(4.5, Math.min(22, Math.round(rearTireW * 0.72)))
+    ? frontAxle?.width ?? Math.max(4.5, Math.min(22, Math.round(rearTireW * 0.72)))
     : rearTireW;
   const yFrontAxle = yFront + 22;
   const yRearAxle = yFront + 68;
@@ -1286,7 +1296,8 @@ export const SprayerTopView: React.FC<{
   }
   const topFanHalf = Math.min(Math.max(2.2, step * 0.45), 7.5);
 
-  const frontHalfTrack = isTractor ? Math.max(16, halfTrack * 0.85) : halfTrack;
+  const frontHalfTrack = isTractor ? frontAxle?.half ?? Math.max(16, halfTrack * 0.85) : halfTrack;
+  const frontRisk = isTractor ? Boolean(frontAxle?.risk) : Boolean(hasCrushingRisk);
 
   return (
     <g>
@@ -1363,45 +1374,48 @@ export const SprayerTopView: React.FC<{
         </g>
       ))}
 
-      {/* Translucent red overlap highlighting on affected crop rows in top view (ONLY when hasCrushingRisk) */}
-      {Boolean(hasCrushingRisk) &&
-        (() => {
-          const matched = rowXs.filter(
-            (rx) =>
-              Math.abs(rx - (cx - halfTrack)) <= rearTireW / 2 + 0.6 ||
-              Math.abs(rx - (cx + halfTrack)) <= rearTireW / 2 + 0.6
-          );
-          const toHighlight = new Set<number>(matched);
-          if (toHighlight.size === 0 && rowXs.length > 0) {
-            let bestL = rowXs[0];
-            let bestR = rowXs[0];
-            rowXs.forEach((rx) => {
-              if (Math.abs(rx - (cx - halfTrack)) < Math.abs(bestL - (cx - halfTrack))) bestL = rx;
-              if (Math.abs(rx - (cx + halfTrack)) < Math.abs(bestR - (cx + halfTrack))) bestR = rx;
-            });
-            toHighlight.add(bestL);
-            toHighlight.add(bestR);
-          }
-          return Array.from(toHighlight).map((rx) => (
-            <g key={`top-overlap-row-${rx}`}>
-              <rect
-                x={rx - Math.max(6, rearTireW * 0.52)}
-                y={34}
-                width={Math.max(12, rearTireW * 1.04)}
-                height={yBottom - 34}
-                fill="#DC2626"
-                fillOpacity={0.22}
-                stroke="#DC2626"
-                strokeWidth={1.1}
-                strokeDasharray="4 2"
-              />
-              <rect x={rx - 24} y={200} width={48} height={10.5} rx={1.5} fill="#DC2626" />
-              <text x={rx} y={207.2} textAnchor="middle" fontSize="5.2" fontWeight="700" fill="#FFFFFF">
-                ⚠ AMASSAMENTO
-              </text>
-            </g>
-          ));
-        })()}
+      {/* Faixa do eixo dianteiro do trator, quando informado */}
+      {isTractor && frontAxle &&
+        [cx - frontAxle.half, cx + frontAxle.half].map((wx) => (
+          <rect
+            key={`front-lane-${wx}`}
+            x={wx - frontAxle.width / 2}
+            y={34}
+            width={frontAxle.width}
+            height={yBottom - 34}
+            fill={frontAxle.risk ? '#DC2626' : '#CFC4AE'}
+            fillOpacity={frontAxle.risk ? 0.16 : 0.35}
+            stroke={frontAxle.risk ? '#DC2626' : '#B8AC96'}
+            strokeWidth={0.6}
+            strokeDasharray="3 2"
+          />
+        ))}
+
+      {/* Linhas da cultura sob os pneus (só com sobreposição) */}
+      {Array.from(
+        linhasSobPneus(rowXs, cx, [
+          { half: halfTrack, width: rearTireW, risk: Boolean(hasCrushingRisk) },
+          isTractor ? frontAxle : null,
+        ])
+      ).map(([rx, w]) => (
+        <g key={`top-overlap-row-${rx}`}>
+          <rect
+            x={rx - Math.max(6, w * 0.52)}
+            y={34}
+            width={Math.max(12, w * 1.04)}
+            height={yBottom - 34}
+            fill="#DC2626"
+            fillOpacity={0.22}
+            stroke="#DC2626"
+            strokeWidth={1.1}
+            strokeDasharray="4 2"
+          />
+          <rect x={rx - 6} y={200} width={12} height={10.5} rx={1.5} fill="#DC2626" />
+          <text x={rx} y={207.6} textAnchor="middle" fontSize="6.5" fontWeight="700" fill="#FFFFFF">
+            ⚠
+          </text>
+        </g>
+      ))}
 
       {/* Individual per-nozzle translucent spray plumes (NO continuous green rectangle!) */}
       {nozzleXs.map((nx, i) => (
@@ -1463,7 +1477,7 @@ export const SprayerTopView: React.FC<{
                 strokeWidth={1.05}
               />
             ))}
-            {!isTractor && Boolean(hasCrushingRisk) && (
+            {frontRisk && (
               <path
                 d={wheelPath}
                 fill="#DC2626"

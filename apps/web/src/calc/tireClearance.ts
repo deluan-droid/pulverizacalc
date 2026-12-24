@@ -15,16 +15,24 @@ export function calcTireRowClearance(input: TireClearanceInput): TireClearanceCa
       rowSpacingM: finito(input.rowSpacingM),
       trackWidthM: finito(input.trackWidthM),
       tireWidthM: finito(input.tireWidthM),
+      rowPhaseOffsetM: input.rowPhaseOffsetM,
     }),
     'folgaPneu'
   );
 }
 
-export type CampoFolgaPneu = 'cropRowSpacing' | 'trackWidth' | 'tireWidth';
+export type CampoFolgaPneu = 'cropRowSpacing' | 'trackWidth' | 'tireWidth' | 'frontTrackWidth' | 'frontTireWidth';
 
 /** Folga calculada, ou bloqueada com a lista dos campos que faltam (nunca com valor padrão). */
 export type FolgaPneu =
-  | { ok: true; resultado: TireClearanceCalcResult }
+  | {
+      ok: true;
+      /** Eixo traseiro (ou os dois eixos, no autopropelido: mesma bitola e mesmo pneu). */
+      resultado: TireClearanceCalcResult;
+      /** Eixo dianteiro do trator; null no autopropelido ou quando faltam dados. */
+      dianteiro: TireClearanceCalcResult | null;
+      faltamDianteiro: CampoFolgaPneu[];
+    }
   | { ok: false; faltam: CampoFolgaPneu[] };
 
 /** Única porta de entrada da folga pneu x linha: tela, croqui e relatório leem o mesmo resultado. */
@@ -32,6 +40,8 @@ export function folgaPneu(e: {
   rowSpacingM: number | null;
   trackWidthM: number | null;
   tireWidthM: number | null;
+  /** Só no trator: eixo dianteiro com bitola e pneu próprios. */
+  dianteiro?: { trackWidthM: number | null; tireWidthM: number | null };
 }): FolgaPneu {
   const faltam: CampoFolgaPneu[] = [];
   if (e.rowSpacingM === null) faltam.push('cropRowSpacing');
@@ -40,8 +50,16 @@ export function folgaPneu(e: {
   if (faltam.length > 0 || e.rowSpacingM === null || e.trackWidthM === null || e.tireWidthM === null) {
     return { ok: false, faltam };
   }
-  return {
-    ok: true,
-    resultado: calcTireRowClearance({ rowSpacingM: e.rowSpacingM, trackWidthM: e.trackWidthM, tireWidthM: e.tireWidthM }),
-  };
+  const resultado = calcTireRowClearance({ rowSpacingM: e.rowSpacingM, trackWidthM: e.trackWidthM, tireWidthM: e.tireWidthM });
+  const faltamDianteiro: CampoFolgaPneu[] = [];
+  let dianteiro: TireClearanceCalcResult | null = null;
+  if (e.dianteiro) {
+    const { trackWidthM, tireWidthM } = e.dianteiro;
+    if (trackWidthM === null) faltamDianteiro.push('frontTrackWidth');
+    if (tireWidthM === null) faltamDianteiro.push('frontTireWidth');
+    if (trackWidthM !== null && tireWidthM !== null) {
+      dianteiro = calcTireRowClearance({ rowSpacingM: e.rowSpacingM, trackWidthM, tireWidthM, rowPhaseOffsetM: resultado.rowPhaseOffsetM });
+    }
+  }
+  return { ok: true, resultado, dianteiro, faltamDianteiro };
 }
