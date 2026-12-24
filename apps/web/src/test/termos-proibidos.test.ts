@@ -11,7 +11,12 @@ import { describe, expect, it } from 'vitest';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-export const TERMOS = ['ideal', 'recomend', 'liberado', 'aprovado', 'seguro para', 'recommend', 'approved', 'safe to', '—', '–'];
+export const TERMOS = [
+  'ideal', 'recomend', 'liberado', 'aprovado', 'seguro para', 'recommend', 'approved', 'safe to', '—', '–',
+  // Fase 4: sempre errados em texto de tela, sem falso positivo na base atual.
+  'liberada', 'aprovada', 'pode aplicar', 'pode pulverizar', 'pode ser aplicado', 'apto para', 'apta para', 'ótim', 'optimal', 'perfeit',
+  'favorável', 'favoravel', 'favorable', 'condições boas', 'good conditions', 'good to spray', 'ok to spray', 'can spray', 'luz verde', 'green light',
+];
 
 /** Exceções por arquivo (relativo a src/) e motivo. Vazio de propósito. */
 export const EXCECOES: Record<string, string> = {};

@@ -112,7 +112,7 @@ export const FAMILIAS_BICOS: FamiliaBico[] = [
     id: 'lequeInducaoAr',
     nomePt: 'Leque plano com indução de ar',
     nomeEn: 'Air-induction flat fan',
-    exemplos: 'AIXR (1-6 bar, ótimo 3-4); TTI (1-7 bar); Magnojet AD-IA / MUG / ST-IA',
+    exemplos: 'AIXR (1-6 bar, faixa citada 3-4); TTI (1-7 bar); Magnojet AD-IA / MUG / ST-IA',
     angulos: '110° / 140°',
     pressaoMinBar: 1.0,
     pressaoMaxBar: 7.0,

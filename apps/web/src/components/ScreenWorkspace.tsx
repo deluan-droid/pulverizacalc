@@ -1086,8 +1086,8 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                   label={
                     res.overallLevel === 'verde'
                       ? lang === 'pt'
-                        ? 'Condições físicas dentro das faixas de referência'
-                        : 'Physical parameters within reference bands'
+                        ? 'Condições físicas dentro dos limites informados'
+                        : 'Physical parameters within the limits entered'
                       : res.overallLevel === 'amarelo'
                         ? lang === 'pt'
                           ? 'Atenção: parâmetros físicos limítrofes'
@@ -2926,6 +2926,7 @@ value={inputs.customPaperType}
                     />
                   )}
 
+                  <p className="text-[10px] text-[#6E6E7A]">{t.uniformityInputs.userMeasuredNotice}</p>
                   <PaperPhotoReader lang={lang} limiares={limiares} samples={inputs.dropletSamples} onChangeSample={onChangeSample} />
 
                   <div className="flex items-center justify-between gap-2">

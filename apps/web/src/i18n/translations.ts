@@ -564,7 +564,7 @@ export const TRANSLATIONS: Record<
         'Simulação: não substitui o receituário agronômico, a bula do produto nem a orientação do Responsável Técnico (RT). Confira dose registrada, EPI e condições no momento da aplicação.',
     },
     status: {
-      ready: 'Pronto',
+      ready: 'Sem erro de campo',
       screenLabel: 'Tela',
       languageLabel: 'Idioma',
       stateLabel: 'Estado',
@@ -749,7 +749,7 @@ export const TRANSLATIONS: Record<
         ],
         concepts: [
           {
-            term: 'Capacidade operacional teórica (ha/h)',
+            term: 'Capacidade operacional máxima teórica (ha/h)',
             definition:
               'Rendimento contínuo calculado apenas com velocidade e largura da barra, sem perdas de manobra.',
           },
@@ -925,7 +925,7 @@ export const TRANSLATIONS: Record<
       droneSprayer: {
         title: 'Drone Pulverizador (RPA Agrícola)',
         subtitle:
-          'Dimensionamento de vazão requerida, autonomia por tanque e capacidade teórica em aplicações com drone.',
+          'Dimensionamento de vazão requerida, autonomia por tanque e capacidade máxima teórica em aplicações com drone.',
         croquiTitle:
           'Croqui esquemático, Aeronave RPA, downwash, leques e faixa efetiva',
         formulaRef:
@@ -933,7 +933,7 @@ export const TRANSLATIONS: Record<
         observations: [
           'A operação com drone pulverizador (RPA) exige bula/registro compatível com aplicação aérea/RPA, receituário agronômico, piloto habilitado e cumprimento das normas do MAPA, ANAC e DECEA.',
           'A largura da faixa efetiva depende da altura de voo, do espectro de gotas, do downwash dos rotores e do vento cruzado; valide a uniformidade em campo com papéis hidrossensíveis.',
-          'A capacidade operacional teórica não inclui o tempo de pouso, troca de baterias, reabastecimento de calda e deslocamento até a cabeceira.',
+          'A capacidade operacional máxima teórica não inclui o tempo de pouso, troca de baterias, reabastecimento de calda e deslocamento até a cabeceira.',
         ],
         concepts: [
           {
@@ -944,7 +944,7 @@ export const TRANSLATIONS: Record<
           {
             term: 'Downwash',
             definition:
-              'Fluxo de ar descendente gerado pelas hélices que direciona as gotas para o dossel da cultura e reduz a deriva lateral quando em velocidade adequada.',
+              'Fluxo de ar descendente gerado pelas hélices que direciona as gotas para o dossel da cultura e reduz a deriva lateral quando a velocidade está dentro do indicado pelo fabricante.',
           },
           {
             term: 'Vazão total requerida (L/min)',
@@ -969,7 +969,7 @@ export const TRANSLATIONS: Record<
         speedKmh: 'Velocidade de deslocamento',
         speedMs: 'Velocidade em m/s',
         effectiveCapacity: 'Capacidade operacional efetiva (Ce)',
-        theoreticalCapacity: 'Capacidade teórica (100%)',
+        theoreticalCapacity: 'Capacidade máxima teórica (100%)',
         timePerHa: 'Tempo por hectare',
         areaIn8h: 'Área estimada em jornada de 8 h',
         warnHighSpeed:
@@ -1030,12 +1030,12 @@ export const TRANSLATIONS: Record<
         referenceBandsSummary:
           'Referências usuais: ΔT 2-8 °C · UR ≥ 55% · Vento 3-10 km/h',
         neutralWithin:
-          'Parâmetros dentro das faixas de referência, a decisão de aplicar cabe ao responsável técnico e ao receituário.',
+          'Parâmetros dentro dos limites informados. Isto não autoriza a aplicação: a decisão cabe ao responsável técnico, à bula e ao receituário.',
         neutralOutside:
-          'Parâmetros fora das faixas de referência, a decisão de aplicar cabe ao responsável técnico e ao receituário.',
+          'Parâmetros fora dos limites informados. A decisão de aplicar cabe ao responsável técnico, à bula e ao receituário.',
         reasons: {
           allWithinBand:
-            'Delta T (2-8 °C), umidade relativa (≥ 55%) e vento (3-10 km/h) encontram-se nas faixas usuais de referência.',
+            'Delta T, umidade relativa e vento estão dentro dos limites informados (padrão do app: Delta T 2-8 °C, umidade ≥ 55%, vento 3-10 km/h; editáveis em Configurações).',
           deltaTLow:
             'Delta T < 2 °C: risco elevado de inversão térmica e permanência de gotas finas em suspensão.',
           deltaTHighSevere:
@@ -1072,9 +1072,9 @@ export const TRANSLATIONS: Record<
         totalRequiredFlow: 'Vazão total requerida (bomba / bicos)',
         areaPerTank: 'Área por tanque',
         sprayTimePerTank: 'Tempo de pulverização por tanque',
-        theoreticalCapacity: 'Capacidade operacional teórica',
+        theoreticalCapacity: 'Capacidade operacional máxima teórica',
         neutralNotice:
-          'Parâmetros teóricos de referência, a operação com drone (RPA) deve seguir o receituário agronômico, a bula, as normas MAPA/ANAC/DECEA e a avaliação do Responsável Técnico (RT).',
+          'Parâmetros de referência, a operação com drone (RPA) deve seguir o receituário agronômico, a bula, as normas MAPA/ANAC/DECEA e a avaliação do Responsável Técnico (RT).',
         warnLowVolume:
           'Volume-alvo abaixo de {v} L/ha (baixo/ultrabaixo volume): exige controle rigoroso do espectro de gotas, umidade relativa e adjuvantes antievaporantes.',
         warnHighSpeed:
@@ -1151,7 +1151,7 @@ export const TRANSLATIONS: Record<
     photoReader: {
       title: 'Leitura de cartão por foto',
       intro: 'Envie a foto do papel hidrossensível seco, marque os 4 cantos do cartão e confira a leitura. É uma estimativa por imagem, em validação.',
-      openBtn: 'Ler cartão por foto',
+      openBtn: 'Ler cartão por foto (estimativa por imagem, em validação)',
       closeBtn: 'Fechar leitura por foto',
       chooseFile: 'Foto do cartão',
       resolutionReduced: 'Foto reduzida de {w0} x {h0} px para {w} x {h} px (máximo de 3000 px no lado maior). Resolução efetiva: {w} x {h} px.',
@@ -1285,7 +1285,7 @@ export const TRANSLATIONS: Record<
         productTypeLabel: 'Tipo de produto (densidade de gotas)',
         operatorLabel: 'Operador / Aplicador',
         rtLabel: 'Responsável Técnico (RT)',
-        rowPresetTag: 'Espaçamento padrão sugerido',
+        rowPresetTag: 'Espaçamento padrão do app (referência de literatura; confirmar no seu campo)',
       },
       calibrationTabs: {
         regular: '1. Regular',
@@ -1412,7 +1412,7 @@ export const TRANSLATIONS: Record<
         'Simulation: does not replace the agronomic prescription, product label, or Technical Advisor (RT) guidance. Verify registered dose, PPE, and field conditions at application time.',
     },
     status: {
-      ready: 'Ready',
+      ready: 'No field error',
       screenLabel: 'Screen',
       languageLabel: 'Language',
       stateLabel: 'Status',
@@ -1595,7 +1595,7 @@ export const TRANSLATIONS: Record<
         ],
         concepts: [
           {
-            term: 'Theoretical field capacity (ha/h)',
+            term: 'Maximum theoretical field capacity (ha/h)',
             definition:
               'Continuous coverage rate from speed and boom width assuming zero turning losses.',
           },
@@ -1770,7 +1770,7 @@ export const TRANSLATIONS: Record<
       droneSprayer: {
         title: 'Spray Drone (Agricultural RPA)',
         subtitle:
-          'Calculate required pump/nozzle flow, per-tank autonomy, and theoretical field capacity for drone spraying.',
+          'Calculate required pump/nozzle flow, per-tank autonomy, and maximum theoretical field capacity for drone spraying.',
         croquiTitle:
           'Schematic diagram, Agricultural RPA, downwash, spray fans, and effective swath',
         formulaRef:
@@ -1778,7 +1778,7 @@ export const TRANSLATIONS: Record<
         observations: [
           'Agricultural spray drone (RPA) operations require compatible label registration, an agronomic prescription, licensed piloting, and compliance with aviation/agricultural regulations and Technical Advisor (RT) guidance.',
           'Effective swath width depends on flight altitude, droplet spectrum, rotor downwash, and crosswind; always validate uniformity with water-sensitive cards.',
-          'Theoretical capacity excludes turnaround turns, battery swaps, tank refills, and ferry flights to the headland.',
+          'Maximum theoretical capacity excludes turnaround turns, battery swaps, tank refills, and ferry flights to the headland.',
         ],
         concepts: [
           {
@@ -1789,7 +1789,7 @@ export const TRANSLATIONS: Record<
           {
             term: 'Rotor downwash',
             definition:
-              'Downward airflow induced by the propellers that drives droplets into the crop canopy and mitigates off-target drift at proper speeds.',
+              'Downward airflow induced by the propellers that drives droplets into the crop canopy and mitigates off-target drift when speed is within the manufacturer indication.',
           },
           {
             term: 'Total required flow (L/min)',
@@ -1814,7 +1814,7 @@ export const TRANSLATIONS: Record<
         speedKmh: 'Ground speed',
         speedMs: 'Speed in m/s',
         effectiveCapacity: 'Effective field capacity (Ce)',
-        theoreticalCapacity: 'Theoretical capacity (100%)',
+        theoreticalCapacity: 'Maximum theoretical capacity (100%)',
         timePerHa: 'Time per hectare',
         areaIn8h: 'Estimated area in 8 h shift',
         warnHighSpeed:
@@ -1875,12 +1875,12 @@ export const TRANSLATIONS: Record<
         referenceBandsSummary:
           'Common references: ΔT 2-8 °C · RH ≥ 55% · Wind 3-10 km/h',
         neutralWithin:
-          'Parameters within reference ranges, the decision to spray rests with the technical advisor (RT) and prescription.',
+          'Parameters within the limits entered. This does not authorize the application: the decision rests with the technical advisor (RT), the label and the prescription.',
         neutralOutside:
-          'Parameters outside reference ranges, the decision to spray rests with the technical advisor (RT) and prescription.',
+          'Parameters outside the limits entered. The decision to spray rests with the technical advisor (RT), the label and the prescription.',
         reasons: {
           allWithinBand:
-            'Delta T (2-8 °C), relative humidity (≥ 55%), and wind (3-10 km/h) are within standard reference bands.',
+            'Delta T, relative humidity and wind are within the limits entered (app default: Delta T 2-8 °C, humidity ≥ 55%, wind 3-10 km/h; editable in Settings).',
           deltaTLow:
             'Delta T < 2 °C: high risk of thermal inversion and suspended fine-droplet drift.',
           deltaTHighSevere:
@@ -1916,9 +1916,9 @@ export const TRANSLATIONS: Record<
         totalRequiredFlow: 'Total required flow (pump / nozzles)',
         areaPerTank: 'Area per tank',
         sprayTimePerTank: 'Spraying time per tank',
-        theoreticalCapacity: 'Theoretical operational capacity',
+        theoreticalCapacity: 'Maximum theoretical operational capacity',
         neutralNotice:
-          'Theoretical reference parameters, spray drone (RPA) operation must follow the agronomic prescription, product label, applicable aviation/agricultural regulations, and Technical Advisor (RT) review.',
+          'Reference parameters, spray drone (RPA) operation must follow the agronomic prescription, product label, applicable aviation/agricultural regulations, and Technical Advisor (RT) review.',
         warnLowVolume:
           'Target volume below {v} L/ha (low/ultra-low volume): requires strict control of droplet spectrum, relative humidity, and anti-evaporant adjuvants.',
         warnHighSpeed:
@@ -1995,7 +1995,7 @@ export const TRANSLATIONS: Record<
     photoReader: {
       title: 'Card reading from a photo',
       intro: 'Upload a photo of the dried water-sensitive paper, mark the 4 card corners and check the reading. This is an image estimate, under validation.',
-      openBtn: 'Read card from photo',
+      openBtn: 'Read card from photo (image estimate, under validation)',
       closeBtn: 'Close photo reading',
       chooseFile: 'Card photo',
       resolutionReduced: 'Photo scaled down from {w0} x {h0} px to {w} x {h} px (maximum 3000 px on the long side). Effective resolution: {w} x {h} px.',
@@ -2130,7 +2130,7 @@ export const TRANSLATIONS: Record<
         productTypeLabel: 'Product type (droplet density)',
         operatorLabel: 'Operator / Applicator',
         rtLabel: 'Technical Advisor (RT)',
-        rowPresetTag: 'Suggested default spacing',
+        rowPresetTag: 'App default spacing (literature reference; confirm in your field)',
       },
       calibrationTabs: {
         regular: '1. Calibrate',

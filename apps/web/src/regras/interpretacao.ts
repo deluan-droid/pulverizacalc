@@ -632,8 +632,8 @@ function drone(c: Ctx): Frase[] {
   fs.push(
     info(
       c.t(
-        `Vazão total necessária ${c.n(res.totalRequiredFlow, 2)} L/min (${c.n(res.flowPerAtomizer, 2)} L/min por atomizador); capacidade teórica ${c.n(res.theoreticalCapacity, 1)} ha/h; ${c.n(res.sprayTimePerTankMin, 1)} min de aplicação por tanque e ${c.n(res.numFlights, 0)} voo(s).`,
-        `Total required flow ${c.n(res.totalRequiredFlow, 2)} L/min (${c.n(res.flowPerAtomizer, 2)} L/min per atomizer); theoretical capacity ${c.n(res.theoreticalCapacity, 1)} ha/h; ${c.n(res.sprayTimePerTankMin, 1)} min of spraying per tank and ${c.n(res.numFlights, 0)} flight(s).`
+        `Vazão total necessária ${c.n(res.totalRequiredFlow, 2)} L/min (${c.n(res.flowPerAtomizer, 2)} L/min por atomizador); capacidade máxima teórica ${c.n(res.theoreticalCapacity, 1)} ha/h; ${c.n(res.sprayTimePerTankMin, 1)} min de aplicação por tanque e ${c.n(res.numFlights, 0)} voo(s).`,
+        `Total required flow ${c.n(res.totalRequiredFlow, 2)} L/min (${c.n(res.flowPerAtomizer, 2)} L/min per atomizer); maximum theoretical capacity ${c.n(res.theoreticalCapacity, 1)} ha/h; ${c.n(res.sprayTimePerTankMin, 1)} min of spraying per tank and ${c.n(res.numFlights, 0)} flight(s).`
       ),
       c.o(c.t('vazão, capacidade e voos', 'flow, capacity and flights'))
     )

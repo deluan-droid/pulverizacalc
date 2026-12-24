@@ -89,8 +89,8 @@ export function avaliarClima(
     ventoAlerta = {
       nivel: 'verde',
       codigo: 'R12-V-OK',
-      texto: decimaisPt(`Vento na faixa de referência (${vMin.toFixed(1)}-${vIdealMax.toFixed(1)} km/h).`),
-      textoEn: `Wind within reference band (${vMin.toFixed(1)}-${vIdealMax.toFixed(1)} km/h).`,
+      texto: decimaisPt(`Vento dentro dos limites informados (${vMin.toFixed(1)}-${vIdealMax.toFixed(1)} km/h).`),
+      textoEn: `Wind within the limits entered (${vMin.toFixed(1)}-${vIdealMax.toFixed(1)} km/h).`,
       fonteId: 'F-EMB477',
     };
   } else if (wind < vMin || wind <= vMaxBula) {
@@ -105,8 +105,8 @@ export function avaliarClima(
     ventoAlerta = {
       nivel: 'amarelo',
       codigo: 'R12-V-AI',
-      texto: decimaisPt(`Vento entre ${vMaxBula.toFixed(1)} e ${vIndArMax.toFixed(1)} km/h com bico de indução de ar (GRDC: aceitável 11-14 km/h com baixa deriva).`),
-      textoEn: `Wind between ${vMaxBula.toFixed(1)} and ${vIndArMax.toFixed(1)} km/h with air-induction nozzle (GRDC: 11-14 km/h acceptable with low-drift tips).`,
+      texto: decimaisPt(`Vento entre ${vMaxBula.toFixed(1)} e ${vIndArMax.toFixed(1)} km/h com bico de indução de ar (GRDC cita 11-14 km/h com pontas de baixa deriva; confirmar na bula).`),
+      textoEn: `Wind between ${vMaxBula.toFixed(1)} and ${vIndArMax.toFixed(1)} km/h with air-induction nozzle (GRDC cites 11-14 km/h with low-drift tips; confirm on the label).`,
       fonteId: 'F-GRDC',
     };
   } else {
@@ -143,8 +143,8 @@ export function avaliarClima(
     tempAlerta = {
       nivel: 'verde',
       codigo: 'R12-T-OK',
-      texto: decimaisPt(`Temperatura na faixa de referência (${tMin.toFixed(0)}-${tMax.toFixed(0)} °C).`),
-      textoEn: `Temperature within reference band (${tMin.toFixed(0)}-${tMax.toFixed(0)} °C).`,
+      texto: decimaisPt(`Temperatura dentro dos limites informados (${tMin.toFixed(0)}-${tMax.toFixed(0)} °C).`),
+      textoEn: `Temperature within the limits entered (${tMin.toFixed(0)}-${tMax.toFixed(0)} °C).`,
       fonteId: 'F-EMB477',
     };
   }
@@ -157,8 +157,8 @@ export function avaliarClima(
     urAlerta = {
       nivel: 'verde',
       codigo: 'R12-UR-OK',
-      texto: decimaisPt(`Umidade relativa ≥ ${urIdeal.toFixed(0)}% (referência Embrapa Doc. 477).`),
-      textoEn: `Relative humidity ≥ ${urIdeal.toFixed(0)}% (Embrapa Doc. 477 reference).`,
+      texto: decimaisPt(`Umidade relativa dentro do limite informado (≥ ${urIdeal.toFixed(0)}%).`),
+      textoEn: `Relative humidity within the limit entered (≥ ${urIdeal.toFixed(0)}%).`,
       fonteId: 'F-EMB477',
     };
   } else if (RH >= urMin) {
@@ -188,8 +188,8 @@ export function avaliarClima(
     dtAlerta = {
       nivel: 'verde',
       codigo: 'R12-DT-OK',
-      texto: decimaisPt(`Delta T na faixa de referência (${dtMin.toFixed(1)}-${dtIdealMax.toFixed(1)} °C: GRDC).`),
-      textoEn: `Delta T within reference band (${dtMin.toFixed(1)}-${dtIdealMax.toFixed(1)} °C: GRDC).`,
+      texto: decimaisPt(`Delta T dentro dos limites informados (${dtMin.toFixed(1)}-${dtIdealMax.toFixed(1)} °C).`),
+      textoEn: `Delta T within the limits entered (${dtMin.toFixed(1)}-${dtIdealMax.toFixed(1)} °C).`,
       fonteId: 'F-GRDC',
     };
   } else if (deltaT > dtLimMax) {

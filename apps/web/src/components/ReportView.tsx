@@ -701,7 +701,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
                     [t.results.dropletUniformity.densityMean, `${f(results.dropletUniformity.densityMean, 2)} ${t.results.dropletUniformity.densityUnit}`],
                     [t.results.dropletUniformity.densityCv, results.dropletUniformity.densityCvPct !== null ? `${f(results.dropletUniformity.densityCvPct, 1)}%` : '-'],
                     [t.results.dropletUniformity.coverageMean, `${f(results.dropletUniformity.coverageMean, 2)}%`],
-                    ['Diagnósticos D1-D7', results.dropletUniformity.diagnosticos.length > 0 ? results.dropletUniformity.diagnosticos.map((d) => d.codigo).join(', ') : 'OK'],
+                    ['Diagnósticos D1-D7', results.dropletUniformity.diagnosticos.length > 0 ? results.dropletUniformity.diagnosticos.map((d) => d.codigo).join(', ') : lang === 'pt' ? 'nenhum disparado' : 'none triggered'],
                   ]
                 : []
             }
@@ -836,13 +836,15 @@ export const ReportView: React.FC<ReportViewProps> = ({
           <div className="md:col-span-2 print-card bg-[#FFFFFF] border border-[#E2E2E8] rounded-[3px] p-3.5 space-y-3 text-xs">
             <div>
               <div className="font-bold text-[#1A1A1A] mb-1">
-                {lang === 'pt' ? 'Fontes técnicas utilizadas' : 'Technical sources referenced'}
+                {lang === 'pt' ? 'Referências e fontes técnicas' : 'References and technical sources'}
               </div>
-              <div className="text-[11px] text-[#555562]">
-                {FONTES.slice(0, 12)
-                  .map((fn) => `${fn.id} (${fn.instituicao}, ${fn.ano})`)
-                  .join(' · ')}
-              </div>
+              <ol className="text-[11px] text-[#555562] space-y-0.5" data-testid="relatorio-referencias">
+                {FONTES.map((fn) => (
+                  <li key={fn.id}>
+                    <strong className="font-mono text-[#1A1A1A]">{fn.id}</strong> · {fn.titulo} ({fn.instituicao}, {fn.ano}){fn.url ? <> · <span className="break-all">{fn.url}</span></> : null}
+                  </li>
+                ))}
+              </ol>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-[#E2E2E8] text-[11px] text-[#555562]">
