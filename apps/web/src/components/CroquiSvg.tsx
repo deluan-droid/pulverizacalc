@@ -26,6 +26,17 @@ import {
   SprayDroneIsometric,
 } from './croqui/IsometricModels';
 import {
+  AmpliacaoPapel,
+  CenaCalda,
+  CenaCiclo,
+  CenaClima,
+  CorteBico,
+  type DadosCalda,
+  type DadosCiclo,
+  type DadosClima,
+} from './croqui/CenasTecnicas';
+import { formatNumber } from '../utils/formatting';
+import {
   CadDimH,
   CadDimV,
   CadGridDefs,
@@ -39,6 +50,9 @@ import {
 } from './croqui/SvgPrimitives';
 
 export interface CroquiDimensions {
+  calda?: DadosCalda;
+  ciclo?: DadosCiclo;
+  clima?: DadosClima;
   /** Folga pneu x linha vinda de results.tireClearance; null quando falta dado (sem valor padrão). */
   tireClearance?: TireClearanceCalcResult | null;
   /** Folga do eixo dianteiro do trator; null quando falta dado. */
@@ -93,9 +107,6 @@ interface CroquiSvgProps {
   /** Liga a animação: rodas girando e cenário passando, na velocidade informada. */
   emMovimento?: boolean;
 }
-
-/** Quatro passadas em ida e volta no talhão esquemático da Simulação. */
-const ROTA_TALHAO = 'M26,33H242C262,33 262,67 242,67H26C6,67 6,101 26,101H242C262,101 262,135 242,135H26';
 
 const clamp = (val: number, min: number, max: number) =>
   Math.max(min, Math.min(max, val));
@@ -172,7 +183,8 @@ export const CroquiSvg: React.FC<CroquiSvgProps> = ({
   const pistaM = dimensions.distanceNum ?? 0;
   const pxPorSegundo = mPorS * (screen === 'speedCapacity' ? (pistaM > 0 ? 350 / pistaM : 0) : 28);
   const travessiaS = screen === 'operationSim' ? (dimensions.applicationHours ?? 0) * 2 : pxPorSegundo > 0 ? 350 / pxPorSegundo : 0;
-  const anima = emMovimento && travessiaS > 0;
+  const anima = emMovimento && (travessiaS > 0 || screen === 'dilutionTank' || screen === 'weatherDeltaT');
+  const fmtN = (v: number | null | undefined, dec = 0) => formatNumber(v ?? null, lang, dec, { trimTrailingZeros: true });
   const frontClearance = ehTrator ? dimensions.frontTireClearance ?? null : null;
   const eixoDianteiro = (escala: number): EixoPx | null =>
     frontClearance && {
@@ -180,6 +192,9 @@ export const CroquiSvg: React.FC<CroquiSvgProps> = ({
       width: clamp(frontClearance.tireWidthM * 28, 4.5, 36) * escala,
       risk: frontClearance.hasCrushingRisk,
     };
+  // Amassamento em movimento: x do contato do primeiro pneu que pega a linha (o da frente, se ele pega).
+  const pegaDianteiro = ehTrator ? Boolean(frontClearance?.hasCrushingRisk) : tireRisk;
+  const xTomba = pegaDianteiro || tireRisk ? 254 + ((pegaDianteiro ? (ehTrator ? 118 : 114) : 67) - 70) * 1.06 : undefined;
   const algumRisco = tireRisk || Boolean(frontClearance?.hasCrushingRisk);
   const semDados = !tireClearance || (ehTrator && !frontClearance && !algumRisco);
   const fmt1 = (v: number) => v.toFixed(1).replace('.', lang === 'pt' ? ',' : '.');
@@ -313,7 +328,7 @@ export const CroquiSvg: React.FC<CroquiSvgProps> = ({
         className ??
         'w-full h-auto block select-none bg-[#FAFAFC] border border-[#E2E2E8] rounded-[2px]'
       } ${anima ? 'em-movimento' : ''}`}
-      style={{ '--v': pxPorSegundo, '--travessia': `${travessiaS}s` } as React.CSSProperties}
+      style={{ '--v': pxPorSegundo > 0 ? pxPorSegundo : 60, '--travessia': `${travessiaS}s` } as React.CSSProperties}
       role="img"
       aria-label={t(
         'Croqui esquemático técnico de pulverização',
@@ -719,6 +734,7 @@ export const CroquiSvg: React.FC<CroquiSvgProps> = ({
             step={rowStepPx}
             height={plantHeightPx}
             rola
+            tombaEm={anima ? xTomba : undefined}
           />
 
           {/* Sculpted Side Profile facing RIGHT with dynamic nozzle height */}
@@ -857,6 +873,7 @@ export const CroquiSvg: React.FC<CroquiSvgProps> = ({
             tireWidthPx={tireWidthPx}
             hasCrushingRisk={tireRisk}
             frontAxle={eixoDianteiro(1)}
+            amassa={anima}
           />
 
           {/* Clearance & Crushing Risk Header Badge */}
@@ -1228,9 +1245,6 @@ export const CroquiSvg: React.FC<CroquiSvgProps> = ({
             {t('CORTE DO BICO LEQUE + MANÔMETRO', 'FLAT-FAN NOZZLE & GAUGE')}
           </text>
 
-          <rect x={28} y={46} width={118} height={9} fill="#D4D4D8" stroke="#27272A" strokeWidth={1.1} />
-          <line x1={30} y1={50.5} x2={144} y2={50.5} stroke="#2E7D32" strokeWidth={1.4} />
-
           <g transform="translate(148, 48)">
             <line x1={0} y1={4} x2={0} y2={16} stroke="#3F3F46" strokeWidth={2.5} />
             <circle cx={0} cy={0} r={16} fill="#FFFFFF" stroke="#27272A" strokeWidth={1.4} />
@@ -1256,18 +1270,7 @@ export const CroquiSvg: React.FC<CroquiSvgProps> = ({
             </text>
           </g>
 
-          <rect x={76} y={55} width={24} height={24} fill="#E4E4E7" stroke="#27272A" strokeWidth={1.2} />
-          <rect x={81} y={60} width={14} height={18} fill="#FFFFFF" stroke="#52525B" strokeWidth={0.9} />
-          <line x1={81} y1={65} x2={95} y2={65} stroke="#8C8C98" strokeWidth={0.7} />
-          <line x1={81} y1={70} x2={95} y2={70} stroke="#8C8C98" strokeWidth={0.7} />
-          <line x1={81} y1={75} x2={95} y2={75} stroke="#8C8C98" strokeWidth={0.7} />
-
-          <rect x={72} y={79} width={32} height={12} rx={1} fill={isoColorHex} stroke={capStroke} strokeWidth={1.1} />
-          <line x1={78} y1={79} x2={78} y2={91} stroke={capStroke} strokeWidth={0.9} />
-          <line x1={98} y1={79} x2={98} y2={91} stroke={capStroke} strokeWidth={0.9} />
-
-          <rect x={81} y={91} width={14} height={8} fill="#3F3F46" stroke="#18181B" strokeWidth={1} />
-          <ellipse cx={88} cy={99} rx={3} ry={1.2} fill="#18181B" />
+          <CorteBico t={t} cor={isoColorHex} contorno={capStroke} />
 
           <SprayFanWithDroplets x={88} yTop={100} yBottom={186} halfWidth={closeUpFanHalf} highlight />
           <path
@@ -1279,9 +1282,6 @@ export const CroquiSvg: React.FC<CroquiSvgProps> = ({
           <text x={88} y={149} textAnchor="middle" fontSize="7.5" fontWeight="700" fill="#256428">
             {fanAngle}°
           </text>
-          <text x={36} y={74} fontSize="7" fill="#52525B">{t('Filtro', 'Strainer')}</text>
-          <text x={36} y={88} fontSize="7" fill="#2E7D32" fontWeight="600">{t('Capa', 'Cap')}</text>
-          <text x={36} y={99} fontSize="7" fill="#1A1A1A" fontWeight="600">{t('Ponta', 'Tip')}</text>
 
           <CropCanopyRow ySoil={196} xStart={202} xEnd={434} step={rowStepPx} height={13} />
 
@@ -1358,241 +1358,13 @@ export const CroquiSvg: React.FC<CroquiSvgProps> = ({
       )}
 
       {/* 4. DILUIÇÃO E TANQUE */}
-      {screen === 'dilutionTank' && (
-        <g transform="translate(30, 16)">
-          <g transform="translate(24, 34)">
-            <rect x={0} y={10} width={44} height={54} rx={3} fill="#FFFFFF" stroke="#2E7D32" strokeWidth={1.4} />
-            <rect x={14} y={2} width={16} height={8} rx={1} fill="#2E7D32" />
-            <rect x={2} y={34} width={40} height={28} rx={1.5} fill="#2E7D32" fillOpacity={0.22} />
-            <text x={22} y={26} textAnchor="middle" fontSize="7.5" fontWeight="700" fill="#1A1A1A">
-              {t('DOSADOR', 'DOSER')}
-            </text>
-            <path d="M 44 26 L 108 42" stroke="#2E7D32" strokeWidth={1.6} strokeDasharray="3 2" markerEnd="url(#pcArrowGreen)" />
-          </g>
-
-          <g transform="translate(120, 14)">
-            <path d="M 0 12 L 42 12 L 42 28" fill="none" stroke="#3F3F46" strokeWidth={3} />
-            <rect x={14} y={6} width={12} height={12} rx={1} fill="#E4E4E7" stroke="#27272A" strokeWidth={1} />
-            <line x1={12} y1={6} x2={28} y2={6} stroke="#2E7D32" strokeWidth={2} />
-            <text x={-4} y={10} textAnchor="end" fontSize="7.5" fontWeight="600" fill="#52525B">
-              {t('Água', 'Water')}
-            </text>
-          </g>
-
-          <g transform="translate(116, 42)">
-            <rect x={42} y={-8} width={36} height={8} rx={1.5} fill="#52525B" stroke="#27272A" strokeWidth={1.1} />
-            <rect x={0} y={0} width={124} height={116} rx={6} fill="#FFFFFF" stroke="#27272A" strokeWidth={1.6} />
-            <rect x={2} y={38} width={120} height={76} rx={4} fill="#2E7D32" fillOpacity={0.16} />
-            <line x1={2} y1={38} x2={122} y2={38} stroke="#2E7D32" strokeWidth={1.4} />
-            <line x1={58} y1={0} x2={58} y2={100} stroke="#3F3F46" strokeWidth={1.5} />
-            <ellipse cx={58} cy={70} rx={18} ry={4} fill="#D4D4D8" stroke="#3F3F46" strokeWidth={1} />
-            <ellipse cx={58} cy={98} rx={22} ry={5} fill="#D4D4D8" stroke="#3F3F46" strokeWidth={1} />
-            <rect x={106} y={14} width={9} height={88} fill="#F4F4F5" stroke="#52525B" strokeWidth={0.9} />
-            {[30, 50, 70, 90].map((gy) => (
-              <line key={gy} x1={106} y1={gy} x2={115} y2={gy} stroke="#52525B" strokeWidth={0.8} />
-            ))}
-            <text x={58} y={24} textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#27272A">
-              {t('TANQUE DE CALDA (L)', 'SPRAY TANK (L)')}
-            </text>
-          </g>
-
-          <path d="M 174 158 L 174 176 L 236 176" fill="none" stroke="#27272A" strokeWidth={2.2} />
-          <circle cx={246} cy={176} r={9} fill="#E4E4E7" stroke="#27272A" strokeWidth={1.3} />
-          <circle cx={246} cy={176} r={3.5} fill="#2E7D32" />
-          <text x={246} y={196} textAnchor="middle" fontSize="7.5" fontWeight="600" fill="#52525B">
-            {t('Bomba', 'Pump')}
-          </text>
-          <path d="M 246 167 L 246 72 L 240 72" fill="none" stroke="#8C8C98" strokeWidth={1.2} strokeDasharray="3 2" />
-          <path d="M 255 176 L 298 176 L 298 122 L 320 122" fill="none" stroke="#2E7D32" strokeWidth={1.8} markerEnd="url(#pcArrowGreen)" />
-
-          <TrussedSprayBoom
-            xStart={312}
-            xEnd={422}
-            yTop={114}
-            height={8}
-            nozzleXs={[328, 366, 404]}
-            sprayBottomY={164}
-            fanHalfWidth={18}
-          />
-          <CropCanopyRow ySoil={174} xStart={304} xEnd={426} step={20} height={11} />
-
-          <g transform="translate(292, 24)">
-            <rect x={0} y={0} width={128} height={68} rx={2} fill="#FFFFFF" stroke="#52525B" strokeWidth={1.2} />
-            <line x1={0} y1={22} x2={128} y2={22} stroke="#E2E2E8" strokeWidth={1} />
-            <line x1={0} y1={45} x2={128} y2={45} stroke="#E2E2E8" strokeWidth={1} />
-            <line x1={42} y1={0} x2={42} y2={68} stroke="#E2E2E8" strokeWidth={1} />
-            <line x1={85} y1={0} x2={85} y2={68} stroke="#E2E2E8" strokeWidth={1} />
-            <rect x={16} y={24} width={96} height={20} fill="#FFFFFF" fillOpacity={0.92} />
-            <text x={64} y={38} textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#2E7D32">
-              {t('ÁREA (ha)', 'AREA (ha)')}
-            </text>
-          </g>
-
-          <CalloutBadge x={46} y={114} num={1} active={activeField === 1} leaderTo={[46, 98]} />
-          <CalloutBadge x={366} y={196} num={2} active={activeField === 2} leaderTo={[366, 162]} />
-          <CalloutBadge x={286} y={58} num={3} active={activeField === 3} />
-          <CalloutBadge x={178} y={192} num={4} active={activeField === 4} leaderTo={[178, 158]} />
-        </g>
-      )}
+      {screen === 'dilutionTank' && dimensions.calda && <CenaCalda t={t} fmt={fmtN} ativo={activeField} d={dimensions.calda} />}
 
       {/* 5. CLIMA E DELTA T */}
-      {screen === 'weatherDeltaT' && (
-        <g transform="translate(30, 16)">
-          <g transform="translate(36, 18)">
-            <rect x={0} y={0} width={174} height={94} rx={2} fill="#FFFFFF" stroke="#D4D4DC" strokeWidth={1} />
-            <line x1={82} y1={22} x2={82} y2={84} stroke="#3F3F46" strokeWidth={2} />
-            <line x1={82} y1={68} x2={68} y2={88} stroke="#52525B" strokeWidth={1.3} />
-            <line x1={82} y1={68} x2={96} y2={88} stroke="#52525B" strokeWidth={1.3} />
-            <line x1={46} y1={34} x2={122} y2={34} stroke="#3F3F46" strokeWidth={1.5} />
-
-            <g transform="translate(48, 36)">
-              {[0, 5, 10, 15, 20].map((py) => (
-                <rect key={py} x={-10} y={py} width={20} height={3} rx={1} fill="#E4E4E7" stroke="#52525B" strokeWidth={0.7} />
-              ))}
-              <text x={0} y={35} textAnchor="middle" fontSize="7.5" fontWeight="700" fill="#1A1A1A">
-                T (°C) / UR%
-              </text>
-            </g>
-
-            <g transform="translate(122, 22)">
-              <line x1={0} y1={0} x2={0} y2={12} stroke="#3F3F46" strokeWidth={1.2} />
-              <line x1={-12} y1={2} x2={12} y2={2} stroke="#3F3F46" strokeWidth={1.1} />
-              <circle cx={-12} cy={2} r={3} fill="#2E7D32" />
-              <circle cx={12} cy={2} r={3} fill="#2E7D32" />
-              <circle cx={0} cy={-2} r={2.5} fill="#52525B" />
-              <text x={0} y={24} textAnchor="middle" fontSize="7.5" fontWeight="700" fill="#2E7D32">
-                {t('Vento', 'Wind')}
-              </text>
-            </g>
-
-            <rect x={14} y={76} width={146} height={14} rx={1} fill="#F6F6F8" stroke="#E2E2E8" strokeWidth={0.8} />
-            <text x={87} y={86} textAnchor="middle" fontSize="7.5" fontWeight="600" fill="#3F3F46">
-              ΔT = T − Tw  (P = f(alt.))
-            </text>
-          </g>
-
-          <g transform="translate(222, 22)">
-            <path d="M0,16 L84,16 C96,16 96,6 86,6" fill="none" stroke="#52525B" strokeWidth={1.3} />
-            <path d="M8,28 L94,28 C106,28 106,38 96,38" fill="none" stroke="#52525B" strokeWidth={1.3} />
-            <line x1={0} y1={22} x2={72} y2={22} stroke="#2E7D32" strokeWidth={1.6} markerEnd="url(#pcArrowGreen)" />
-          </g>
-
-          <g transform="translate(332, 18)">
-            <rect x={0} y={0} width={92} height={74} rx={2} fill="#FFFFFF" stroke="#D4D4DC" strokeWidth={1} />
-            <polygon points="8,62 32,26 52,40 74,18 86,62" fill="#ECE8DF" stroke="#52525B" strokeWidth={1.2} />
-            <line x1={74} y1={18} x2={74} y2={62} stroke="#2E7D32" strokeWidth={1.2} strokeDasharray="2 1.5" />
-            <text x={46} y={12} textAnchor="middle" fontSize="7.5" fontWeight="700" fill="#1A1A1A">
-              {t('Altitude (m)', 'Altitude (m)')}
-            </text>
-          </g>
-
-          <TrussedSprayBoom
-            xStart={36}
-            xEnd={404}
-            yTop={124}
-            height={9}
-            nozzleXs={[84, 166, 248, 330]}
-            sprayBottomY={184}
-            fanHalfWidth={34}
-          />
-          <circle cx={292} cy={146} r={1.3} fill="#D97706" fillOpacity={0.7} />
-          <circle cx={306} cy={142} r={1.1} fill="#D97706" fillOpacity={0.6} />
-          <circle cx={376} cy={150} r={1.3} fill="#D97706" fillOpacity={0.7} />
-          <circle cx={392} cy={144} r={1.1} fill="#D97706" fillOpacity={0.6} />
-
-          <CropCanopyRow ySoil={194} xStart={14} xEnd={426} step={22} height={14} />
-
-          <CalloutBadge x={24} y={56} num={1} active={activeField === 1} leaderTo={[62, 56]} />
-          <CalloutBadge x={106} y={56} num={2} active={activeField === 2} leaderTo={[88, 56]} />
-          <CalloutBadge x={264} y={66} num={3} active={activeField === 3} leaderTo={[252, 46]} />
-          <CalloutBadge x={378} y={102} num={4} active={activeField === 4} leaderTo={[378, 86]} />
-        </g>
-      )}
+      {screen === 'weatherDeltaT' && dimensions.clima && <CenaClima t={t} fmt={fmtN} ativo={activeField} d={dimensions.clima} />}
 
       {/* 6. SIMULAÇÃO DA OPERAÇÃO */}
-      {screen === 'operationSim' && (
-        <g transform="translate(30, 16)">
-          <g transform="translate(16, 44)">
-            <rect x={0} y={0} width={92} height={54} rx={2} fill="#FFFFFF" stroke="#27272A" strokeWidth={1.3} />
-            <rect x={6} y={7} width={54} height={28} rx={2} fill="#2E7D32" fillOpacity={0.14} stroke="#2E7D32" strokeWidth={1} />
-            <text x={33} y={24} textAnchor="middle" fontSize="7.5" fontWeight="700" fill="#2E7D32">
-              {t('APOIO', 'NURSE')}
-            </text>
-            <rect x={64} y={13} width={22} height={22} rx={1} fill="#E4E4E7" stroke="#27272A" strokeWidth={1} />
-            <circle cx={20} cy={54} r={6} fill="#3F3F46" />
-            <circle cx={72} cy={54} r={6} fill="#3F3F46" />
-            <text x={46} y={72} textAnchor="middle" fontSize="7.5" fontWeight="600" fill="#3F3F46">
-              {t('Reabastecimento', 'Refill point')}
-            </text>
-          </g>
-
-          <path
-            d="M 108 66 C 134 66, 134 86, 152 86"
-            fill="none"
-            stroke="#2E7D32"
-            strokeWidth={1.6}
-            strokeDasharray="3 2"
-            markerEnd="url(#pcArrowGreen)"
-          />
-
-          <g transform="translate(154, 18)">
-            <rect x={0} y={0} width={268} height={178} rx={2} fill="#FFFFFF" stroke="#27272A" strokeWidth={1.4} />
-            <rect x={2} y={2} width={24} height={174} fill="#F4F4F5" />
-            <rect x={242} y={2} width={24} height={174} fill="#F4F4F5" />
-            <line x1={26} y1={2} x2={26} y2={176} stroke="#D4D4DC" strokeWidth={1} strokeDasharray="3 2" />
-            <line x1={242} y1={2} x2={242} y2={176} stroke="#D4D4DC" strokeWidth={1} strokeDasharray="3 2" />
-
-            {[24, 42, 60, 78, 96, 114, 132, 150, 166].map((ry) => (
-              <line key={ry} x1={28} y1={ry} x2={240} y2={ry} stroke="#E4E4E7" strokeWidth={1} />
-            ))}
-
-            {anima && (
-              <g clipPath="url(#pcTalhaoAplicado)">
-                {/* Só dentro das passadas: na manobra de cabeceira não há aplicação */}
-                <clipPath id="pcTalhaoAplicado"><rect x={26} y={2} width={216} height={174} /></clipPath>
-                <path d={ROTA_TALHAO} pathLength={1} className="faixa-aplicada" fill="none" stroke="#2E7D32" strokeOpacity={0.3} strokeWidth={26} />
-              </g>
-            )}
-            <rect x={26} y={20} width={216} height={26} fill="#2E7D32" fillOpacity={anima ? 0 : 0.14} stroke="#2E7D32" strokeWidth={0.8} strokeDasharray="3 2" />
-            <rect x={26} y={54} width={216} height={26} fill="#2E7D32" fillOpacity={anima ? 0 : 0.14} stroke="#2E7D32" strokeWidth={0.8} strokeDasharray="3 2" />
-            <rect x={26} y={88} width={216} height={26} fill="#F6F6F8" fillOpacity={anima ? 0 : 1} stroke="#A1A1AA" strokeWidth={0.8} strokeDasharray="3 2" />
-            <rect x={26} y={122} width={216} height={26} fill="#F6F6F8" fillOpacity={anima ? 0 : 1} stroke="#A1A1AA" strokeWidth={0.8} strokeDasharray="3 2" />
-
-            <path d="M 242 33 C 260 33, 260 67, 242 67" fill="none" stroke="#52525B" strokeWidth={1.2} markerEnd="url(#pcArrowGray)" />
-            <path d="M 26 67 C 8 67, 8 101, 26 101" fill="none" stroke="#52525B" strokeWidth={1.2} strokeDasharray="2 2" />
-
-            {anima && (
-              <g className="maquina-rota" style={{ offsetPath: `path('${ROTA_TALHAO}')` }}>
-                <line x1={-12} y1={-13} x2={-12} y2={13} stroke="#2E7D32" strokeWidth={2.6} />
-                <rect x={-12} y={-7} width={24} height={14} rx={2} fill="#FFFFFF" stroke="#27272A" strokeWidth={1.3} />
-                <rect x={-8} y={-4} width={11} height={8} rx={1} fill="#2E7D32" fillOpacity={0.28} />
-              </g>
-            )}
-            {!anima && <g transform="translate(106, 67)">
-              <line x1={0} y1={-14} x2={0} y2={14} stroke="#2E7D32" strokeWidth={2.6} />
-              <rect x={0} y={-7} width={24} height={14} rx={2} fill="#FFFFFF" stroke="#27272A" strokeWidth={1.3} />
-              <rect x={4} y={-4} width={11} height={8} rx={1} fill="#2E7D32" fillOpacity={0.28} />
-              <line x1={27} y1={0} x2={68} y2={0} stroke="#2E7D32" strokeWidth={1.6} markerEnd="url(#pcArrowGreen)" />
-              <text x={48} y={-6} textAnchor="middle" fontSize="7.5" fontWeight="700" fill="#2E7D32">
-                Ce (ha/h)
-              </text>
-            </g>}
-
-            <text x={228} y={14} textAnchor="end" fontSize="8" fontWeight="700" fill="#1A1A1A">
-              {t('Talhão (ha)', 'Field (ha)')}
-            </text>
-            <text x={134} y={168} textAnchor="middle" fontSize="8" fontWeight="600" fill="#52525B">
-              {t('Volume de calda (L/ha)', 'Spray volume (L/ha)')}
-            </text>
-          </g>
-
-          <CalloutBadge x={402} y={32} num={1} active={activeField === 1} />
-          <CalloutBadge x={208} y={184} num={2} active={activeField === 2} />
-          <CalloutBadge x={264} y={114} num={3} active={activeField === 3} leaderTo={[268, 92]} />
-          <CalloutBadge x={346} y={85} num={4} active={activeField === 4} />
-          <CalloutBadge x={62} y={144} num={5} active={activeField === 5} leaderTo={[62, 122]} />
-        </g>
-      )}
+      {screen === 'operationSim' && dimensions.ciclo && <CenaCiclo t={t} fmt={fmtN} ativo={activeField} d={dimensions.ciclo} anima={anima} />}
 
       {/* 7. DRONE PULVERIZADOR — HEXACÓPTERO 6 ROTORES (FRONTAL, LATERAL, SUPERIOR, ISOMÉTRICA) */}
       {screen === 'droneSprayer' && (calView === 'front' || calView === 'rear') && (
@@ -2024,44 +1796,11 @@ export const CroquiSvg: React.FC<CroquiSvgProps> = ({
 
           <rect x={292} y={14} width={136} height={202} rx={2} fill="#FFFFFF" stroke="#D4D4DC" strokeWidth={1} />
           <text x={360} y={28} textAnchor="middle" fontSize="7.5" fontWeight="700" fill="#52525B">
-            {t('LUPA · QUADRO 1 cm²', 'MAGNIFIER · 1 cm² GRID')}
+            {t('CARTÃO AMPLIADO', 'ENLARGED CARD')}
           </text>
 
-          <line x1={392} y1={142} x2={418} y2={172} stroke="#27272A" strokeWidth={5.5} strokeLinecap="round" />
-          <line x1={392} y1={142} x2={418} y2={172} stroke="#52525B" strokeWidth={2.5} strokeLinecap="round" />
-
-          <circle cx={360} cy={104} r={54} fill="#FEF9C3" stroke="#27272A" strokeWidth={3} />
-          <circle cx={360} cy={104} r={50} fill="#FEF08A" stroke="#A16207" strokeWidth={0.9} />
-
-          <g transform="translate(332, 76)">
-            <rect x={0} y={0} width={56} height={56} fill="#FEF08A" stroke="#2E7D32" strokeWidth={1.3} />
-            {[14, 28, 42].map((gPos) => (
-              <g key={gPos}>
-                <line x1={gPos} y1={0} x2={gPos} y2={56} stroke="#CA8A04" strokeWidth={0.6} strokeOpacity={0.6} />
-                <line x1={0} y1={gPos} x2={56} y2={gPos} stroke="#CA8A04" strokeWidth={0.6} strokeOpacity={0.6} />
-              </g>
-            ))}
-
-            {[
-              [8, 9, 2.2],
-              [19, 7, 1.6],
-              [33, 10, 2.8],
-              [48, 8, 1.9],
-              [11, 22, 3.1],
-              [24, 19, 1.7],
-              [38, 24, 2.4],
-              [49, 21, 1.5],
-              [7, 36, 1.8],
-              [21, 34, 2.9],
-              [34, 38, 2.1],
-              [46, 35, 3.2],
-              [12, 48, 2.3],
-              [27, 49, 1.8],
-              [41, 47, 2.6],
-              [51, 50, 1.5],
-            ].map(([dx, dy, dr], i) => (
-              <circle key={`spot-${i}`} cx={dx} cy={dy} r={dr} fill="#1D4ED8" stroke="#1E3A8A" strokeWidth={0.4} />
-            ))}
+          <g transform="translate(306, 52)">
+            <AmpliacaoPapel />
           </g>
 
           <text x={360} y={175} textAnchor="middle" fontSize="8" fontWeight="700" fill="#1A1A1A">
@@ -2076,9 +1815,9 @@ export const CroquiSvg: React.FC<CroquiSvgProps> = ({
           </text>
 
           <CalloutBadge x={36} y={170} num={1} active={activeField === 1} />
-          <CalloutBadge x={315} y={88} num={2} active={activeField === 2} leaderTo={[343, 98]} />
-          <CalloutBadge x={315} y={136} num={3} active={activeField === 3} leaderTo={[332, 132]} />
-          <CalloutBadge x={392} y={64} num={4} active={activeField === 4} leaderTo={[378, 86]} />
+          <CalloutBadge x={302} y={92} num={2} active={activeField === 2} leaderTo={[340, 98]} />
+          <CalloutBadge x={302} y={134} num={3} active={activeField === 3} leaderTo={[332, 129]} />
+          <CalloutBadge x={418} y={64} num={4} active={activeField === 4} leaderTo={[384, 90]} />
         </g>
       )}
     </svg>

@@ -1,6 +1,7 @@
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import { calcTireRowClearance } from '../calc';
 import { CroquiSvg, type CroquiDimensions } from '../components/CroquiSvg';
 
 type Tela = React.ComponentProps<typeof CroquiSvg>['screen'];
@@ -18,6 +19,19 @@ describe('desenho em movimento na velocidade real', () => {
   });
   it('simulação: 1 h de aplicação passa em 2 s', () => {
     expect(variavel(svg('operationSim', { applicationHours: 7.5 }), '--travessia')).toBeCloseTo(15, 6);
+  });
+  it('planta só deita em movimento e com sobreposição do pneu', () => {
+    const folga = (tireWidthM: number) => calcTireRowClearance({ rowSpacingM: 0.5, trackWidthM: 3, tireWidthM });
+    const lateral = (w: number, mov: boolean) => svg('calibration', { speedNum: 8, tireClearance: folga(w) }, mov);
+    expect(lateral(0.6, true)).toContain('deitadas');
+    expect(lateral(0.38, true)).not.toContain('deitadas');
+    expect(lateral(0.6, false)).not.toContain('deitadas');
+  });
+  it.each(['dilutionTank', 'operationSim', 'weatherDeltaT'] as Tela[])('%s sem dados não mostra NaN nem número inventado', (tela) => {
+    const calda = { tanqueL: null, utilL: null, aguaL: null, produto: null, unidade: 'L', cargas: null, areaHa: null, areaCargaHa: null, volumeLHa: null };
+    const ciclo = { areaHa: null, volumeLHa: null, tanqueL: null, capacidadeHaH: null, recargaMin: null, paradas: null, autonomiaHa: null };
+    const clima = { tC: null, tuC: null, ur: null, ventoKmh: null, altitudeM: null, pressaoKpa: null, deltaT: null };
+    expect(svg(tela, { calda, ciclo, clima }, false)).not.toMatch(/NaN|undefined|Infinity|null/);
   });
   it('parado sem velocidade ou com o botão desligado', () => {
     expect(svg('calibration', { speedNum: null })).not.toContain('em-movimento');

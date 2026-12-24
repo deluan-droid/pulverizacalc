@@ -216,18 +216,21 @@
 .em-movimento .cenario-x { animation-name: cenario-x; }
 .em-movimento .cenario-y { animation-name: cenario-y; }
 .em-movimento .garras { animation-name: garras; }
+.em-movimento .fluxo { animation: fluxo 0.9s linear infinite; }
 .em-movimento .nevoa { animation: nevoa 0.5s linear infinite; }
 .em-movimento .travessia { animation: travessia var(--travessia) linear infinite; }
 .em-movimento .ponteiro { transform-origin: 0 0; animation: gira var(--travessia) linear infinite; }
 .em-movimento .faixa-aplicada { stroke-dasharray: 1; animation: faixa var(--travessia) linear infinite; }
-.em-movimento .maquina-rota { offset-rotate: auto; offset-anchor: 0 0; transform-box: view-box; animation: rota var(--travessia) linear infinite; }
+.maquina-rota { offset-rotate: auto; offset-anchor: 0 0; transform-box: view-box; }
+.em-movimento .maquina-rota { animation: rota var(--travessia) linear infinite; }
 @keyframes gira { to { transform: rotate(360deg); } }
 @keyframes cenario-x { to { transform: translateX(calc(var(--p) * -1px)); } }
 @keyframes cenario-y { to { transform: translateY(calc(var(--p) * 1px)); } }
 @keyframes garras { to { transform: translateY(calc(var(--p) * -1px)); } }
+@keyframes fluxo { to { stroke-dashoffset: -56; } }
 @keyframes nevoa { to { stroke-dashoffset: -10; } }
 @keyframes travessia { from { transform: translateX(var(--de)); } to { transform: translateX(var(--ate)); } }
-@keyframes faixa { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes faixa { from { stroke-dashoffset: calc(1 + var(--atraso, 0)); } to { stroke-dashoffset: var(--atraso, 0); } }
 @keyframes rota { from { offset-distance: 0%; } to { offset-distance: 100%; } }
 
 /* Celular/toque: alvo de toque minimo de 32 px (o botao "i" de ajuda ganha area extra por pseudo-elemento) */

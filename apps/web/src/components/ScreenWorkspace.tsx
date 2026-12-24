@@ -1437,7 +1437,44 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
     const groundHeightNum =
       pBoomH.ok && pPlantH.ok ? boomHeightAboveGround_m(pBoomH.value, pPlantH.value) : null;
 
+    const lido = (raw: string) => {
+      const n = parseStrictNumber(raw, lang);
+      return n.ok ? n.value : null;
+    };
+    const dil = results.dilutionTank;
+    const sim = results.operationSim;
+    const clima = results.weatherDeltaT;
+
     return {
+      calda: {
+        tanqueL: lido(inputs.tankCapacity),
+        utilL: dil.usableTankVolume,
+        aguaL: dil.waterPerFullTank,
+        produto: dil.productPerFullTank,
+        unidade: dil.doseUnit.replace('/ha', ''),
+        cargas: dil.exactLoads,
+        areaHa: lido(inputs.area),
+        areaCargaHa: dil.areaPerTank,
+        volumeLHa: lido(inputs.sprayVolume),
+      },
+      ciclo: {
+        areaHa: lido(inputs.area),
+        volumeLHa: lido(inputs.sprayVolume),
+        tanqueL: lido(inputs.tankCapacity),
+        capacidadeHaH: lido(inputs.operationalCapacity),
+        recargaMin: lido(inputs.refillTimeMin),
+        paradas: sim.refillStops,
+        autonomiaHa: sim.autonomyAreaPerTank,
+      },
+      clima: {
+        tC: lido(inputs.temperature),
+        tuC: clima.wetBulbTemp,
+        ur: lido(inputs.humidity),
+        ventoKmh: lido(inputs.windSpeed),
+        altitudeM: lido(inputs.altitude),
+        pressaoKpa: clima.pressureKpa,
+        deltaT: clima.deltaT,
+      },
       tireClearance: results.tireClearance.ok ? results.tireClearance.resultado : null,
       frontTireClearance: results.tireClearance.ok ? results.tireClearance.dianteiro : null,
       equipmentType: inputs.sprayerEquipment,
@@ -1517,10 +1554,11 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
 
   // Folga pneu x linha: um só resultado (results.tireClearance), sem valor padrão.
   // Movimento: só faz sentido de lado ou de cima; nas outras vistas o botão leva para a lateral.
-  const temMovimento = screen === 'calibration' || screen === 'speedCapacity' || screen === 'operationSim' || screen === 'droneSprayer';
+  const soIlustra = screen === 'dilutionTank' || screen === 'weatherDeltaT';
+  const temMovimento = soIlustra || screen === 'calibration' || screen === 'speedCapacity' || screen === 'operationSim' || screen === 'droneSprayer';
   const vistaComMovimento =
-    screen === 'speedCapacity' || screen === 'operationSim' || (!croquiIllustration && (calView === 'side' || calView === 'top'));
-  const velocidadeOk =
+    soIlustra || screen === 'speedCapacity' || screen === 'operationSim' || (!croquiIllustration && (calView === 'side' || calView === 'top'));
+  const velocidadeOk = soIlustra ||
     ((screen === 'operationSim' ? croquiDimensions.applicationHours : 1) ?? 0) > 0 &&
     (screen === 'operationSim' || ((screen === 'droneSprayer' ? croquiDimensions.droneSpeedNum : croquiDimensions.speedNum) ?? 0) > 0);
   const emMovimento = movimento && temMovimento && vistaComMovimento && velocidadeOk;
@@ -1733,7 +1771,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                   <ComoLer id="croqui" lang={lang} />
                 </div>
 
-                {emMovimento && (
+                {emMovimento && !soIlustra && (
                   <p className="mb-1.5 text-[10px] text-[#555562]">
                     {screen === 'operationSim'
                       ? t.extras.croquiViews.motionNoteSim
