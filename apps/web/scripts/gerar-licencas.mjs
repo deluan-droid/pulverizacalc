@@ -22,14 +22,14 @@ const visita = (nome) => {
     nome,
     versao: pkg.version,
     licenca: pkg.license,
-    texto: arq ? fs.readFileSync(path.join(dir, arq), 'utf8').trim() : '',
+    texto: arq ? fs.readFileSync(path.join(dir, arq), 'utf8').replace(/\r\n/g, '\n').trim() : '',
   });
   for (const d of Object.keys(pkg.dependencies ?? {})) visita(d);
 };
 embutidas.forEach(visita);
 for (const n of embutidas) if (!web.dependencies[n]) throw new Error(`${n} nao e dependencia de producao`);
 
-const app = fs.readFileSync(path.join(raiz, 'LICENSE'), 'utf8').trim();
+const app = fs.readFileSync(path.join(raiz, 'LICENSE'), 'utf8').replace(/\r\n/g, '\n').trim();
 const lista = [...vistos.values()].sort((a, b) => a.nome.localeCompare(b.nome));
 const saida = `// GERADO por scripts/gerar-licencas.mjs. Nao edite a mao.
 export interface LicencaTerceiro {
