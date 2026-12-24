@@ -83,7 +83,7 @@ export const TopMenuBar: React.FC<TopMenuBarProps> = ({
         onMouseEnter={() => {
           if (openMenu !== null && openMenu !== key) setOpenMenu(key);
         }}
-        className={`h-7 px-1.5 sm:px-2.5 text-xs font-medium rounded-[2px] cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
+        className={`h-9 md:h-7 px-2 sm:px-2.5 text-xs font-medium rounded-[2px] cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
           isOpen
             ? 'bg-[#2F7D32] text-[#FFFFFF]'
             : 'text-[#1A1A1A] hover:bg-[#ECECF1]'
@@ -107,7 +107,7 @@ export const TopMenuBar: React.FC<TopMenuBarProps> = ({
               type="button"
               onClick={onToggleMobileMenu}
               aria-label="Menu"
-              className="md:hidden w-7 h-7 rounded-[2px] border border-[#D4D4DC] bg-[#F6F6F8] hover:bg-[#ECECF2] flex items-center justify-center text-[#1A1A1A] cursor-pointer"
+              className="md:hidden w-9 h-9 rounded-[2px] border border-[#D4D4DC] bg-[#F6F6F8] hover:bg-[#ECECF2] flex items-center justify-center text-[#1A1A1A] cursor-pointer"
             >
               <Menu className="w-4 h-4" />
             </button>
@@ -123,7 +123,7 @@ export const TopMenuBar: React.FC<TopMenuBarProps> = ({
         {/* Classic desktop menus */}
         <nav className="flex items-center gap-0.5 sm:gap-1 relative flex-wrap">
           {/* Arquivo / File */}
-          <div className="relative">
+          <div className="md:relative">
             {renderMenuButton('file', t.menu.file)}
             {openMenu === 'file' && (
               <div className="absolute left-0 top-full mt-0.5 w-56 bg-[#FFFFFF] border border-[#D4D4DC] rounded-[3px] py-1 z-40">
@@ -139,7 +139,7 @@ export const TopMenuBar: React.FC<TopMenuBarProps> = ({
           </div>
 
           {/* Exibir / View */}
-          <div className="relative">
+          <div className="md:relative">
             {renderMenuButton('view', t.menu.view)}
             {openMenu === 'view' && (
               <div className="absolute left-0 top-full mt-0.5 w-60 bg-[#FFFFFF] border border-[#D4D4DC] rounded-[3px] py-1 z-40">
@@ -164,7 +164,7 @@ export const TopMenuBar: React.FC<TopMenuBarProps> = ({
           </div>
 
           {/* Idioma / Language */}
-          <div className="relative">
+          <div className="md:relative">
             {renderMenuButton('language', t.menu.language)}
             {openMenu === 'language' && (
               <div className="absolute left-0 top-full mt-0.5 w-52 bg-[#FFFFFF] border border-[#D4D4DC] rounded-[3px] py-1 z-40">
@@ -183,7 +183,7 @@ export const TopMenuBar: React.FC<TopMenuBarProps> = ({
           </div>
 
           {/* Ajuda / Help */}
-          <div className="relative">
+          <div className="md:relative">
             {renderMenuButton('help', t.menu.help)}
             {openMenu === 'help' && (
               <div className="absolute left-0 top-full mt-0.5 w-56 bg-[#FFFFFF] border border-[#D4D4DC] rounded-[3px] py-1 z-40">
@@ -210,7 +210,7 @@ export const TopMenuBar: React.FC<TopMenuBarProps> = ({
           <button
             type="button"
             onClick={() => onChangeLanguage('pt')}
-            className={`px-2 py-0.5 text-[11px] font-semibold cursor-pointer transition-colors ${
+            className={`px-3 md:px-2 py-2 md:py-0.5 text-[11px] font-semibold cursor-pointer transition-colors ${
               lang === 'pt'
                 ? 'bg-[#2F7D32] text-[#FFFFFF]'
                 : 'bg-[#F6F6F8] text-[#555562] hover:bg-[#ECECF1]'
@@ -221,7 +221,7 @@ export const TopMenuBar: React.FC<TopMenuBarProps> = ({
           <button
             type="button"
             onClick={() => onChangeLanguage('en')}
-            className={`px-2 py-0.5 text-[11px] font-semibold cursor-pointer transition-colors ${
+            className={`px-3 md:px-2 py-2 md:py-0.5 text-[11px] font-semibold cursor-pointer transition-colors ${
               lang === 'en'
                 ? 'bg-[#2F7D32] text-[#FFFFFF]'
                 : 'bg-[#F6F6F8] text-[#555562] hover:bg-[#ECECF1]'
@@ -243,7 +243,7 @@ const MenuItem: React.FC<{
   <button
     type="button"
     onClick={onClick}
-    className="w-full px-3 py-1.5 text-left text-xs text-[#1A1A1A] hover:bg-[#EDF5ED] hover:text-[#2F7D32] flex items-center gap-2 cursor-pointer transition-colors"
+    className="w-full px-3 py-2.5 md:py-1.5 text-left text-xs text-[#1A1A1A] hover:bg-[#EDF5ED] hover:text-[#2F7D32] flex items-center gap-2 cursor-pointer transition-colors"
   >
     <span className="w-3.5 h-3.5 flex items-center justify-center shrink-0">
       {checked ? <Check className="w-3.5 h-3.5 text-[#2F7D32]" /> : null}

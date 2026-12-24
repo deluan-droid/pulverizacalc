@@ -98,7 +98,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               type="button"
               onClick={onCloseMobile}
               aria-label={t.extras.croquiViews.closeModal}
-              className="p-1 rounded-[2px] text-[#555562] hover:bg-[#F6F6F8] cursor-pointer"
+              className="p-2.5 md:p-1 rounded-[2px] text-[#555562] hover:bg-[#F6F6F8] cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -109,7 +109,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <button
             type="button"
             onClick={() => setGroupOpen((v) => !v)}
-            className="w-full px-2 py-1.5 flex items-center gap-1.5 text-xs font-semibold text-[#1A1A1A] hover:bg-[#F6F6F8] rounded-[2px] cursor-pointer transition-colors"
+            className="w-full px-2 py-2.5 md:py-1.5 flex items-center gap-1.5 text-xs font-semibold text-[#1A1A1A] hover:bg-[#F6F6F8] rounded-[2px] cursor-pointer transition-colors"
           >
             {groupOpen ? (
               <ChevronDown className="w-3.5 h-3.5 text-[#555562] shrink-0" />
@@ -131,7 +131,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <button
             type="button"
             onClick={() => setMgmtOpen((v) => !v)}
-            className="w-full px-2 py-1.5 flex items-center gap-1.5 text-xs font-semibold text-[#1A1A1A] hover:bg-[#F6F6F8] rounded-[2px] cursor-pointer transition-colors"
+            className="w-full px-2 py-2.5 md:py-1.5 flex items-center gap-1.5 text-xs font-semibold text-[#1A1A1A] hover:bg-[#F6F6F8] rounded-[2px] cursor-pointer transition-colors"
           >
             {mgmtOpen ? (
               <ChevronDown className="w-3.5 h-3.5 text-[#555562] shrink-0" />

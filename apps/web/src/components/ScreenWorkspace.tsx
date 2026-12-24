@@ -17,6 +17,7 @@ import {
 import { BicoCatalogo, ClasseGotaCode } from '../data/bicos';
 import { ALVOS_APLICACAO, TIPOS_PRODUTO, TipoProdutoAplicacao } from '../data/culturas';
 import { TRANSLATIONS } from '../i18n/translations';
+import { imagemEquipamento } from '../data/imagensEquipamento';
 import {
   AllCalculatedResults,
   CaldaProdutoInput,
@@ -1688,11 +1689,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                   <div className="bg-[#FFFFFF] border border-[#E2E2E8] rounded-[2px] p-2.5">
                     <img
                       src={
-                        screen === 'droneSprayer'
-                          ? '/assets/aistudio/drone-pulverizador_297cc9f3.webp'
-                          : inputs.sprayerEquipment === 'mountedTractor'
-                            ? '/assets/aistudio/trator-pulverizador-montado_b9d4338b.webp'
-                            : '/assets/aistudio/pulverizador-autopropelido_134f955d.webp'
+                        imagemEquipamento(screen === 'droneSprayer', inputs.sprayerEquipment)
                       }
                       alt={
                         screen === 'droneSprayer'
@@ -1739,7 +1736,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
 
                     <div className="grid grid-cols-3 gap-1.5 text-[10px]">
                       <div className="px-2 py-1 bg-[#FFFFFF] border border-[#E2E2E8] rounded-[2px]">
-                        <div className="text-[#555562] truncate">
+                        <div className="text-[#555562] break-words">
                           {t.context.cropRowSpacingLabel}
                         </div>
                         <div className="font-semibold text-[#1A1A1A] tabular-nums">
@@ -1747,7 +1744,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                         </div>
                       </div>
                       <div className="px-2 py-1 bg-[#FFFFFF] border border-[#E2E2E8] rounded-[2px]">
-                        <div className="text-[#555562] truncate">
+                        <div className="text-[#555562] break-words">
                           {t.context.trackWidthLabel}
                         </div>
                         <div className="font-semibold text-[#1A1A1A] tabular-nums">
@@ -1755,7 +1752,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                         </div>
                       </div>
                       <div className="px-2 py-1 bg-[#FFFFFF] border border-[#E2E2E8] rounded-[2px]">
-                        <div className="text-[#555562] truncate">
+                        <div className="text-[#555562] break-words">
                           {t.context.tireWidthLabel}
                         </div>
                         <div className="font-semibold text-[#1A1A1A] tabular-nums">
@@ -1772,7 +1769,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                             : 'bg-[#EDF5ED] border-[#B8D8B9]'
                         }`}
                       >
-                        <div className="text-[#555562] truncate">
+                        <div className="text-[#555562] break-words">
                           {t.context.leftMinClearanceLabel}
                         </div>
                         <div
@@ -1792,7 +1789,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                             : 'bg-[#EDF5ED] border-[#B8D8B9]'
                         }`}
                       >
-                        <div className="text-[#555562] truncate">
+                        <div className="text-[#555562] break-words">
                           {t.context.rightMinClearanceLabel}
                         </div>
                         <div
@@ -1806,7 +1803,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                         </div>
                       </div>
                       <div className="px-2 py-1 bg-[#FFFFFF] border border-[#E2E2E8] rounded-[2px]">
-                        <div className="text-[#555562] truncate">
+                        <div className="text-[#555562] break-words">
                           {t.context.centeredClearanceLabel}
                         </div>
                         <div className="font-semibold text-[#1A1A1A] tabular-nums">
@@ -1994,7 +1991,7 @@ value={inputs.tipoProduto}
                       htmlFor="ctx-cropRowSpacing"
                       className="flex items-center justify-between gap-1 text-[11px] font-medium text-[#3F3F46] mb-1"
                     >
-                      <span className="truncate">{t.context.cropRowSpacingLabel}</span>{aj('cropRowSpacing')}
+                      <span className="break-words">{t.context.cropRowSpacingLabel}</span>{aj('cropRowSpacing')}
                       <span className="text-[10px] text-[#6E6E7A] shrink-0">
                         {t.context.cropRowSpacingHint}
                       </span>
@@ -2022,7 +2019,7 @@ value={inputs.tipoProduto}
                   <div>
                     <label
                       htmlFor="ctx-boomHeight"
-                      className="block text-[11px] font-medium text-[#3F3F46] mb-1 truncate"
+                      className="block text-[11px] font-medium text-[#3F3F46] mb-1 break-words"
                     >
                       {t.context.boomHeightLabel}{aj('boomHeight')}
                     </label>
@@ -2048,7 +2045,7 @@ value={inputs.tipoProduto}
                       htmlFor="ctx-plantHeight"
                       className="flex items-center justify-between gap-1 text-[11px] font-medium text-[#3F3F46] mb-1"
                     >
-                      <span className="truncate">{t.context.plantHeightLabel}</span>{aj('plantHeight')}
+                      <span className="break-words">{t.context.plantHeightLabel}</span>{aj('plantHeight')}
                       {groundHCombined !== null && (
                         <span className="text-[10px] text-[#2F7D32] font-semibold tabular-nums shrink-0">
                           {lang === 'pt' ? 'h solo' : 'ground'}: {f(groundHCombined, 2)} m
@@ -2074,7 +2071,7 @@ value={inputs.tipoProduto}
 
                   {/* Operador & RT */}
                   <div>
-                    <label className="block text-[11px] font-medium text-[#3F3F46] mb-1 truncate">
+                    <label className="block text-[11px] font-medium text-[#3F3F46] mb-1 break-words">
                       {t.extras.contextExtra.operatorLabel}{aj('operador')}
                     </label>
                     <input
@@ -2086,7 +2083,7 @@ value={inputs.operador}
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-medium text-[#3F3F46] mb-1 truncate">
+                    <label className="block text-[11px] font-medium text-[#3F3F46] mb-1 break-words">
                       {t.extras.contextExtra.rtLabel}{aj('responsavelTecnico')}
                     </label>
                     <input
@@ -2104,7 +2101,7 @@ value={inputs.responsavelTecnico}
                   <div>
                     <label
                       htmlFor="ctx-equipmentType"
-                      className="block text-[11px] font-medium text-[#3F3F46] mb-1 truncate"
+                      className="block text-[11px] font-medium text-[#3F3F46] mb-1 break-words"
                     >
                       {t.context.equipmentTypeLabel}{aj('sprayerEquipment')}
                     </label>
@@ -2131,7 +2128,7 @@ value={inputs.responsavelTecnico}
                     <div>
                       <label
                         htmlFor="ctx-boomWidth"
-                        className="block text-[11px] font-medium text-[#3F3F46] mb-1 truncate"
+                        className="block text-[11px] font-medium text-[#3F3F46] mb-1 break-words"
                       >
                         {t.inputs.boomWidth}{aj('boomWidth')}
                       </label>
@@ -2157,7 +2154,7 @@ value={inputs.responsavelTecnico}
                     </div>
                   )}
                   <div>
-                    <label className="block text-[11px] font-medium text-[#3F3F46] mb-1 truncate">
+                    <label className="block text-[11px] font-medium text-[#3F3F46] mb-1 break-words">
                       {t.context.sprayerModelLabel}{aj('sprayerModel')}
                     </label>
                     <input
@@ -2170,7 +2167,7 @@ value={inputs.sprayerModel}
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-medium text-[#3F3F46] mb-1 truncate">
+                    <label className="block text-[11px] font-medium text-[#3F3F46] mb-1 break-words">
                       {t.context.tireSpecLabel}{aj('tireSpec')}
                     </label>
                     <input
@@ -2188,7 +2185,7 @@ value={inputs.tireSpec}
                       htmlFor="ctx-tireWidth"
                       className="flex items-center justify-between gap-1 text-[11px] font-medium text-[#3F3F46] mb-1"
                     >
-                      <span className="truncate">{t.context.tireWidthLabel}</span>{aj('tireWidth')}
+                      <span className="break-words">{t.context.tireWidthLabel}</span>{aj('tireWidth')}
                       {inputs.tireWidthUnit === 'cm' &&
                         croquiDimensions.tireWidthM && (
                           <span className="text-[10px] text-[#2F7D32] font-semibold tabular-nums shrink-0">
@@ -2230,7 +2227,7 @@ value={inputs.tireWidthUnit}
                   <div>
                     <label
                       htmlFor="ctx-trackWidth"
-                      className="block text-[11px] font-medium text-[#3F3F46] mb-1 truncate"
+                      className="block text-[11px] font-medium text-[#3F3F46] mb-1 break-words"
                     >
                       {t.context.trackWidthLabel}{aj('trackWidth')}
                     </label>
@@ -2251,7 +2248,7 @@ value={inputs.tireWidthUnit}
                     </div>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-medium text-[#3F3F46] mb-1 truncate">
+                    <label className="block text-[11px] font-medium text-[#3F3F46] mb-1 break-words">
                       {t.context.groundClearanceLabel}{aj('groundClearance')}
                     </label>
                     <div className="flex items-center gap-1.5">
@@ -2491,7 +2488,7 @@ value={inputs.filterMesh}
                             >
                               {field.num}
                             </span>
-                            <span className="truncate">{field.label}</span>{aj(field.key)}
+                            <span className="break-words">{field.label}</span>{aj(field.key)}
                           </label>
 
                           {field.syncHint && (
@@ -2955,7 +2952,7 @@ value={inputs.customPaperType}
                   </div>
 
                   <div className="border border-[#E2E2E8] rounded-[2px] overflow-x-auto max-h-80 overflow-y-auto">
-                    <table className="w-full border-collapse text-[11px]">
+                    <table className="w-full min-w-[440px] border-collapse text-[11px]">
                       <thead className="sticky top-0 bg-[#F6F6F8] border-b border-[#E2E2E8] text-[#555562]">
                         <tr>
                           <th className="py-1 px-1 text-center w-6">#</th>
@@ -3263,7 +3260,7 @@ value={inputs.uniformityTargetCoverage}
                   )}
                   <span>{t.common.howCalculatedTitle}</span>
                 </span>
-                <span className="text-[11px] text-[#6E6E7A] truncate max-w-[260px]">
+                <span className="text-[11px] text-[#6E6E7A] break-words text-right max-w-[260px]">
                   {screenText.formulaRef.split('-')[0].trim()}
                 </span>
               </button>
@@ -3455,11 +3452,7 @@ value={inputs.uniformityTargetCoverage}
                 <div className="w-full bg-[#FFFFFF] border border-[#E2E2E8] rounded-[2px] p-3">
                   <img
                     src={
-                      screen === 'droneSprayer'
-                        ? '/assets/aistudio/drone-pulverizador_297cc9f3.webp'
-                        : inputs.sprayerEquipment === 'mountedTractor'
-                          ? '/assets/aistudio/trator-pulverizador-montado_b9d4338b.webp'
-                          : '/assets/aistudio/pulverizador-autopropelido_134f955d.webp'
+                      imagemEquipamento(screen === 'droneSprayer', inputs.sprayerEquipment)
                     }
                     alt={
                       screen === 'droneSprayer'

@@ -51,10 +51,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
   return (
     <div className="flex-1 min-h-0 flex flex-col overflow-hidden bg-[#F6F6F8]">
-      <div className="px-5 py-3 bg-[#FFFFFF] border-b border-[#E2E2E8] flex items-center justify-between gap-4 shrink-0">
+      <div className="px-5 py-3 bg-[#FFFFFF] border-b border-[#E2E2E8] flex items-center justify-between gap-x-4 gap-y-2 shrink-0 flex-wrap">
         <div>
           <h1 className="text-[15px] font-semibold text-[#1A1A1A] flex items-center gap-2">
-            <SlidersHorizontal className="w-4 h-4 text-[#2F7D32]" />
+            <SlidersHorizontal className="w-4 h-4 shrink-0 text-[#2F7D32]" />
             <span>{t.extras.settingsTitle}</span>
           </h1>
           <p className="text-xs text-[#555562] mt-0.5">
@@ -62,7 +62,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2 flex-wrap">
           <button
             type="button"
             onClick={onToggleHighContrast}

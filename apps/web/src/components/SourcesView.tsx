@@ -53,7 +53,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
 
   return (
     <div className="flex-1 min-h-0 flex flex-col overflow-hidden bg-[#F6F6F8]">
-      <div className="px-5 py-3 bg-[#FFFFFF] border-b border-[#E2E2E8] flex items-center justify-between gap-4 shrink-0">
+      <div className="px-5 py-3 bg-[#FFFFFF] border-b border-[#E2E2E8] flex items-center justify-between gap-x-4 gap-y-2 shrink-0 flex-wrap">
         <div>
           <h1 className="text-[15px] font-semibold text-[#1A1A1A] flex items-center gap-2">
             <BookOpen className="w-4 h-4 text-[#2F7D32]" />

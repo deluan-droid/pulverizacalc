@@ -19,7 +19,7 @@ import RegistroOperacaoPanel from '../components/RegistroOperacaoPanel';
 import { ScreenWorkspace } from '../components/ScreenWorkspace';
 import { SettingsView } from '../components/SettingsView';
 import { BoomHeightPanel, CollectionTimerPanel, SpeedStopwatchPanel } from '../components/TimersAndCollection';
-import { AJUDA_CAMPOS, getAjuda, PREFIXO_LIMIAR } from '../data/ajudaCampos';
+import { AJUDA_CAMPOS, getAjuda, PREFIXO_LIMIAR, ROTULOS_AJUDA } from '../data/ajudaCampos';
 import { getFonteById } from '../data/fontes';
 import { cloneDefaultLimiares, DEFAULT_LIMIARES, type LimiarKey } from '../data/limiares';
 import type { CalculatorInputs, Language } from '../types/calculator';
@@ -242,8 +242,15 @@ describe('ajuda: acessibilidade do botão e do popover', () => {
     expect(html).toContain('type="button"');
     expect(html).toContain('aria-expanded="false"');
     expect(html).toContain('aria-haspopup="dialog"');
-    expect(html).toContain('aria-label="Ajuda"');
+    expect(html).toContain('aria-label="Ajuda"'); // sem DOM, ainda sem o nome do campo
     expect(html).not.toContain('role="dialog"');
+  });
+  it('no navegador o rótulo do botão vira "Ajuda: <nome do campo>" (PT) e "Help: <field name>" (EN), lido do rótulo que o envolve', () => {
+    const fonte = readFileSync(path.join(RAIZ, 'components', 'AjudaCampo.tsx'), 'utf8');
+    expect(fonte).toContain('nomeDoCampo(botao.current)');
+    expect(fonte).toContain('`${rot.botao}: ${nome}`');
+    expect(ROTULOS_AJUDA.pt.botao).toBe('Ajuda');
+    expect(ROTULOS_AJUDA.en.botao).toBe('Help');
   });
   it('id inexistente não desenha botão', () => {
     expect(renderToStaticMarkup(React.createElement(AjudaCampo, { id: 'nao-existe', lang: 'pt' }))).toBe('');

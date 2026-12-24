@@ -12,6 +12,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { getFonteById } from '../data/fontes';
+import { LICENCA_APP, LICENCAS_TERCEIROS } from '../data/licencas';
 import { TRANSLATIONS } from '../i18n/translations';
 import { GoldenTestResult, Language, ScreenId } from '../types/calculator';
 import { APP_VERSION, SCHEMA_VERSION } from '../utils/calculations';
@@ -167,6 +168,27 @@ export const HelpModals: React.FC<HelpModalsProps> = ({
                   <li key={i}>• {b}</li>
                 ))}
               </ul>
+
+              <details data-licencas className="border border-[#E2E2E8] rounded-[2px] bg-[#F6F6F8]">
+                <summary className="px-2.5 py-2 cursor-pointer text-xs font-semibold text-[#1A1A1A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F7D32]">
+                  {lang === 'pt' ? 'Licença e avisos de terceiros' : 'License and third-party notices'}
+                </summary>
+                <div className="px-2.5 pb-2.5 space-y-2 text-[10px] text-[#3F3F46]">
+                  <div className="font-semibold text-[#1A1A1A]">
+                    {lang === 'pt' ? 'PulverizaCalc: licença MIT' : 'PulverizaCalc: MIT license'}
+                  </div>
+                  <pre className="whitespace-pre-wrap break-words font-sans leading-snug">{LICENCA_APP}</pre>
+                  <div className="font-semibold text-[#1A1A1A] pt-1">
+                    {lang === 'pt' ? 'Componentes de terceiros embutidos' : 'Bundled third-party components'}
+                  </div>
+                  {LICENCAS_TERCEIROS.map((l) => (
+                    <div key={l.nome}>
+                      <div className="font-semibold">{l.nome} {l.versao} ({l.licenca})</div>
+                      <pre className="whitespace-pre-wrap break-words font-sans leading-snug">{l.texto}</pre>
+                    </div>
+                  ))}
+                </div>
+              </details>
             </>
           )}
 

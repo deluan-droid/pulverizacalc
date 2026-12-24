@@ -6,6 +6,15 @@ import { getFonteById } from '../data/fontes';
 import type { Language } from '../types/calculator';
 import { aoApertarTecla } from '../utils/painelAcessivel';
 
+/** Nome do campo lido do rótulo que envolve o botão (sem o próprio botão e sem controles). */
+function nomeDoCampo(btn: HTMLElement): string {
+  const pai = btn.closest('label') ?? btn.parentElement;
+  if (!pai) return '';
+  const copia = pai.cloneNode(true) as HTMLElement;
+  copia.querySelectorAll('button,select,input,textarea,[data-ajuda]').forEach((n) => n.remove());
+  return (copia.textContent ?? '').replace(/\s+/g, ' ').trim().replace(/^\d+\.?\s*/, '').slice(0, 60);
+}
+
 /**
  * Botão "i" ao lado do rótulo. Abre um cartão com: o que é, unidade, como medir, exemplo,
  * faixa de referência e fonte. Não depende de posição em pixels (CSS puro, cabe em 360 px).
@@ -18,6 +27,10 @@ export const AjudaCampo: React.FC<{ id: string; lang: Language }> = ({ id, lang 
   const painel = useRef<HTMLDivElement>(null);
   const uid = useId();
   const rot = ROTULOS_AJUDA[lang];
+  const [nome, setNome] = useState('');
+  useEffect(() => {
+    if (botao.current) setNome(nomeDoCampo(botao.current));
+  }, [lang]);
 
   useEffect(() => {
     if (!aberto) return;
@@ -60,7 +73,7 @@ export const AjudaCampo: React.FC<{ id: string; lang: Language }> = ({ id, lang 
         ref={botao}
         type="button"
         data-ajuda={id}
-        aria-label={rot.botao}
+        aria-label={nome ? `${rot.botao}: ${nome}` : rot.botao}
         aria-expanded={aberto}
         aria-haspopup="dialog"
         aria-controls={aberto ? uid : undefined}
@@ -69,7 +82,7 @@ export const AjudaCampo: React.FC<{ id: string; lang: Language }> = ({ id, lang 
           e.stopPropagation();
           setAberto((v) => !v);
         }}
-        className="inline-flex items-center justify-center w-4 h-4 ml-1 align-middle shrink-0 rounded-full border border-[#B8D8B9] bg-[#FFFFFF] text-[#2F7D32] text-[10px] font-bold leading-none cursor-pointer hover:bg-[#EDF5ED] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F7D32]"
+        className="relative inline-flex items-center justify-center w-4 h-4 ml-1 before:content-[''] before:absolute before:-inset-2.5 sm:before:hidden align-middle shrink-0 rounded-full border border-[#B8D8B9] bg-[#FFFFFF] text-[#2F7D32] text-[10px] font-bold leading-none cursor-pointer hover:bg-[#EDF5ED] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F7D32]"
       >
         i
       </button>

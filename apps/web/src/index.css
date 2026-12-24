@@ -161,3 +161,25 @@
     color: #333333;
   }
 }
+
+/* Celular/toque: alvo de toque minimo de 32 px (o botao "i" de ajuda ganha area extra por pseudo-elemento) */
+@media (pointer: coarse), (max-width: 640px) {
+  button:not([data-ajuda]),
+  summary,
+  select,
+  textarea,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]) {
+    min-height: 32px;
+  }
+  button:not([data-ajuda]) {
+    min-width: 32px;
+  }
+  label:has(> input[type="checkbox"], > input[type="radio"]) {
+    min-height: 32px;
+  }
+  input[type="checkbox"],
+  input[type="radio"] {
+    width: 20px;
+    height: 20px;
+  }
+}

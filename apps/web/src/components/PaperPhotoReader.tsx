@@ -338,18 +338,12 @@ export const PaperPhotoReader: React.FC<PaperPhotoReaderProps> = ({ lang, limiar
             <svg ref={svgRef} viewBox={`0 0 ${foto.width} ${foto.height}`} className="absolute inset-0 w-full h-full touch-none" data-foto="cantos">
               <polygon points={cantos.map((c) => `${c.x},${c.y}`).join(' ')} fill="rgba(47,125,50,0.12)" stroke="#2F7D32" strokeWidth={Math.max(2, foto.width / 500)} />
               {cantos.map((c, i) => (
-                <circle
+                <g
                   key={i}
-                  cx={c.x}
-                  cy={c.y}
-                  r={Math.max(10, foto.width / 90)}
-                  fill="#FFFFFF"
-                  stroke="#2F7D32"
-                  strokeWidth={Math.max(2, foto.width / 500)}
                   tabIndex={0}
                   role="button"
                   aria-label={`${t.cornersTitle}: ${(t.cornerNames[i] as string)}`}
-                  className="cursor-grab focus:outline-none focus-visible:stroke-[#EA7B00]"
+                  className="group cursor-grab focus:outline-none"
                   onPointerDown={(e) => e.currentTarget.setPointerCapture(e.pointerId)}
                   onPointerMove={(e) => {
                     if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
@@ -358,7 +352,19 @@ export const PaperPhotoReader: React.FC<PaperPhotoReaderProps> = ({ lang, limiar
                   }}
                   onPointerUp={(e) => e.currentTarget.releasePointerCapture(e.pointerId)}
                   onKeyDown={(e) => aoTecla(i, e)}
-                />
+                >
+                  {/* área de toque de ~32 px na tela, independente do tamanho da foto */}
+                  <circle cx={c.x} cy={c.y} r={(16 * foto.width) / (svgRef.current?.clientWidth || 320)} fill="transparent" />
+                  <circle
+                    cx={c.x}
+                    cy={c.y}
+                    r={Math.max(10, foto.width / 90)}
+                    fill="#FFFFFF"
+                    stroke="#2F7D32"
+                    strokeWidth={Math.max(2, foto.width / 500)}
+                    className="group-focus-visible:stroke-[#EA7B00] pointer-events-none"
+                  />
+                </g>
               ))}
             </svg>
           </div>

@@ -491,7 +491,7 @@ export const OperationHeatmap: React.FC<OperationHeatmapProps> = ({
         {/* Uniformity Metrics (Interior + Whole Field when distinct) */}
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
           <div className="p-2 bg-[#F6F6F8] border border-[#E2E2E8] rounded-[2px]">
-            <div className="text-[10px] text-[#555562] truncate">
+            <div className="text-[10px] text-[#555562] break-words">
               {sh.interiorCvLabel}
             </div>
             <div className="text-sm font-bold text-[#1A1A1A] tabular-nums mt-0.5">
@@ -500,7 +500,7 @@ export const OperationHeatmap: React.FC<OperationHeatmapProps> = ({
           </div>
           {cvDiffersFromTotal && (
             <div className="p-2 bg-[#F6F6F8] border border-[#E2E2E8] rounded-[2px]">
-              <div className="text-[10px] text-[#555562] truncate">
+              <div className="text-[10px] text-[#555562] break-words">
                 {sh.totalCvLabel}
               </div>
               <div className="text-sm font-bold text-[#1A1A1A] tabular-nums mt-0.5">
@@ -509,7 +509,7 @@ export const OperationHeatmap: React.FC<OperationHeatmapProps> = ({
             </div>
           )}
           <div className="p-2 bg-[#F6F6F8] border border-[#E2E2E8] rounded-[2px]">
-            <div className="text-[10px] text-[#555562] truncate">
+            <div className="text-[10px] text-[#555562] break-words">
               {sh.meanRateLabel}
             </div>
             <div className="text-sm font-bold text-[#2F7D32] tabular-nums mt-0.5">
@@ -517,7 +517,7 @@ export const OperationHeatmap: React.FC<OperationHeatmapProps> = ({
             </div>
           </div>
           <div className="p-2 bg-[#F6F6F8] border border-[#E2E2E8] rounded-[2px]">
-            <div className="text-[10px] text-[#555562] truncate">
+            <div className="text-[10px] text-[#555562] break-words">
               {sh.minRateLabel}
             </div>
             <div className="text-sm font-bold text-[#1A1A1A] tabular-nums mt-0.5">
@@ -525,7 +525,7 @@ export const OperationHeatmap: React.FC<OperationHeatmapProps> = ({
             </div>
           </div>
           <div className="p-2 bg-[#F6F6F8] border border-[#E2E2E8] rounded-[2px]">
-            <div className="text-[10px] text-[#555562] truncate">
+            <div className="text-[10px] text-[#555562] break-words">
               {sh.maxRateLabel}
             </div>
             <div className="text-sm font-bold text-[#1A1A1A] tabular-nums mt-0.5">

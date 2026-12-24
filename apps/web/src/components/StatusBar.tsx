@@ -32,7 +32,7 @@ export const StatusBar: React.FC<StatusBarProps> = ({
   const allTestsOk = testsPassed === testsTotal;
 
   return (
-    <footer className="no-print h-7 bg-[#FFFFFF] border-t border-[#E2E2E8] px-3 flex items-center justify-between text-[11px] text-[#555562] select-none shrink-0 gap-3">
+    <footer className="no-print min-h-7 bg-[#FFFFFF] border-t border-[#E2E2E8] px-3 flex items-center justify-between text-[11px] text-[#555562] select-none shrink-0 gap-3">
       <div className="flex items-center gap-2.5 min-w-0">
         {activeError ? (
           <span className="font-semibold text-[#B71C1C] shrink-0 truncate max-w-[360px]">
@@ -43,8 +43,8 @@ export const StatusBar: React.FC<StatusBarProps> = ({
             {t.status.ready}
           </span>
         )}
-        <span className="text-[#D4D4DC]">|</span>
-        <span className="truncate">
+        <span className="text-[#D4D4DC] hidden sm:inline">|</span>
+        <span className="truncate hidden sm:inline">
           {t.status.screenLabel}:{' '}
           <strong className="font-semibold text-[#1A1A1A]">
             {t.sidebar.items[activeScreen]}
@@ -68,7 +68,7 @@ export const StatusBar: React.FC<StatusBarProps> = ({
         <button
           type="button"
           onClick={onOpenGoldenTests}
-          className={`px-1.5 py-0.5 rounded-[2px] border text-[11px] font-semibold tabular-nums cursor-pointer transition-colors ${
+          className={`px-1.5 py-1.5 sm:py-0.5 rounded-[2px] border text-[11px] font-semibold tabular-nums cursor-pointer transition-colors ${
             allTestsOk
               ? 'bg-[#F6F6F8] border-[#E2E2E8] text-[#2F7D32] hover:bg-[#EDF5ED]'
               : 'bg-[#FDECEC] border-[#E8B4B4] text-[#B71C1C] hover:bg-[#FBDCDC]'
@@ -77,8 +77,8 @@ export const StatusBar: React.FC<StatusBarProps> = ({
           {t.status.testsLabel}: {testsPassed}/{testsTotal}{' '}
           {allTestsOk ? t.status.testsOk : t.status.testsFail}
         </button>
-        <span className="text-[#D4D4DC]">|</span>
-        <span>
+        <span className="text-[#D4D4DC] hidden sm:inline">|</span>
+        <span className="hidden sm:inline">
           {t.status.languageLabel}:{' '}
           <strong className="font-semibold text-[#1A1A1A]">
             {lang === 'pt' ? 'PT-BR' : 'EN'}

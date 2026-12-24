@@ -340,7 +340,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
             <h1 className="text-[15px] font-semibold text-[#1A1A1A] leading-tight">
               {t.report.title}
             </h1>
-            <p className="text-xs text-[#555562] mt-0.5 tabular-nums truncate">
+            <p className="text-xs text-[#555562] mt-0.5 tabular-nums">
               {t.report.generatedAt}:{' '}
               <strong className="font-semibold text-[#1A1A1A]">
                 {formatDateTime(now, lang)}
@@ -357,7 +357,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
           </div>
         </div>
 
-        <div className="no-print flex items-center gap-1.5 flex-wrap shrink-0">
+        <div className="no-print flex items-center gap-1.5 flex-wrap min-w-0 max-w-full">
           <button
             type="button"
             onClick={onSaveToHistory}
@@ -473,7 +473,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
                   className="py-2 flex items-center justify-between gap-3 text-xs"
                 >
                   <div className="min-w-0">
-                    <div className="font-semibold text-[#1A1A1A] truncate">
+                    <div className="font-semibold text-[#1A1A1A] break-words">
                       {rec.resumoTitulo}
                     </div>
                     <div className="text-[11px] text-[#555562] tabular-nums">
@@ -977,7 +977,7 @@ const ReportSection: React.FC<{
           {inputsList.map(([k, v], i) => (
             <div key={i} className="flex items-baseline justify-between gap-2 text-[11px]">
               <span>{k}</span>
-              <span className="tabular-nums shrink-0">{v}</span>
+              <span className="tabular-nums text-right break-words min-w-0">{v}</span>
             </div>
           ))}
         </div>
@@ -992,7 +992,7 @@ const ReportSection: React.FC<{
             {inputsList.map(([k, v], i) => (
               <div key={i} className="flex items-baseline justify-between gap-2">
                 <span className="text-[#555562]">{k}</span>
-                <span className="font-medium text-[#1A1A1A] tabular-nums shrink-0">
+                <span className="font-medium text-[#1A1A1A] tabular-nums text-right break-words min-w-0">
                   {v}
                 </span>
               </div>
@@ -1008,7 +1008,7 @@ const ReportSection: React.FC<{
             {outputsList.map(([k, v], i) => (
               <div key={i} className="flex items-baseline justify-between gap-2">
                 <span className="text-[#555562]">{k}</span>
-                <span className="font-semibold text-[#1A1A1A] tabular-nums shrink-0">
+                <span className="font-semibold text-[#1A1A1A] tabular-nums text-right break-words min-w-0">
                   {v}
                 </span>
               </div>
@@ -1061,7 +1061,7 @@ const ReportSection: React.FC<{
           {extras.limiares.map((l, i) => (
             <li key={i} className="flex items-baseline justify-between gap-2 text-[#555562]">
               <span>{l.rotulo}</span>
-              <span className="tabular-nums shrink-0 text-[#1A1A1A]">
+              <span className="tabular-nums text-right break-words min-w-0 text-[#1A1A1A]">
                 {l.valor} ({l.fonte})
               </span>
             </li>

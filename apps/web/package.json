@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build:unico": "node scripts/gerar-licencas.mjs && vite build --mode unico"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
