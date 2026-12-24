@@ -102,6 +102,14 @@ describe('relatório com dados completos', () => {
     expect(totalAlertas).toBeGreaterThan(0);
   });
 
+  it('papel: só a densidade do tipo de produto escolhido entra nos limiares, e o aviso legal não se repete', () => {
+    const inputs = { ...getInitialExampleInputs('pt'), tipoProduto: 'fungicidaCont' as const };
+    const h = monta(inputs).html;
+    expect(h).toContain('Fungicida de contato, densidade');
+    expect(h).not.toContain('Herbicida pré-emergente, densidade');
+    expect(h.split('Ferramenta de apoio ao cálculo operacional').length - 1).toBe(1);
+  });
+
   it('cabeçalho, folga do pneu, simulação rotulada, aviso legal e registros', () => {
     expect(m.html).toContain('Código de conferência');
     expect(m.html).toContain('schema_version=');

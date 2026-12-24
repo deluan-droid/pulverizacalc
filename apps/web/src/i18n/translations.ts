@@ -561,7 +561,7 @@ export const TRANSLATIONS: Record<
       syncCapacityPrefix: 'Usar Ce calculada',
       syncTargetVolumePrefix: 'Usar volume-alvo',
       simulationBanner:
-        'Simulação: não substitui o receituário agronômico, a bula do produto nem a orientação do Responsável Técnico (RT). Confira dose registrada, EPI e condições no momento da aplicação.',
+        'Simulação: estimativa de planejamento, não medição de campo.',
     },
     status: {
       ready: 'Sem erro de campo',
@@ -642,7 +642,7 @@ export const TRANSLATIONS: Record<
       tireClearanceTitle: 'Folga pneu × linha da cultura (análise geométrica)',
       hypothesisLabel: 'Hipótese adotada',
       hypothesisText:
-        'Melhor deslocamento lateral possível, com as folgas das rodas esquerda e direita igualadas (as duas rodas só centram juntas na entrelinha quando a bitola é múltiplo do espaçamento entre linhas).',
+        'máquina deslocada para igualar a folga das duas rodas.',
       hypothesisMultipleNote:
         'Bitola múltipla do espaçamento: as duas rodas centram juntas na entrelinha.',
       leftMinClearanceLabel: 'Folga mín. real (roda esq.)',
@@ -651,7 +651,7 @@ export const TRANSLATIONS: Record<
       crushingSafeBadge: 'Sem sobreposição à linha',
       crushingRiskBadge: 'Risco de amassamento',
       crushingOverlapText:
-        'Sobreposição geométrica de {cm} cm sobre a linha da cultura, risco de amassamento (análise geométrica, sem indicação de produto ou dose).',
+        'Sobreposição geométrica de {cm} cm sobre a linha da cultura, risco de amassamento.',
       groundClearanceLabel: 'Vão livre',
       crops: {
         soybean: 'Soja',
@@ -712,9 +712,9 @@ export const TRANSLATIONS: Record<
         formulaRef:
           'FAO / Embrapa / ASABE EP389, Equação fundamental de calibração de barras hidráulicas.',
         observations: [
-          'Colete a vazão de pelo menos 4 bicos ao longo da barra por 60 segundos com água limpa e rotação nominal da TDP/bomba.',
-          'Meça a velocidade real no próprio talhão em condição de solo e carga representativas da operação.',
-          'Desvios além da tolerância definida em Configurações (padrão ±5%) indicam conferir pressão (dentro da faixa da ponta), velocidade e pontas, conforme orientação técnica.',
+          'Colete a vazão de pelo menos 8 bicos ao longo da barra (2 por seção), com água limpa e na rotação de trabalho.',
+          'Meça a velocidade no próprio talhão, com a carga de trabalho.',
+          'Se passar da tolerância, confira pressão, velocidade e pontas.',
         ],
         concepts: [
           {
@@ -743,9 +743,9 @@ export const TRANSLATIONS: Record<
         formulaRef:
           'ASABE EP496.3 / Mialhe, Capacidade de campo efetiva de máquinas agrícolas.',
         observations: [
-          'Demarque uma pista plana ou representativa do talhão (ex.: 50 m ou 100 m) e cronometre o conjunto já embalado antes da marca inicial.',
-          'A eficiência de campo contempla manobras de cabeceira e sobreposição de passadas (valores típicos entre 65% e 80% para barras).',
-          'Velocidades acima de 14 km/h sem barra estabilizada elevam a oscilação vertical dos bicos e o potencial de deriva.',
+          'Cronometre 50 m ou 100 m com o conjunto já embalado.',
+          'Eficiência de campo típica com barra: 65% a 80%, já com manobras e sobreposição.',
+          'Acima de 14 km/h, a barra sem estabilização oscila mais e aumenta a deriva.',
         ],
         concepts: [
           {
@@ -774,9 +774,9 @@ export const TRANSLATIONS: Record<
         formulaRef:
           'ISO 10625 / ANDEF / Embrapa, Relação vazão-pressão em pontas hidráulicas (q₂ = q₁·√(P₂/P₁)) e critério de desgaste de +10%.',
         observations: [
-          'Regulagem compara a vazão requerida para o alvo contra a vazão nominal da ponta corrigida para a pressão de trabalho atual.',
-          'Desgaste compara a vazão medida do bico usado contra a vazão nominal corrigida à mesma pressão de trabalho, evitando confundir erro de regulagem com desgaste de orifício.',
-          'Substitua o conjunto de pontas quando o desgaste superar +10%; vazões abaixo de −10% indicam possível entupimento de bico/pré-filtro ou erro de manômetro.',
+          'Regulagem: vazão necessária contra a nominal da ponta, na pressão de trabalho.',
+          'Desgaste: vazão medida contra a nominal, na mesma pressão.',
+          'Vazão muito acima da nominal indica desgaste; muito abaixo, entupimento ou erro de manômetro.',
         ],
         concepts: [
           {
@@ -805,11 +805,10 @@ export const TRANSLATIONS: Record<
         formulaRef:
           'Estatística descritiva amostral (n − 1) para densidade (gotas/cm²), cobertura (%) e coeficiente de variação (CV%).',
         observations: [
-          'Manuseie os papéis sensíveis com luvas secas e proteja-os da umidade antes e imediatamente após a coleta.',
-          'Registre em cada amostra a posição na barra, o terço da planta/altura e a orientação do cartão.',
-          'Digitalize ou fotografe os cartões logo após a secagem para manter registro auditável junto à contagem manual ou ao aplicativo externo.',
-          'Repita amostragens em múltiplos pontos ao longo da barra e em diferentes níveis do dossel para representar a variabilidade espacial.',
-          'Interprete os valores descritivos sempre em conjunto com a bula do produto, as especificações do fabricante do papel e o Responsável Técnico (RT).',
+          'Use luvas secas e proteja os papéis da umidade.',
+          'Anote a posição na barra, a altura na planta e a orientação de cada cartão.',
+          'Fotografe os cartões logo após secar.',
+          'Repita em vários pontos da barra e alturas da planta.',
         ],
         concepts: [
           {
@@ -838,9 +837,9 @@ export const TRANSLATIONS: Record<
         formulaRef:
           'Estequiometria volumétrica de calda, dose e volume definidos pelo receituário agronômico e bula.',
         observations: [
-          'A dose do produto e o volume de calda devem seguir estritamente o receituário agronômico, a bula do fabricante e a orientação do Responsável Técnico (RT).',
-          'Em formulações líquidas (L/ha), o volume de água descontado corresponde ao volume do produto adicionado; em formulações sólidas (kg/ha), o deslocamento volumétrico do sólido é desprezado (água ≈ calda).',
-          'Em cargas parciais, confira o visor de nível do tanque antes da adição do produto e respeite a sequência de mistura da bula e uso de EPI.',
+          'Dose e volume de calda vêm da bula e do receituário.',
+          'Produto líquido desconta do volume de água; produto sólido não desconta.',
+          'Na carga parcial, confira o nível do tanque antes de pôr o produto e siga a ordem de mistura da bula.',
         ],
         concepts: [
           {
@@ -869,9 +868,8 @@ export const TRANSLATIONS: Record<
         formulaRef:
           'Psicrometria FAO-56: pressão atmosférica pela altitude, pressão de vapor de saturação e equação psicrométrica resolvida por bisseção.',
         observations: [
-          'Os parâmetros exibidos servem apenas como referência física de evaporação e deriva; a decisão de aplicar cabe exclusivamente ao Responsável Técnico (RT), ao receituário agronômico e à bula do produto.',
-          'A altitude altera a pressão atmosférica local e o coeficiente psicrométrico (γ = 0,000665·P), modificando a temperatura de bulbo úmido e o Delta T.',
-          'Faixas de referência usualmente citadas em literatura técnica: Delta T entre 2 °C e 8 °C, umidade relativa ≥ 55% e vento entre 3 e 10 km/h.',
+          'A altitude muda a pressão do ar e, com ela, o Delta T.',
+          'O clima muda no dia: meça de novo durante a operação.',
         ],
         concepts: [
           {
@@ -900,9 +898,8 @@ export const TRANSLATIONS: Record<
         formulaRef:
           'Balanço logístico operacional, tempos produtivos de aplicação vs. paradas de abastecimento.',
         observations: [
-          'Esta simulação estima apenas tempos e número de cargas para apoio ao planejamento logístico.',
-          'Reduzir o tempo de parada com apoio de abastecimento próximo ao talhão impacta diretamente o tempo total da operação.',
-          'Considere adicionalmente deslocamentos entre talhões, limpeza de filtros e lavagem do circuito ao programar o turno.',
+          'Apoio de abastecimento perto do talhão reduz o tempo parado.',
+          'Some à parte deslocamento entre talhões, limpeza de filtros e lavagem.',
         ],
         concepts: [
           {
@@ -931,9 +928,9 @@ export const TRANSLATIONS: Record<
         formulaRef:
           'Portaria MAPA nº 298/2021 / ANAC RBAC-E nº 94 / Equação de vazão em faixa efetiva de aplicação aérea.',
         observations: [
-          'A operação com drone pulverizador (RPA) exige bula/registro compatível com aplicação aérea/RPA, receituário agronômico, piloto habilitado e cumprimento das normas do MAPA, ANAC e DECEA.',
-          'A largura da faixa efetiva depende da altura de voo, do espectro de gotas, do downwash dos rotores e do vento cruzado; valide a uniformidade em campo com papéis hidrossensíveis.',
-          'A capacidade operacional máxima teórica não inclui o tempo de pouso, troca de baterias, reabastecimento de calda e deslocamento até a cabeceira.',
+          'Drone exige bula compatível com aplicação aérea, receituário, piloto habilitado e normas MAPA/ANAC/DECEA.',
+          'A faixa efetiva muda com altura de voo, gota e vento: confira com papel hidrossensível.',
+          'A capacidade máxima teórica não inclui pouso, bateria, reabastecimento e deslocamento.',
         ],
         concepts: [
           {
@@ -1123,7 +1120,7 @@ export const TRANSLATIONS: Record<
         other: 'Outro informado pelo usuário',
       },
       userMeasuredNotice:
-        'Contagem e cobertura são medidas/informadas pelo usuário (contagem manual ou aplicativo externo); o PulverizaCalc não inventa valores; a leitura por foto é uma estimativa por imagem que você revisa antes de usar.',
+        'Contagem e cobertura são informadas por você. A leitura por foto é estimativa por imagem: revise antes de usar.',
       samplesTitle: 'Amostras / cartões avaliados',
       samplesHint: 'Mín. 2 para CV · Máx. 12 amostras',
       addSampleBtn: 'Adicionar amostra',
@@ -1292,10 +1289,10 @@ export const TRANSLATIONS: Record<
         'Portaria SDA nº 1.187/2024: a Portaria MAPA nº 298/2021 esteve em revisão em consulta pública (consulte vigência atual no MAPA).',
       paperLimitsTitle: 'Limites do papel hidrossensível [ALERTA DE SEGURANÇA]',
       paperLimitsBody:
-        'Gotas < 50 µm (ou < 100 µm conforme umidade) podem não deixar mancha visível; gotas > 500 µm respingam ou coalescem; cobertura > 20% aumenta sobreposição de manchas e reduz precisão; cobertura > 50% perde confiabilidade quantitativa; UR > 85% escurece o papel pela umidade do ar. Avaliação em papel é referência de distribuição, nunca aprovação isolada de eficiência.',
+        'Gotas < 50 µm podem não marcar (< 100 µm conforme a umidade); > 500 µm respingam. Cobertura > 20% perde precisão; > 50% não serve para contagem. UR > 85% escurece o papel. O papel mostra distribuição, não eficiência do produto.',
       settingsTitle: 'Configurações: Limiares Editáveis e Exibição',
       settingsSubtitle:
-        'Ajuste os limiares padrão do app. Valores com tag [FATO/FONTE] exibem a fonte original; valores [PADRÃO DO APP, editável] podem ser adaptados ao protocolo da propriedade.',
+        'Mude aqui os limites que o app usa nos avisos.',
       sourcesTitle: 'Fontes Técnicas e Referências Bibliográficas',
       sourcesSubtitle:
         'Catálogo completo das fontes verificáveis utilizadas nas fórmulas, tabelas ISO/ASABE, protocolos de papel, normas de drone e psicrometria (0 chamadas externas em tempo de execução).',
@@ -1338,7 +1335,7 @@ export const TRANSLATIONS: Record<
         paperCvRow: 'CV medido em papel sensível (Uniformidade)',
         paperUnavailable: 'Sem leitura válida (≥ 3 cartões em Uniformidade e gotas)',
         comparisonNote:
-          'Comparação puramente descritiva entre o modelo geométrico de sobreposição e a variabilidade medida nos cartões informados, sem diagnóstico automático.',
+          'Só coloca lado a lado o CV do modelo e o CV dos cartões.',
       },
     },
   },
@@ -1402,7 +1399,7 @@ export const TRANSLATIONS: Record<
       syncCapacityPrefix: 'Use calculated Ce',
       syncTargetVolumePrefix: 'Use target volume',
       simulationBanner:
-        'Simulation: does not replace the agronomic prescription, product label, or Technical Advisor (RT) guidance. Verify registered dose, PPE, and field conditions at application time.',
+        'Simulation: a planning estimate, not a field measurement.',
     },
     status: {
       ready: 'No field error',
@@ -1483,7 +1480,7 @@ export const TRANSLATIONS: Record<
       tireClearanceTitle: 'Tire-to-row clearance (geometric analysis)',
       hypothesisLabel: 'Adopted hypothesis',
       hypothesisText:
-        'Best lateral shift, equalizing left and right wheel clearances (both wheels center together in the inter-row only when track width is a multiple of row spacing).',
+        'machine shifted sideways so both wheels have equal clearance.',
       hypothesisMultipleNote:
         'Track width is a multiple of row spacing: both wheels center together.',
       leftMinClearanceLabel: 'Actual min. clear. (left wheel)',
@@ -1492,7 +1489,7 @@ export const TRANSLATIONS: Record<
       crushingSafeBadge: 'No row overlap',
       crushingRiskBadge: 'Crushing risk',
       crushingOverlapText:
-        'Geometric overlap of {cm} cm on the crop row, crushing risk (pure geometric calculation, no product or dose indication).',
+        'Geometric overlap of {cm} cm on the crop row, crushing risk.',
       groundClearanceLabel: 'Ground clearance',
       crops: {
         soybean: 'Soybean',
@@ -1553,9 +1550,9 @@ export const TRANSLATIONS: Record<
         formulaRef:
           'FAO / Embrapa / ASABE EP389, Fundamental hydraulic boom calibration equation.',
         observations: [
-          'Collect output from at least 4 nozzles across the boom for 60 seconds using clean water at rated PTO/pump RPM.',
-          'Measure actual travel speed inside the field under representative soil and load conditions.',
-          'Deviations beyond the tolerance set in Settings (default ±5%) call for checking pressure (within tip limits), ground speed and nozzles, per technical guidance.',
+          'Collect output from at least 8 nozzles across the boom (2 per section), with clean water at working RPM.',
+          'Measure speed in the field itself, with the working load.',
+          'If it exceeds the tolerance, check pressure, speed and tips.',
         ],
         concepts: [
           {
@@ -1582,9 +1579,9 @@ export const TRANSLATIONS: Record<
         formulaRef:
           'ASABE EP496.3: Agricultural machinery effective field capacity.',
         observations: [
-          'Mark a representative test course (e.g., 50 m or 100 m) and cross the start marker already at steady operating speed.',
-          'Field efficiency accounts for headland turns and pass overlap (typically 65%-80% for boom sprayers).',
-          'Speeds above 14 km/h without active boom suspension increase vertical boom bounce and drift potential.',
+          'Time 50 m or 100 m with the machine already at steady speed.',
+          'Typical boom field efficiency: 65% to 80%, turns and overlap included.',
+          'Above 14 km/h, a boom without suspension bounces more and drift increases.',
         ],
         concepts: [
           {
@@ -1613,9 +1610,9 @@ export const TRANSLATIONS: Record<
         formulaRef:
           'ISO 10625 / Standard Spray Engineering, Orifice flow-pressure law (q₂ = q₁·√(P₂/P₁)) and +10% wear threshold.',
         observations: [
-          'Regulation compares required flow against catalog nominal flow corrected to current working pressure.',
-          'Wear compares measured flow of the used tip against corrected nominal flow at the same working pressure-preventing regulation errors from being masked as wear.',
-          'Replace tips when wear exceeds +10%; flows below −10% suggest partial tip/strainer clogging or pressure gauge discrepancy.',
+          'Regulation: required flow against the tip nominal flow, at working pressure.',
+          'Wear: measured flow against nominal, at the same pressure.',
+          'Flow well above nominal suggests wear; well below, clogging or a gauge error.',
         ],
         concepts: [
           {
@@ -1644,11 +1641,10 @@ export const TRANSLATIONS: Record<
         formulaRef:
           'Sample descriptive statistics (n − 1) for density (drops/cm²), coverage (%), and coefficient of variation (CV%).',
         observations: [
-          'Handle sensitive cards with dry gloves and protect them from ambient humidity before and immediately after sampling.',
-          'Record boom position, canopy height/level, and card orientation for every sample.',
-          'Scan or photograph cards promptly after drying to keep an auditable record alongside manual counts or external app readings.',
-          'Collect repeated samples across multiple boom stations and canopy levels to represent spatial variability.',
-          'Interpret descriptive results only together with the product label, paper manufacturer specifications, and Technical Advisor (RT) review.',
+          'Use dry gloves and keep the cards away from moisture.',
+          'Record boom position, canopy height and orientation of each card.',
+          'Photograph the cards as soon as they dry.',
+          'Repeat at several boom positions and canopy heights.',
         ],
         concepts: [
           {
@@ -1677,9 +1673,9 @@ export const TRANSLATIONS: Record<
         formulaRef:
           'Volumetric tank-mix proportioning, dose and volume set by agronomic prescription and product label.',
         observations: [
-          'Product dose and spray volume must strictly follow the agronomic prescription, product label, and Technical Advisor (RT) guidance.',
-          'For liquid formulations (L/ha), product volume is subtracted from spray mix to obtain carrier water; for solid formulations (kg/ha), solid displacement is neglected (water ≈ spray mix).',
-          'For partial final loads, verify the tank sight-gauge before adding product and follow label mixing order and PPE rules.',
+          'Dose and spray volume come from the label and the prescription.',
+          'Liquid product is subtracted from the water volume; solid product is not.',
+          'On a partial load, check the tank level before adding product and follow the label mixing order.',
         ],
         concepts: [
           {
@@ -1708,9 +1704,8 @@ export const TRANSLATIONS: Record<
         formulaRef:
           'FAO-56 psychrometry: atmospheric pressure from altitude, saturation vapor pressure, and psychrometric equation solved by bisection.',
         observations: [
-          'Displayed parameters are physical evaporation and drift indicators only; any decision to spray belongs exclusively to the Technical Advisor (RT), agronomic prescription, and product label.',
-          'Site altitude lowers barometric pressure and alters the psychrometric constant (γ = 0.000665·P), shifting wet-bulb temperature and Delta T.',
-          'Common technical reference bands: Delta T 2-8 °C, relative humidity ≥ 55%, and wind 3-10 km/h.',
+          'Altitude changes air pressure and therefore Delta T.',
+          'Weather changes during the day: measure again during the operation.',
         ],
         concepts: [
           {
@@ -1738,9 +1733,8 @@ export const TRANSLATIONS: Record<
         formulaRef:
           'Operational logistics balance, productive spraying hours vs. refill downtime.',
         observations: [
-          'This simulation estimates time and tank loads for logistical planning only.',
-          'Reducing refill turnaround with nurse-tank support near the field strongly impacts total shift time.',
-          'Allow additional margin for field-to-field transport, strainer inspection, and circuit rinsing.',
+          'A nurse tank close to the field reduces downtime.',
+          'Add travel between fields, strainer cleaning and rinsing separately.',
         ],
         concepts: [
           {
@@ -1769,9 +1763,9 @@ export const TRANSLATIONS: Record<
         formulaRef:
           'Aerial / RPA swath-flow calibration equation (Q = V × v × W / 600) and theoretical swath capacity.',
         observations: [
-          'Agricultural spray drone (RPA) operations require compatible label registration, an agronomic prescription, licensed piloting, and compliance with aviation/agricultural regulations and Technical Advisor (RT) guidance.',
-          'Effective swath width depends on flight altitude, droplet spectrum, rotor downwash, and crosswind; always validate uniformity with water-sensitive cards.',
-          'Maximum theoretical capacity excludes turnaround turns, battery swaps, tank refills, and ferry flights to the headland.',
+          'Drones require a label compatible with aerial application, a prescription, a licensed pilot and MAPA/ANAC/DECEA rules.',
+          'Effective swath changes with flight height, droplet and wind: check it with water-sensitive cards.',
+          'Maximum theoretical capacity excludes landing, battery swaps, refills and ferrying.',
         ],
         concepts: [
           {
@@ -1961,7 +1955,7 @@ export const TRANSLATIONS: Record<
         other: 'Other (user-entered)',
       },
       userMeasuredNotice:
-        'Counts and coverage are measured/entered by the user (manual count or external app); PulverizaCalc never invents values; a photo reading is an image estimate you review before using.',
+        'You enter the counts and coverage. A photo reading is an image estimate: review it before using.',
       samplesTitle: 'Evaluated samples / cards',
       samplesHint: 'Min 2 for CV · Max 12 samples',
       addSampleBtn: 'Add sample',
@@ -2131,10 +2125,10 @@ export const TRANSLATIONS: Record<
         'Ordinance SDA No. 1,187/2024: MAPA Ordinance No. 298/2021 underwent public consultation review (check current MAPA rules).',
       paperLimitsTitle: 'Water-sensitive paper limits [SAFETY ALERT]',
       paperLimitsBody:
-        'Droplets < 50 µm (or < 100 µm at high RH) may not leave a visible stain; droplets > 500 µm splash or coalesce; coverage > 20% increases stain overlap; coverage > 50% loses quantitative reliability; RH > 85% darkens cards from ambient moisture. Card checks are distribution indicators, never standalone efficacy approval.',
+        'Droplets < 50 µm may not mark (< 100 µm depending on humidity); > 500 µm splash. Coverage > 20% loses precision; > 50% is not usable for counting. RH > 85% darkens the card. Cards show distribution, not product efficacy.',
       settingsTitle: 'Settings: Editable Thresholds & Display',
       settingsSubtitle:
-        'Customize app default thresholds. Items marked [FACT/SOURCE] show the primary source; [APP DEFAULT: editable] items can be tuned to farm protocols.',
+        'Change here the limits the app uses in its warnings.',
       sourcesTitle: 'Technical Sources & Bibliography',
       sourcesSubtitle:
         'Complete catalog of verifiable sources behind formulas, ISO/ASABE tables, card protocols, drone rules, and psychrometry (zero runtime external requests).',
@@ -2177,7 +2171,7 @@ export const TRANSLATIONS: Record<
         paperCvRow: 'Measured CV on sensitive paper (Uniformity)',
         paperUnavailable: 'No valid reading (requires ≥ 3 cards in Uniformity)',
         comparisonNote:
-          'Purely descriptive side-by-side comparison between geometric overlap model and card variability, no automated diagnosis.',
+          'Only places the model CV and the card CV side by side.',
       },
     },
   },

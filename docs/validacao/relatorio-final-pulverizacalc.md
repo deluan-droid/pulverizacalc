@@ -1,6 +1,6 @@
 # PulverizaCalc: relatório final consolidado (Fase 7)
 
-Data: 24/12/2026. Branch `aistudio/telas-pulverizacalc`, PR #2 (rascunho, sem merge).
+Data: 24/12/2026. Branch `aistudio/telas-pulverizacalc`, PR #2 (sem merge).
 
 ## 1. Conclusão
 
@@ -12,7 +12,7 @@ Data: 24/12/2026. Branch `aistudio/telas-pulverizacalc`, PR #2 (rascunho, sem me
 |---|---|
 | Tipos (`npm run typecheck`) | Sem erro |
 | Testes do motor | 153 de 153 |
-| Testes do app | 421 de 421 |
+| Testes do app | 424 de 424 |
 | Autotestes dentro do programa | 25 de 25 |
 | Build do site e do HTML único | Sem erro |
 | `npm audit` | 0 vulnerabilidades conhecidas |
@@ -21,9 +21,9 @@ Data: 24/12/2026. Branch `aistudio/telas-pulverizacalc`, PR #2 (rascunho, sem me
 | Chrome, 360 px, rede desligada | 11 telas sem valor inválido nem rolagem lateral, console sem erro |
 | Edge 159 | Tela inicial abre e calcula. As outras telas não foram percorridas no Edge |
 
-A passagem a 1280 px e a imagem do Edge foram feitas antes da correção da seção 3. Depois dela, foram repetidos os testes, os builds, a passagem a 360 px e a abertura no Edge.
+A passagem a 1280 px e a imagem do Edge foram feitas antes da correção da seção 3. Depois da revisão da seção 3.1, foram repetidos os testes, os builds e a passagem pelas 11 telas em janela larga e a 360 px, no servidor local. O Edge não foi reaberto.
 
-HTML final: 2261316 bytes, SHA-256 `2822a17244075b01ea1090335850ce2c89666f782516eadde0e3594fd2d733e1`. Substitui o hash do relatório da Fase 6.
+HTML final: 2255985 bytes, SHA-256 `43baefe900774f6ff8d8dd69c16e082265d40b9e0d16d2cb44ec472c7010282a`. Substitui o hash do relatório da Fase 6.
 
 ## 3. Problema achado e corrigido nesta fase
 
@@ -32,6 +32,15 @@ Na Calibração, o exemplo mostrava "dentro da tolerância" e, ao lado, "100 % d
 - **Causa:** os volumes por bico do exemplo eram de um caso de 1,20 L/min, e o exemplo usa 1,04 L/min. Os volumes foram trocados e um teste confere que a média bate com a vazão informada.
 - **Texto errado:** a tela dizia "contra o nominal", mas a conta compara com a vazão necessária para a meta. O texto agora diz isso.
 - **Ordem de troca:** o aviso mandava substituir a ponta. Como a diferença pode ser só de pressão, agora manda conferir pressão, filtro e ponta. A regra e os limites não mudaram.
+
+### 3.1 Revisão de textos longos
+
+- Limites e fontes de cada frase ficam atrás de "Ver limites e fontes". Observações começam fechadas e foram encurtadas.
+- No relatório, a origem repetida saiu das frases: os limites e as fontes continuam na lista de cada seção. Do papel, só entra a densidade do tipo de produto escolhido.
+- O desenho mostrava 49 bicos e o cálculo, 48. Agora os dois usam a mesma regra.
+- Configurações mostrava o grupo de operação duas vezes. Corrigido.
+- A observação da Calibração pedia 4 bicos na coleta, e o limite do app é 8. Corrigido para 8.
+- O registro de operação tinha textos só em português na versão em inglês. Corrigido.
 
 ## 4. Situação por item
 

@@ -44,7 +44,6 @@ import type { TelaCalculo } from '../regras/interpretacao';
 import { ReportHeaderEmblem } from './croqui/SvgPrimitives';
 import { ComoLer } from './ComoLer';
 import { OperationHeatmap } from './OperationHeatmap';
-import { PermanentDisclaimerFooter } from './KnowledgeBadge';
 
 interface ReportViewProps {
   lang: Language;
@@ -879,10 +878,6 @@ export const ReportView: React.FC<ReportViewProps> = ({
           {t.knowledge.footerDisclaimer}
         </div>
 
-        <div className="max-w-5xl mx-auto no-print">
-          <PermanentDisclaimerFooter lang={lang} />
-        </div>
-
         {/* Rodapé que se repete em cada página impressa */}
         <div className="print-rodape hidden">
           PulverizaCalc v{APP_VERSION} · schema {SCHEMA_VERSION} · {lang === 'pt' ? 'conferência' : 'check'} {hash ? hash.slice(0, 16) : '-'}
@@ -1048,8 +1043,7 @@ const ReportSection: React.FC<{
         <ul className="space-y-0.5">
           {extras.frases.map((f, i) => (
             <li key={i} className="text-[#1A1A1A]">
-              <strong>[{NOME_FRASE[f.nivel][lang]}]</strong> {f.texto}{' '}
-              <span className="text-[#555562]">({lang === 'pt' ? 'origem' : 'origin'}: {f.origem})</span>
+              <strong>[{NOME_FRASE[f.nivel][lang]}]</strong> {f.texto}
             </li>
           ))}
         </ul>

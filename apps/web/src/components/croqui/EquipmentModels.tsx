@@ -16,7 +16,7 @@ export interface ParametricBoomProps {
 
 /**
  * Computes evenly spaced nozzle X positions along [xLeft + inset, xRight - inset]
- * following the declared rule: n = round(L / e) + 1.
+ * following the declared rule: n = round(L / e).
  */
 export function computeNozzlePositions(
   xLeft: number,

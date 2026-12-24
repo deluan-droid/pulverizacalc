@@ -3,6 +3,7 @@
  * assistente de interpretação, limiares usados e motivo do bloqueio. Tudo é lido do mesmo
  * calculateAll que alimenta as telas; nada é recalculado aqui.
  */
+import type { TipoProdutoAplicacao } from '../data/culturas';
 import type { LimiarKey, LimiaresMap } from '../data/limiares';
 import { interpretar, type Frase, type TelaCalculo } from '../regras/interpretacao';
 import type {
@@ -64,6 +65,17 @@ const LIMIARES_DA_TELA: Record<TelaCalculo, LimiarKey[]> = {
   ],
   operationSim: ['autonomiaTanqueAvisoMin', 'recargaParcelaMaxPct', 'regulacaoDesvioAvisoPct'],
   droneSprayer: ['droneBombaMaxLMin', 'droneVolumeAvisoLHa', 'droneVelocidadeAvisoKmH', 'droneTempoTanqueAvisoMin'],
+};
+
+const DENSIDADE_DO_TIPO: Record<TipoProdutoAplicacao, string> = {
+  herbicidaPre: 'HerbPre',
+  herbicidaPosSist: 'HerbPosSist',
+  herbicidaPosCont: 'HerbPosCont',
+  inseticidaSist: 'InsetSist',
+  inseticidaCont: 'InsetCont',
+  fungicidaSist: 'FungSist',
+  fungicidaCont: 'FungCont',
+  outro: 'nenhuma',
 };
 
 function alertasDaTela(tela: TelaCalculo, r: AllCalculatedResults, lang: Language): Alerta[] {
@@ -151,7 +163,9 @@ export function extrasDaTela(
 ): ExtrasTela {
   const { lang } = c;
   const valida = VALIDO[tela](c.results);
-  const limiares = LIMIARES_DA_TELA[tela].map((k) => {
+  // Papel: das densidades, só entra a do tipo de produto escolhido.
+  const dens = DENSIDADE_DO_TIPO[c.inputs.tipoProduto];
+  const limiares = LIMIARES_DA_TELA[tela].filter((k) => !k.startsWith('dens') || k.endsWith(dens)).map((k) => {
     const l = c.limiares[k];
     return {
       rotulo: lang === 'pt' ? l.labelPt : l.labelEn,

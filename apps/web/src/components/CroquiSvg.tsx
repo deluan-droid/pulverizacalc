@@ -138,8 +138,8 @@ export const CroquiSvg: React.FC<CroquiSvgProps> = ({
   const groundClearanceM = clamp(dimensions.groundClearanceNum ?? 1.6, 0.2, 3.5);
   const rowSpacingM = clamp(dimensions.rowSpacingNum ?? 0.5, 0.15, 3.0);
 
-  // Declared nozzle count rule: n = round(L / e) + 1
-  const nozzleCount = Math.max(2, Math.round(boomM / nozzleSpacingM) + 1);
+  // Mesma regra do motor (calculations.ts): n = round(L / e)
+  const nozzleCount = Math.max(2, Math.round(boomM / nozzleSpacingM));
 
   // Tire width numeric parametric driver (m <-> cm conversion aware)
   const rawTireWidth =
@@ -250,12 +250,12 @@ export const CroquiSvg: React.FC<CroquiSvgProps> = ({
 
   const schematicCaption = boomOutOfScale
     ? t(
-        'Barra > 32 m limitada; chassi/bitola/entrelinha em escala esquemática (n = round(L÷e) + 1)',
-        'Boom > 32 m capped; chassis/track/row schematic scale (n = round(L÷e) + 1)'
+        'Barra > 32 m limitada; chassi/bitola/entrelinha em escala esquemática',
+        'Boom > 32 m capped; chassis/track/row schematic scale'
       )
     : t(
-        'Barra proporcional (9,5 px/m); bitola e entrelinha em escala ampliada (n = round(L÷e) + 1)',
-        'Proportional boom (9.5 px/m); enlarged track/row scale (n = round(L÷e) + 1)'
+        'Barra proporcional (9,5 px/m); bitola e entrelinha em escala ampliada',
+        'Proportional boom (9.5 px/m); enlarged track/row scale'
       );
 
   const equipBadgeLabel =

@@ -287,8 +287,8 @@ export const PaperUniformityExtras: React.FC<PaperUniformityExtrasProps> = ({
               <CheckCircle2 className="w-4 h-4 shrink-0" />
               <span>
                 {lang === 'pt'
-                  ? 'Nenhum desvio padrão D1-D7 disparado para as amostras informadas.'
-                  : 'No D1-D7 pattern anomalies triggered for the entered cards.'}
+                  ? 'Nenhum padrão de falha (D1 a D7) nos cartões informados.'
+                  : 'No fault pattern (D1 to D7) in the cards entered.'}
               </span>
             </div>
           ) : (

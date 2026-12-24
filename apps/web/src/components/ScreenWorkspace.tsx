@@ -1186,8 +1186,8 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
             {res.heatmapEntradas && (
               <div className="text-[11px] text-[#555562]">
                 {lang === 'pt'
-                  ? `Entradas do mapa vindas de outras telas: espaçamento entre bicos ${f(res.heatmapEntradas.nozzleSpacingM, 2)} m e altura da barra ${f(res.heatmapEntradas.boomHeightM, 2)} m (tela ${t.screens.calibration.title}); largura da barra ${f(res.heatmapEntradas.boomWidthM, 1)} m (tela ${t.screens.speedCapacity.title}); ângulo do leque ${f(res.heatmapEntradas.fanAngleDeg, 0)}° (${t.screens.calibration.title}).`
-                  : `Map inputs taken from other screens: nozzle spacing ${f(res.heatmapEntradas.nozzleSpacingM, 2)} m and boom height ${f(res.heatmapEntradas.boomHeightM, 2)} m (${t.screens.calibration.title} screen); boom width ${f(res.heatmapEntradas.boomWidthM, 1)} m (${t.screens.speedCapacity.title} screen); fan angle ${f(res.heatmapEntradas.fanAngleDeg, 0)}° (${t.screens.calibration.title}).`}
+                  ? `O mapa usa dados de outras telas: bicos a ${f(res.heatmapEntradas.nozzleSpacingM, 2)} m, altura ${f(res.heatmapEntradas.boomHeightM, 2)} m, barra ${f(res.heatmapEntradas.boomWidthM, 1)} m e leque ${f(res.heatmapEntradas.fanAngleDeg, 0)}°.`
+                  : `The map uses data from other screens: nozzles at ${f(res.heatmapEntradas.nozzleSpacingM, 2)} m, height ${f(res.heatmapEntradas.boomHeightM, 2)} m, boom ${f(res.heatmapEntradas.boomWidthM, 1)} m and fan ${f(res.heatmapEntradas.fanAngleDeg, 0)}°.`}
               </div>
             )}
 
@@ -3325,17 +3325,18 @@ value={inputs.uniformityTargetCoverage}
             </section>
 
             {showNotes && (
-              <section className="bg-[#FFFFFF] border border-[#E2E2E8] rounded-[3px] p-3.5">
-                <div className="flex items-center gap-2 text-xs font-semibold text-[#1A1A1A] mb-2">
+              <details className="group bg-[#FFFFFF] border border-[#E2E2E8] rounded-[3px]">
+                <summary className="px-4 py-2.5 flex items-center gap-2 text-xs font-semibold text-[#1A1A1A] cursor-pointer list-none [&::-webkit-details-marker]:hidden hover:bg-[#FAFAFC]">
+                  <ChevronRight className="w-3.5 h-3.5 text-[#555562] group-open:rotate-90" />
                   <Info className="w-3.5 h-3.5 text-[#2F7D32]" />
                   <span>{t.common.observationsTitle}</span>
-                </div>
-                <ul className="space-y-1.5 text-xs text-[#3F3F46] leading-relaxed">
+                </summary>
+                <ul className="px-4 pb-3.5 pt-1 space-y-1.5 text-xs text-[#3F3F46] leading-relaxed">
                   {screenText.observations.map((obs, idx) => (
                     <li key={idx}>• {obs}</li>
                   ))}
                 </ul>
-              </section>
+              </details>
             )}
 
             <section className="bg-[#FFFFFF] border border-[#E2E2E8] rounded-[3px]">

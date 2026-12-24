@@ -239,8 +239,8 @@ export const NozzleCatalogPanel: React.FC<NozzleCatalogPanelProps> = ({
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div className="text-[11px] text-[#555562]">
               {lang === 'pt'
-                ? 'Seção 4.5: Ordenado por aderência à faixa de pressão de trabalho da ponta e proximidade ao centro dessa faixa. Não é indicação de produto.'
-                : 'Section 4.5: Ranked by fit within the tip working pressure range and distance to its midpoint. Not a product indication.'}
+                ? 'Ordem: quanto mais perto do centro da faixa de pressão da ponta, mais acima. Não é indicação de produto.'
+                : 'Order: the closer to the middle of the tip pressure range, the higher. Not a product indication.'}
             </div>
             <div className="flex items-center gap-1.5">
               <span className="text-[11px] font-medium text-[#3F3F46]">

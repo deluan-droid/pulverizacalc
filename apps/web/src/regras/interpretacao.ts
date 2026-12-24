@@ -297,7 +297,7 @@ function bicos(c: Ctx): Frase[] {
     const sinal = res.possibleClog
       ? c.t('; vazão abaixo da esperada: verificar entupimento (filtro e ponta)', '; flow below expected: check clogging (strainer and tip)')
       : res.needsReplacement
-        ? c.t('; vazão acima da esperada: verificar o desgaste da ponta', '; flow above expected: check tip wear')
+        ? c.t('; verificar o desgaste da ponta', '; check tip wear')
         : '';
     fs.push(
       (dentro ? ok : aten)(
@@ -563,7 +563,7 @@ function clima(c: Ctx): Frase[] {
   }
   fs.push(
     info(
-      c.t('Isto compara o clima com os limites de Configurações e com os limites da bula que você digitou; não lê a bula por você nem autoriza ou proíbe a aplicação.', 'This compares the weather with the limits in Settings and the label limits you typed in; it does not read the label for you and neither allows nor forbids the application.'),
+      c.t('Compara com Configurações e com os limites da bula que você digitou. Não autoriza nem proíbe a aplicação.', 'Compares with Settings and the label limits you typed in. Neither allows nor forbids the application.'),
       c.o(c.t('regra fixa do produto', 'fixed product rule'))
     )
   );
