@@ -12,7 +12,7 @@ Data: 24/12/2026. Branch `aistudio/telas-pulverizacalc`, PR #2 (sem merge).
 |---|---|
 | Tipos (`npm run typecheck`) | Sem erro |
 | Testes do motor | 168 de 168 |
-| Testes do app | 448 de 448 |
+| Testes do app | 453 de 453 |
 | Autotestes dentro do programa | 25 de 25 |
 | Build do site e do HTML único | Sem erro |
 | `npm audit` | 0 vulnerabilidades conhecidas |
@@ -23,7 +23,7 @@ Data: 24/12/2026. Branch `aistudio/telas-pulverizacalc`, PR #2 (sem merge).
 
 A passagem a 1280 px e a imagem do Edge foram feitas antes da correção da seção 3. Depois da revisão da seção 3.1, foram repetidos os testes, os builds e a passagem pelas 11 telas em janela larga e a 360 px, no servidor local. O Edge não foi reaberto.
 
-HTML final: 2334716 bytes, SHA-256 `19984b101d9da1072a05ee481ad99e702f1a86e16580050a45d61d1617b0d89f`. Substitui o hash do relatório da Fase 6.
+HTML final: 2338030 bytes, SHA-256 `525ee232d35cde38d6e1f1e5a9753795c279d5f74b6026e39545d7f117bf599a`. Substitui o hash do relatório da Fase 6.
 
 ## 3. Problema achado e corrigido nesta fase
 
@@ -50,7 +50,7 @@ Na Calibração, o exemplo mostrava "dentro da tolerância" e, ao lado, "100 % d
 - **Tela:** divisória ajustável entre desenho e resultados, com opção de esconder cada lado; entradas logo abaixo do desenho; identificação e ferramentas extras recolhidas; miniatura cotada no botão "i".
 - **Campos ligados:** volume de calda, largura da passada, velocidade e capacidade acompanham a origem até serem digitados com outro valor.
 - **Movimento:** botão "Simular movimento" nas telas Calibração, Velocidade, Simulação e Drone. Roda e cenário andam na velocidade informada, na escala do desenho; a pista cronometrada dura o tempo real; na Simulação, um trecho em escala (6 passadas com a largura da barra) é percorrido na velocidade informada, em tempo real, 10x ou 30x, sem mostrar as paradas. É ilustração, não entra em cálculo.
-- **Amassamento em movimento:** com sobreposição do pneu, as plantas ficam em pé até a roda e deitadas depois dela; sem sobreposição, nada deita.
+- **Amassamento em movimento:** com sobreposição do pneu, as plantas ficam em pé até a roda e deitadas depois dela; sem sobreposição, nada deita. Vale nas vistas frontal, traseira, lateral, superior e isométrica.
 - **Desenhos refeitos:** Diluição, Simulação, Clima, corte do bico e cartão de papel. Usam os dados da tela (água e produto por carga, cargas no talhão, ponto onde o tanque acaba, termômetros seco e úmido). A inclinação do jato no Clima é só ilustrativa.
 - **Marca:** logo (faixa verde, como cada programa da família tem a sua cor) e dados da BENOGUST na barra lateral, no rodapé, no Sobre e no relatório.
 

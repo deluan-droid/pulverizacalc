@@ -215,6 +215,12 @@
 }
 .em-movimento .cenario-x { animation-name: cenario-x; }
 .em-movimento .cenario-y { animation-name: cenario-y; }
+.em-movimento .roda-iso { animation-direction: reverse; }
+.em-movimento .cenario-iso { animation: cenario-iso calc(var(--p) * 1s / var(--v)) linear infinite; }
+.em-movimento .garras-desce { animation: garras-desce calc(var(--p) * 1s / var(--v)) linear infinite; }
+.garra-iso { offset-rotate: 0deg; offset-anchor: 0 0; transform-box: view-box; }
+.em-movimento .garra-iso { animation: garra-iso calc(var(--p) * 1s / var(--v)) linear calc(var(--k) * var(--p) * -1s / var(--v)) infinite; }
+.em-movimento .prensada { transform-origin: 0 0; animation: prensada calc(var(--p) * 1s / var(--v)) linear calc(var(--k) * var(--p) * -1s / var(--v)) infinite; }
 .em-movimento .garras { animation-name: garras; }
 .em-movimento .fluxo { animation: fluxo 0.9s linear infinite; }
 .em-movimento .nevoa { animation: nevoa 0.5s linear infinite; }
@@ -226,6 +232,16 @@
 @keyframes gira { to { transform: rotate(360deg); } }
 @keyframes cenario-x { to { transform: translateX(calc(var(--p) * -1px)); } }
 @keyframes cenario-y { to { transform: translateY(calc(var(--p) * 1px)); } }
+@keyframes cenario-iso { to { transform: translate(var(--dx), var(--dy)); } }
+@keyframes garras-desce { to { transform: translateY(calc(var(--p) * 1px)); } }
+@keyframes garra-iso { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+@keyframes prensada {
+  0% { transform: scale(0.8, 0.8); opacity: 0; }
+  12% { transform: none; opacity: 1; }
+  55% { transform: none; }
+  88% { transform: scale(1.5, 0.14); opacity: 1; }
+  100% { transform: scale(1.5, 0.1); opacity: 0; }
+}
 @keyframes garras { to { transform: translateY(calc(var(--p) * -1px)); } }
 @keyframes fluxo { to { stroke-dashoffset: -56; } }
 @keyframes nevoa { to { stroke-dashoffset: -10; } }

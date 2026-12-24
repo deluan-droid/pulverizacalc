@@ -533,6 +533,8 @@ export const CropCanopyRow: React.FC<{
   frontAxle?: EixoPx | null;
   /** Vista lateral: as plantas podem correr para trás quando o desenho está em movimento. */
   rola?: boolean;
+  /** Vista de frente ou de trás em movimento: as linhas sob o pneu são desenhadas por PlantasSobPneu. */
+  semLinhasPisadas?: boolean;
   /** x do pneu que pega a linha: a planta fica em pé à direita dele e deitada à esquerda. */
   tombaEm?: number | undefined;
 }> = ({
@@ -547,6 +549,7 @@ export const CropCanopyRow: React.FC<{
   hasCrushingRisk = false,
   frontAxle,
   rola = false,
+  semLinhasPisadas = false,
   tombaEm,
 }) => {
   const idRecorte = useId();
@@ -686,7 +689,7 @@ export const CropCanopyRow: React.FC<{
       {/* Translucent red overlap highlighting on affected crop rows */}
       {plants.map((px) => {
         const larguraPneu = overlappedRows.get(px);
-        if (larguraPneu === undefined) return null;
+        if (larguraPneu === undefined || semLinhasPisadas) return null;
         return (
           <g key={`overlap-band-${px}`}>
             <rect
@@ -739,7 +742,7 @@ export const CropCanopyRow: React.FC<{
           ))}
         </g>
       ) : (
-        plants.map((px, idx) => (
+        plants.map((px, idx) => semLinhasPisadas && overlappedRows.has(px) ? null : (
           <SingleCropPlant key={px} x={px} ySoil={ySoil} height={height} maxHalfWidth={maxHalfW} variant={idx} />
         ))
       )}
@@ -1290,6 +1293,31 @@ export const SprayerRearChassis: React.FC<{
     </g>
   );
 };
+
+/**
+ * Linha da cultura sob o pneu, com a máquina em movimento. De frente, cada planta fica em pé até a roda
+ * chegar e é prensada; de trás, só se vê o rastro já deitado.
+ */
+export const PlantasSobPneu: React.FC<{ rows: number[]; ySoil: number; height: number; deFrente: boolean }> = ({ rows, ySoil, height, deFrente }) => (
+  <g>
+    {rows.map((rx, r) =>
+      deFrente ? (
+        [0, 0.5].map((fase) => (
+          <g key={`${rx}-${fase}`} transform={`translate(${rx + (fase ? 2.5 : -1.5)}, ${ySoil + 1.5})`}>
+            <g className="prensada" style={{ ...percurso(56), '--k': fase } as React.CSSProperties}>
+              <SingleCropPlant x={0} ySoil={0} height={height} maxHalfWidth={9} variant={r * 5 + (fase ? 3 : 1)} />
+            </g>
+          </g>
+        ))
+      ) : (
+        <g key={rx} transform={`translate(${rx}, ${ySoil + 2}) scale(1.5, 0.16)`}>
+          <SingleCropPlant x={0} ySoil={0} height={height} maxHalfWidth={9} variant={r * 5 + 1} />
+          <SingleCropPlant x={3} ySoil={6} height={height} maxHalfWidth={9} variant={r * 5 + 2} />
+        </g>
+      )
+    )}
+  </g>
+);
 
 /** Plantas vistas de cima; descem em laço quando o desenho está em movimento (a máquina anda para cima). */
 export const PlantasSuperior: React.FC<{

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { SprayerEquipmentType } from '../../types/calculator';
 import { computeCropRowPositions, type EixoPx, percurso, PlantasSuperior } from './SvgPrimitives';
 
@@ -308,7 +308,10 @@ const RearChevronTire: React.FC<{
   height: number;
   lugs?: number;
   highlightOverlap?: boolean;
-}> = ({ cx, yBottom, width, height, lugs = 7, highlightOverlap = false }) => {
+  /** Vista de frente: a banda desce quando a máquina avança. De trás, sobe. */
+  deFrente?: boolean;
+}> = ({ cx, yBottom, width, height, lugs = 7, highlightOverlap = false, deFrente = false }) => {
+  const id = useId();
   const xL = cx - width / 2;
   const xR = cx + width / 2;
   const yTop = yBottom - height;
@@ -326,7 +329,8 @@ const RearChevronTire: React.FC<{
     Z
   `;
 
-  const lugYs = Array.from({ length: lugs }, (_, i) => yTop + 5 + (i * (height - 11)) / Math.max(1, lugs - 1));
+  const passoGarra = (height - 11) / Math.max(1, lugs - 1);
+  const lugYs = Array.from({ length: lugs + 2 }, (_, i) => yTop + 5 + (i - 1) * passoGarra);
 
   return (
     <g>
@@ -347,6 +351,11 @@ const RearChevronTire: React.FC<{
         fillOpacity={0.55}
       />
       {/* Alternating deep chevron lugs */}
+      <clipPath id={id}>
+        <path d={carcassPath} />
+      </clipPath>
+      <g clipPath={`url(#${id})`}>
+        <g className={deFrente ? 'garras-desce' : 'garras'} style={percurso(passoGarra)}>
       {lugYs.map((ly, idx) => (
         <g key={`lug-${idx}`}>
           <path
@@ -359,6 +368,8 @@ const RearChevronTire: React.FC<{
           />
         </g>
       ))}
+        </g>
+      </g>
       {highlightOverlap && (
         <path
           d={carcassPath}
@@ -1735,7 +1746,7 @@ export const SelfPropelledFront: React.FC<{
               strokeWidth={2.5}
               strokeLinecap="round"
             />
-            <RearChevronTire cx={wx} yBottom={yGround} width={wheelW} height={wheelH} lugs={7} highlightOverlap={hasCrushingRisk} />
+            <RearChevronTire deFrente cx={wx} yBottom={yGround} width={wheelW} height={wheelH} lugs={7} highlightOverlap={hasCrushingRisk} />
           </g>
         );
       })}
@@ -1898,7 +1909,7 @@ export const MountedTractorFront: React.FC<{
             stroke="#1B5E20"
             strokeWidth={0.95}
           />
-          <RearChevronTire cx={wx} yBottom={yGround} width={rearW} height={rearH} lugs={7} highlightOverlap={hasCrushingRisk} />
+          <RearChevronTire deFrente cx={wx} yBottom={yGround} width={rearW} height={rearH} lugs={7} highlightOverlap={hasCrushingRisk} />
         </g>
       ))}
 
@@ -1925,7 +1936,7 @@ export const MountedTractorFront: React.FC<{
             strokeWidth={2.2}
             strokeLinecap="round"
           />
-          <RearChevronTire cx={wx} yBottom={yGround} width={frontW} height={frontH} lugs={6} highlightOverlap={Boolean(frontAxle?.risk)} />
+          <RearChevronTire deFrente cx={wx} yBottom={yGround} width={frontW} height={frontH} lugs={6} highlightOverlap={Boolean(frontAxle?.risk)} />
         </g>
       ))}
 

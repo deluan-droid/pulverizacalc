@@ -45,6 +45,8 @@ import {
   CalloutBadge,
   computeCropRowPositions,
   type EixoPx,
+  linhasSobPneus,
+  PlantasSobPneu,
   CropCanopyRow,
   SprayFanWithDroplets,
   SprayerTopView,
@@ -181,11 +183,11 @@ export const CroquiSvg: React.FC<CroquiSvgProps> = ({
   const tireClearance = dimensions.tireClearance ?? null;
   const tireRisk = tireClearance?.hasCrushingRisk ?? false;
   const ehTrator = equipmentType === 'mountedTractor';
-  // Velocidade real na escala do desenho: 28 px/m nas vistas com plantas; em Velocidade, os 350 px da pista
+  // Velocidade real na escala do desenho: 28 px/m nas vistas com plantas (85% disso na isométrica); em Velocidade, os 350 px da pista
   // valem a distância medida, e a travessia dura o tempo real. Na Simulação, a passada tem a largura da barra.
   const mPorS = ((screen === 'droneSprayer' ? dimensions.droneSpeedNum : dimensions.speedNum) ?? 0) / 3.6;
   const pistaM = dimensions.distanceNum ?? 0;
-  const pxPorSegundo = mPorS * (screen === 'speedCapacity' ? (pistaM > 0 ? 350 / pistaM : 0) : 28);
+  const pxPorSegundo = mPorS * (screen === 'speedCapacity' ? (pistaM > 0 ? 350 / pistaM : 0) : calView === 'iso' ? 28 * 0.85 : 28);
   const travessiaS = screen === 'operationSim'
       ? mPorS > 0 && dimensions.boomWidthNum
         ? ROTA_PX / (mPorS * pxPorMetroTalhao(dimensions.boomWidthNum) * ritmo)
@@ -411,6 +413,7 @@ export const CroquiSvg: React.FC<CroquiSvgProps> = ({
             tireWidthPx={tireWidthPx}
             hasCrushingRisk={tireRisk}
             frontAxle={eixoDianteiro(1)}
+            semLinhasPisadas={anima}
           />
 
           {/* Equipment Front or Rear Chassis + Parametric Boom & Nozzles */}
@@ -478,6 +481,15 @@ export const CroquiSvg: React.FC<CroquiSvgProps> = ({
               highlightNozzles={activeField === 1}
               tireWidthPx={tireWidthPx}
               hasCrushingRisk={tireRisk}
+            />
+          )}
+
+          {anima && (
+            <PlantasSobPneu
+              rows={[...linhasSobPneus(calRowXs, CX, [{ half: halfTrackPx, width: tireWidthPx, risk: tireRisk }, eixoDianteiro(1)]).keys()]}
+              ySoil={Y_GROUND}
+              height={plantHeightPx}
+              deFrente={calView === 'front'}
             />
           )}
 
@@ -1067,6 +1079,7 @@ export const CroquiSvg: React.FC<CroquiSvgProps> = ({
               tireWidthPx={clamp(tireWidthPx * 0.85, 4.0, 31)}
               hasCrushingRisk={tireRisk}
               frontAxle={eixoDianteiro(0.85)}
+              anima={anima}
             />
           ) : (
             <SelfPropelledIsometric
@@ -1081,6 +1094,7 @@ export const CroquiSvg: React.FC<CroquiSvgProps> = ({
               fanHalfWidth={mistHalfWidth}
               tireWidthPx={clamp(tireWidthPx * 0.85, 4.0, 31)}
               hasCrushingRisk={tireRisk}
+              anima={anima}
             />
           )}
 

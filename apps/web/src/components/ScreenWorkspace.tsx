@@ -1555,11 +1555,11 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
   })();
 
   // Folga pneu x linha: um só resultado (results.tireClearance), sem valor padrão.
-  // Movimento: só faz sentido de lado ou de cima; nas outras vistas o botão leva para a lateral.
+  // Movimento: todas as vistas da máquina; no drone de frente e na ilustração o botão leva para a lateral.
   const soIlustra = screen === 'dilutionTank' || screen === 'weatherDeltaT';
   const temMovimento = soIlustra || screen === 'calibration' || screen === 'speedCapacity' || screen === 'operationSim' || screen === 'droneSprayer';
   const vistaComMovimento =
-    soIlustra || screen === 'speedCapacity' || screen === 'operationSim' || (!croquiIllustration && (calView === 'side' || calView === 'top'));
+    soIlustra || screen === 'speedCapacity' || screen === 'operationSim' || (!croquiIllustration && (screen === 'calibration' || calView !== 'front'));
   const velocidadeOk = soIlustra ||
     (((screen === 'operationSim' ? croquiDimensions.boomWidthNum : 1) ?? 0) > 0 &&
     ((screen === 'droneSprayer' ? croquiDimensions.droneSpeedNum : croquiDimensions.speedNum) ?? 0) > 0);

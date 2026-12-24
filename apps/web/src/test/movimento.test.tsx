@@ -32,6 +32,22 @@ describe('desenho em movimento na velocidade real', () => {
     expect(lateral(0.38, true)).not.toContain('deitadas');
     expect(lateral(0.6, false)).not.toContain('deitadas');
   });
+  it.each(['front', 'rear', 'iso', 'side', 'top'] as const)('vista %s se mexe e mostra o amassamento só com sobreposição', (calView) => {
+    const vista = (tireWidthM: number) =>
+      renderToStaticMarkup(
+        React.createElement(CroquiSvg, {
+          screen: 'calibration', lang: 'pt', calView, emMovimento: true,
+          dimensions: { speedNum: 8, rowSpacingNum: 0.5, trackWidthNum: 3, tireWidthNum: tireWidthM, tireClearance: calcTireRowClearance({ rowSpacingM: 0.5, trackWidthM: 3, tireWidthM }) },
+        })
+      );
+    const pisa = vista(0.6);
+    const passa = vista(0.38);
+    expect(pisa).toMatch(/class="(garras|garras-desce|roda|roda roda-iso)"/);
+    const marca = { front: 'class="prensada"', rear: 'scale(1.5, 0.16)', iso: '#7E8F3C', side: 'deitadas', top: '#8A9A4B' }[calView];
+    expect(pisa).toContain(marca);
+    expect(passa).not.toContain(marca);
+    expect(pisa).not.toMatch(/NaN|undefined/);
+  });
   it.each(['dilutionTank', 'operationSim', 'weatherDeltaT'] as Tela[])('%s sem dados não mostra NaN nem número inventado', (tela) => {
     const calda = { tanqueL: null, utilL: null, aguaL: null, produto: null, unidade: 'L', cargas: null, areaHa: null, areaCargaHa: null, volumeLHa: null };
     const ciclo = { areaHa: null, volumeLHa: null, tanqueL: null, capacidadeHaH: null, recargaMin: null, paradas: null, autonomiaHa: null, velocidadeKmh: null, barraM: null };
