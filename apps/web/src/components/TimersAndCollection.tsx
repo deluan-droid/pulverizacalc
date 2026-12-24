@@ -466,8 +466,8 @@ value={inputs.collectionTimeSec}
                   {lang === 'pt' ? 'Volume (mL)' : 'Volume (mL)'}<AjudaCampo id="collectedVolume" lang={lang} />
                 </th>
                 <th className="py-1.5 px-2 text-right font-semibold">q (L/min)</th>
-                <th className="py-1.5 px-2 text-right font-semibold">d_nom (%)</th>
-                <th className="py-1.5 px-2 text-right font-semibold">d_med (%)</th>
+                <th className="py-1.5 px-2 text-right font-semibold">{lang === 'pt' ? 'Desvio da meta (%)' : 'Off target (%)'}</th>
+                <th className="py-1.5 px-2 text-right font-semibold">{lang === 'pt' ? 'Desvio da média (%)' : 'Off mean (%)'}</th>
                 <th className="py-1.5 px-2 text-center font-semibold">R5</th>
                 <th className="py-1.5 px-1 w-6" />
               </tr>

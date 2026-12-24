@@ -127,8 +127,8 @@ export function avaliarRegraR5BicoColeta(
       alerta: {
         nivel: 'amarelo',
         codigo: 'R5',
-        texto: decimaisPt(`Bico ${index} com vazão ${Math.abs(dNomPct).toFixed(1)}% ${dNomPct >= 0 ? 'acima' : 'abaixo'} da nominal (atenção; ARBCAS usa ±5% da média).`),
-        textoEn: `Nozzle ${index} flow ${Math.abs(dNomPct).toFixed(1)}% ${dNomPct >= 0 ? 'above' : 'below'} nominal (watch; ARBCAS uses ±5% of mean).`,
+        texto: decimaisPt(`Bico ${index} com vazão ${Math.abs(dNomPct).toFixed(1)}% ${dNomPct >= 0 ? 'acima' : 'abaixo'} da necessária para a meta (atenção; ARBCAS usa ±5% da média).`),
+        textoEn: `Nozzle ${index} flow ${Math.abs(dNomPct).toFixed(1)}% ${dNomPct >= 0 ? 'above' : 'below'} the flow needed for the target (watch; ARBCAS uses ±5% of mean).`,
         fonteId: 'F-IDR',
       },
     };
@@ -138,8 +138,8 @@ export function avaliarRegraR5BicoColeta(
     alerta: {
       nivel: 'vermelho',
       codigo: 'R5',
-      texto: decimaisPt(`Bico ${index} com vazão ${Math.abs(dNomPct).toFixed(1)}% ${dNomPct >= 0 ? 'acima' : 'abaixo'} da nominal: substituir.`),
-      textoEn: `Nozzle ${index} flow ${Math.abs(dNomPct).toFixed(1)}% ${dNomPct >= 0 ? 'above' : 'below'} nominal: replace.`,
+      texto: decimaisPt(`Bico ${index} com vazão ${Math.abs(dNomPct).toFixed(1)}% ${dNomPct >= 0 ? 'acima' : 'abaixo'} da necessária para a meta: confira pressão, filtro e ponta.`),
+      textoEn: `Nozzle ${index} flow ${Math.abs(dNomPct).toFixed(1)}% ${dNomPct >= 0 ? 'above' : 'below'} the flow needed for the target: check pressure, strainer and tip.`,
       fonteId: 'F-IDR',
     },
   };

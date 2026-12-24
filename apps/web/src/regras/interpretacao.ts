@@ -172,8 +172,8 @@ function calibracao(c: Ctx): Frase[] {
     fs.push(
       (dentro ? ok : aten)(
         c.t(
-          `Coleta: maior desvio no bico ${maior.index}, ${c.n(maior.dNomPct, 1)} % contra o nominal, ${lim}${dentro ? '' : '; conferir a ponta e o filtro'}.`,
-          `Collection: largest deviation on nozzle ${maior.index}, ${c.n(maior.dNomPct, 1)} % against nominal, ${lim}${dentro ? '' : '; check the tip and strainer'}.`
+          `Coleta: maior desvio no bico ${maior.index}, ${c.n(maior.dNomPct, 1)} % em relação à vazão necessária para a meta, ${lim}${dentro ? '' : '; conferir a ponta e o filtro'}.`,
+          `Collection: largest deviation on nozzle ${maior.index}, ${c.n(maior.dNomPct, 1)} % against the flow needed for the target, ${lim}${dentro ? '' : '; check the tip and strainer'}.`
         ),
         c.o(c.t('coleta por bico', 'per-nozzle collection'), 'coletaBicoVerdePct', 'coletaBicoAmareloPct')
       )
@@ -182,8 +182,8 @@ function calibracao(c: Ctx): Frase[] {
     fs.push(
       (muitosFora ? aten : ok)(
         c.t(
-          `${c.n(col.pctFora10, 0)} % dos bicos medidos estão fora do limite, ${muitosFora ? 'acima' : 'dentro'} do máximo de ${c.lv('coletaMaxBicosForaPct')}${muitosFora ? '; verificar o jogo de pontas' : ''}.`,
-          `${c.n(col.pctFora10, 0)} % of the measured nozzles are outside the limit, ${muitosFora ? 'above' : 'within'} the maximum of ${c.lv('coletaMaxBicosForaPct')}${muitosFora ? '; check the nozzle set' : ''}.`
+          `${c.n(col.pctFora10, 0)} % dos bicos medidos estão fora do limite, ${muitosFora ? 'acima' : 'dentro'} do máximo de ${c.lv('coletaMaxBicosForaPct')}${muitosFora ? '; conferir a pressão e o jogo de pontas' : ''}.`,
+          `${c.n(col.pctFora10, 0)} % of the measured nozzles are outside the limit, ${muitosFora ? 'above' : 'within'} the maximum of ${c.lv('coletaMaxBicosForaPct')}${muitosFora ? '; check the pressure and the nozzle set' : ''}.`
         ),
         c.o(c.t('parcela de bicos fora na coleta', 'share of nozzles outside in the collection'), 'coletaMaxBicosForaPct')
       )

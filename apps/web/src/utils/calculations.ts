@@ -418,7 +418,7 @@ export function getInitialExampleInputs(lang: Language): CalculatorInputs {
     fieldEfficiency: '70',
 
     collectionTimeSec: '30',
-    collectedVolumesMl: ['590', '605', '598', '612', '600', '585', '670', '595'],
+    collectedVolumesMl: ['510', '520', '515', '522', '518', '508', '545', '522'],
 
     nominalNozzleFlow: sep('1,00'),
     referencePressure: sep('3,0'),
@@ -1237,8 +1237,8 @@ export function calculateCalibration(
         coletaAlertas.push({
           nivel: 'vermelho',
           codigo: 'R5-FULL',
-          texto: decimaisPt(`${pctFora10.toFixed(0)}% dos bicos fora de ±${limiares.coletaBicoAmareloPct.valor}% (> ${limiares.coletaMaxBicosForaPct.valor}%): substitua o jogo completo de pontas.`),
-          textoEn: `${pctFora10.toFixed(0)}% of nozzles outside ±${limiares.coletaBicoAmareloPct.valor}% (> ${limiares.coletaMaxBicosForaPct.valor}%): replace the full nozzle set.`,
+          texto: decimaisPt(`${pctFora10.toFixed(0)}% dos bicos fora de ±${limiares.coletaBicoAmareloPct.valor}% (> ${limiares.coletaMaxBicosForaPct.valor}%): confira a pressão; com a pressão certa, a referência orienta trocar o jogo completo de pontas.`),
+          textoEn: `${pctFora10.toFixed(0)}% of nozzles outside ±${limiares.coletaBicoAmareloPct.valor}% (> ${limiares.coletaMaxBicosForaPct.valor}%): check the pressure; if it is correct, the reference advises replacing the full nozzle set.`,
           fonteId: 'F-IDR',
         });
       }

@@ -30,8 +30,8 @@ describe('interpretação: texto exato com a entrada de exemplo', () => {
       'Taxa real 156,0 L/ha (meta 150,0 L/ha), 4,0 % acima da meta, dentro da sua tolerância de 5 %.',
       'Para atingir a meta com a velocidade e o espaçamento informados, a vazão por bico seria 1,00 L/min; a informada foi 1,04 L/min.',
       'Altura da barra 0,50 m, igual ou acima da altura mínima de 0,35 m calculada para o leque informado.',
-      'Coleta: maior desvio no bico 7, 34,0 % contra o nominal, acima do limite de 10 % definido em Configurações; conferir a ponta e o filtro.',
-      '100 % dos bicos medidos estão fora do limite, acima do máximo de 10 %; verificar o jogo de pontas.',
+      'Coleta: maior desvio no bico 7, 9,0 % em relação à vazão necessária para a meta, acima do limite verde de 5 %, até o limite de 10 %; conferir a ponta e o filtro.',
+      '0 % dos bicos medidos estão fora do limite, dentro do máximo de 10 %.',
     ]);
   });
 
@@ -40,9 +40,16 @@ describe('interpretação: texto exato com a entrada de exemplo', () => {
       'Actual rate 156.0 L/ha (target 150.0 L/ha), 4.0 % above the target, within your tolerance of 5 %.',
       'To reach the target with the speed and spacing entered, the flow per nozzle would be 1.00 L/min; the one entered was 1.04 L/min.',
       'Boom height 0.50 m, at or above the minimum height of 0.35 m calculated for the fan entered.',
-      'Collection: largest deviation on nozzle 7, 34.0 % against nominal, above the limit of 10 % set in Settings; check the tip and strainer.',
-      '100 % of the measured nozzles are outside the limit, above the maximum of 10 %; check the nozzle set.',
+      'Collection: largest deviation on nozzle 7, 9.0 % against the flow needed for the target, above the green limit of 5 %, up to the limit of 10 %; check the tip and strainer.',
+      '0 % of the measured nozzles are outside the limit, within the maximum of 10 %.',
     ]);
+  });
+
+  it('no exemplo, a média da coleta por bico bate com a vazão informada', () => {
+    const e = getInitialExampleInputs('en');
+    const ml = e.collectedVolumesMl.map(Number);
+    const media = (ml.reduce((a, b) => a + b, 0) / ml.length / 1000) * (60 / Number(e.collectionTimeSec));
+    expect(media).toBeCloseTo(Number(e.nozzleFlow), 6);
   });
 
   it('a primeira frase mostra a origem: resultado, limiar com valor e fonte', () => {

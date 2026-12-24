@@ -2,6 +2,8 @@
 
 Data: 24/12/2026. Nada foi publicado: sem push, merge, release ou deploy. Este documento prepara a decisão do Alan.
 
+> Atualização: depois deste relatório, o Alan autorizou. O PR #1 foi fechado sem merge, a branch foi enviada e o PR #2 foi aberto. Números atuais em `relatorio-final-pulverizacalc.md`.
+
 ## 1. O que é entregue
 
 | Item | Situação |

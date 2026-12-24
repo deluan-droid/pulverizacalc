@@ -1,0 +1,63 @@
+# PulverizaCalc: relatório final consolidado (Fase 7)
+
+Data: 24/12/2026. Branch `aistudio/telas-pulverizacalc`, PR #2 (rascunho, sem merge).
+
+## 1. Conclusão
+
+**O programa funciona e as contas passam nos testes, mas ainda não está pronto para uso agronômico.** Faltam fontes oficiais de parte do catálogo, teste com operador e revisão de um engenheiro agrônomo (seção 4).
+
+## 2. Provas
+
+| Verificação | Resultado em 24/12/2026 |
+|---|---|
+| Tipos (`npm run typecheck`) | Sem erro |
+| Testes do motor | 153 de 153 |
+| Testes do app | 421 de 421 |
+| Autotestes dentro do programa | 25 de 25 |
+| Build do site e do HTML único | Sem erro |
+| `npm audit` | 0 vulnerabilidades conhecidas |
+| CI no GitHub | Verde no commit 4fb3ed1. Para os seguintes, ver o PR #2 |
+| Chrome, 1280 px | 11 telas sem valor inválido nem rolagem lateral |
+| Chrome, 360 px, rede desligada | 11 telas sem valor inválido nem rolagem lateral, console sem erro |
+| Edge 159 | Tela inicial abre e calcula. As outras telas não foram percorridas no Edge |
+
+A passagem a 1280 px e a imagem do Edge foram feitas antes da correção da seção 3. Depois dela, foram repetidos os testes, os builds, a passagem a 360 px e a abertura no Edge.
+
+HTML final: 2261316 bytes, SHA-256 `2822a17244075b01ea1090335850ce2c89666f782516eadde0e3594fd2d733e1`. Substitui o hash do relatório da Fase 6.
+
+## 3. Problema achado e corrigido nesta fase
+
+Na Calibração, o exemplo mostrava "dentro da tolerância" e, ao lado, "100 % dos bicos fora do limite".
+
+- **Causa:** os volumes por bico do exemplo eram de um caso de 1,20 L/min, e o exemplo usa 1,04 L/min. Os volumes foram trocados e um teste confere que a média bate com a vazão informada.
+- **Texto errado:** a tela dizia "contra o nominal", mas a conta compara com a vazão necessária para a meta. O texto agora diz isso.
+- **Ordem de troca:** o aviso mandava substituir a ponta. Como a diferença pode ser só de pressão, agora manda conferir pressão, filtro e ponta. A regra e os limites não mudaram.
+
+## 4. Situação por item
+
+| Item | Situação | Observação |
+|---|---|---|
+| Calibração, velocidade, vazão e calda | Validado por teste | Contas conferidas contra casos de referência |
+| Delta T e clima | Validado por teste | Só compara com limites; vale o mais restritivo entre bula e Configurações |
+| Relatório, JSON e gravação no navegador | Validado por teste | Impressão em papel não testada |
+| HTML único sem internet | Validado | Chrome completo, Edge parcial |
+| Papel hidrossensível digitado | Validado por teste | Depende da contagem feita pelo usuário |
+| Critério de troca de pontas na coleta | Parcial | Usa a vazão necessária para a meta, não a nominal da ponta. Precisa de revisão agronômica |
+| Uso no celular | Parcial | Só tela simulada, sem aparelho físico |
+| Leitura do papel por foto | Provisório | Só cartões sintéticos: erro médio de 1,74 ponto na cobertura e 32% no DV0,5 |
+| Simulação e drone | Provisório | Estimativa com os dados informados, sem conferência em campo |
+| Limiares padrão | Provisório | Editáveis, com fonte citada; falta revisão agronômica |
+| Catálogo: 49 modelos | Bloqueado | Fonte não oficial: Scribd 24, Altek 10, Kramp 5, spraytips 10 |
+| Imagens de equipamento do AI Studio (3) | Bloqueado | Falta confirmar origem e direito de uso |
+
+## 5. O que falta para lançar
+
+1. Respostas dos fabricantes (esperadas até 15/01/2027) ou decisão de lançar sem os modelos deles.
+2. Troca das fontes não oficiais dos 49 modelos.
+3. Teste com operador e revisão agronômica dos textos, limites e do critério de troca de pontas.
+4. Teste completo no Edge, em Android e iPhone físicos e na impressão em papel.
+5. Origem e direito de uso das 3 imagens.
+6. Decisões: leitura por foto no lançamento, dose 2,5 L/ha do exemplo e número da versão.
+7. Ordem do Alan para merge e publicação.
+
+O PR #1 foi fechado sem merge em 24/12/2026. A branch dele continua no GitHub. O passo a passo do dia do lançamento está em `fase-6-distribuicao-e-pr.md`, seção 4.
