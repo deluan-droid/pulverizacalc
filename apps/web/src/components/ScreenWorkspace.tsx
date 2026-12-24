@@ -13,6 +13,8 @@ import {
   ShieldAlert,
   Trash2,
   X,
+  Play,
+  Square,
 } from 'lucide-react';
 import { BicoCatalogo, ClasseGotaCode } from '../data/bicos';
 import { ALVOS_APLICACAO, TIPOS_PRODUTO, TipoProdutoAplicacao } from '../data/culturas';
@@ -230,11 +232,13 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
   const [calView, setCalView] = useState<OrthographicView>('front');
   const [croquiIllustration, setCroquiIllustration] = useState<boolean>(false);
   const [croquiExpanded, setCroquiExpanded] = useState<boolean>(false);
+  const [movimento, setMovimento] = useState(false);
   const [divisao, setDivisao] = useState<Divisao>(lerDivisao);
   const larguraPadrao = screen === 'dropletUniformity' ? 50 : 42;
   useEffect(() => {
     setCroquiIllustration(false);
     setCroquiExpanded(false);
+    setMovimento(false);
     if (screen === 'droneSprayer' && calView === 'rear') {
       setCalView('front');
     }
@@ -1437,6 +1441,10 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
       tireClearance: results.tireClearance.ok ? results.tireClearance.resultado : null,
       frontTireClearance: results.tireClearance.ok ? results.tireClearance.dianteiro : null,
       equipmentType: inputs.sprayerEquipment,
+      speedNum,
+      distanceNum: pDist.ok ? pDist.value : null,
+      applicationHours: results.operationSim.applicationTimeHours,
+      droneSpeedNum: pDroneSpd.ok ? pDroneSpd.value : null,
       speedKmh:
         speedNum !== null ? `${formatNumber(speedNum, lang, 1)} km/h` : undefined,
       nozzleSpacingM: pSpc.ok
@@ -1508,6 +1516,14 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
   })();
 
   // Folga pneu x linha: um só resultado (results.tireClearance), sem valor padrão.
+  // Movimento: só faz sentido de lado ou de cima; nas outras vistas o botão leva para a lateral.
+  const temMovimento = screen === 'calibration' || screen === 'speedCapacity' || screen === 'operationSim' || screen === 'droneSprayer';
+  const vistaComMovimento =
+    screen === 'speedCapacity' || screen === 'operationSim' || (!croquiIllustration && (calView === 'side' || calView === 'top'));
+  const velocidadeOk =
+    ((screen === 'operationSim' ? croquiDimensions.applicationHours : 1) ?? 0) > 0 &&
+    (screen === 'operationSim' || ((screen === 'droneSprayer' ? croquiDimensions.droneSpeedNum : croquiDimensions.speedNum) ?? 0) > 0);
+  const emMovimento = movimento && temMovimento && vistaComMovimento && velocidadeOk;
   const mostraFolga = screen === 'calibration' || screen === 'nozzles';
   const tireClearanceAnalysis =
     mostraFolga && results.tireClearance.ok ? results.tireClearance.resultado : null;
@@ -1692,10 +1708,40 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                   )}
                 </div>
 
-                <div className="flex justify-end mb-1.5">
+                <div className="flex justify-between gap-2 mb-1.5">
+                  {temMovimento ? (
+                    <button
+                      type="button"
+                      aria-pressed={emMovimento}
+                      disabled={!velocidadeOk}
+                      title={velocidadeOk ? undefined : t.extras.croquiViews.motionNeedsSpeed}
+                      onClick={() => {
+                        setMovimento(!emMovimento);
+                        if (!emMovimento && !vistaComMovimento) {
+                          setCroquiIllustration(false);
+                          setCalView('side');
+                        }
+                      }}
+                      className="h-6 px-2 text-[10px] font-semibold bg-[#EDF5ED] hover:bg-[#DDEEDD] text-[#2F7D32] border border-[#B8D8B9] rounded-[2px] inline-flex items-center gap-1 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      {emMovimento ? <Square className="w-3 h-3" /> : <Play className="w-3 h-3" />}
+                      <span>{emMovimento ? t.extras.croquiViews.motionStop : t.extras.croquiViews.motionStart}</span>
+                    </button>
+                  ) : (
+                    <span />
+                  )}
                   <ComoLer id="croqui" lang={lang} />
                 </div>
 
+                {emMovimento && (
+                  <p className="mb-1.5 text-[10px] text-[#555562]">
+                    {screen === 'operationSim'
+                      ? t.extras.croquiViews.motionNoteSim
+                      : screen === 'speedCapacity'
+                      ? t.extras.croquiViews.motionNoteCourse
+                      : t.extras.croquiViews.motionNote}
+                  </p>
+                )}
                 {croquiIllustration &&
                 (screen === 'calibration' || screen === 'droneSprayer') ? (
                   <div className="bg-[#FFFFFF] border border-[#E2E2E8] rounded-[2px] p-2.5">
@@ -1723,6 +1769,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                     nozzleIsoCode={inputs.nozzleIsoCode}
                     calView={calView}
                     dimensions={croquiDimensions}
+                    emMovimento={emMovimento}
                   />
                 )}
 
@@ -3482,6 +3529,7 @@ value={inputs.sprayerModel}
                     nozzleIsoCode={inputs.nozzleIsoCode}
                     calView={calView}
                     dimensions={croquiDimensions}
+                    emMovimento={emMovimento}
                     className="w-full h-auto max-h-[68vh] block select-none bg-[#FAFAFC] border border-[#E2E2E8] rounded-[2px]"
                   />
                   {tireBloqueioNode}

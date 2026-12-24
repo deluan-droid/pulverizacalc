@@ -161,9 +161,9 @@ export const HelpModals: React.FC<HelpModalsProps> = ({
                   <br />
                   {AUTOR}, {lang === 'pt' ? 'Engenheiro Agrícola' : 'Agricultural Engineer'}
                   <br />
-                  <a className="text-[#7D3CED] underline" href={SITE} target="_blank" rel="noopener noreferrer">www.benogust.com.br</a>
+                  <a className="text-[#2F7D32] underline" href={SITE} target="_blank" rel="noopener noreferrer">www.benogust.com.br</a>
                   {' · '}
-                  <a className="text-[#7D3CED] underline" href={`mailto:${CONTATO}`}>{CONTATO}</a>
+                  <a className="text-[#2F7D32] underline" href={`mailto:${CONTATO}`}>{CONTATO}</a>
                 </div>
               </div>
 

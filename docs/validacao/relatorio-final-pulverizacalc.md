@@ -12,7 +12,7 @@ Data: 24/12/2026. Branch `aistudio/telas-pulverizacalc`, PR #2 (sem merge).
 |---|---|
 | Tipos (`npm run typecheck`) | Sem erro |
 | Testes do motor | 168 de 168 |
-| Testes do app | 440 de 440 |
+| Testes do app | 444 de 444 |
 | Autotestes dentro do programa | 25 de 25 |
 | Build do site e do HTML único | Sem erro |
 | `npm audit` | 0 vulnerabilidades conhecidas |
@@ -23,7 +23,7 @@ Data: 24/12/2026. Branch `aistudio/telas-pulverizacalc`, PR #2 (sem merge).
 
 A passagem a 1280 px e a imagem do Edge foram feitas antes da correção da seção 3. Depois da revisão da seção 3.1, foram repetidos os testes, os builds e a passagem pelas 11 telas em janela larga e a 360 px, no servidor local. O Edge não foi reaberto.
 
-HTML final: 2311441 bytes, SHA-256 `d646d48dfb8bab732f3c53dd0cd9063b6747173af56c3d2df824651c24d7f215`. Substitui o hash do relatório da Fase 6.
+HTML final: 2318772 bytes, SHA-256 `392cf42bb8a925fe9376e4688484da1565f3621870a2bd7813fb2f5cae3ffbc9`. Substitui o hash do relatório da Fase 6.
 
 ## 3. Problema achado e corrigido nesta fase
 
@@ -49,7 +49,8 @@ Na Calibração, o exemplo mostrava "dentro da tolerância" e, ao lado, "100 % d
 - **Trocar o equipamento** não muda mais a largura do pneu para um valor padrão.
 - **Tela:** divisória ajustável entre desenho e resultados, com opção de esconder cada lado; entradas logo abaixo do desenho; identificação e ferramentas extras recolhidas; miniatura cotada no botão "i".
 - **Campos ligados:** volume de calda, largura da passada, velocidade e capacidade acompanham a origem até serem digitados com outro valor.
-- **Marca:** logo e dados da BENOGUST na barra lateral, no rodapé, no Sobre e no relatório.
+- **Movimento:** botão "Simular movimento" nas telas Calibração, Velocidade, Simulação e Drone. Roda e cenário andam na velocidade informada, na escala do desenho; a pista cronometrada dura o tempo real; na Simulação, 1 h de aplicação passa em 2 s, sem mostrar as paradas. É ilustração, não entra em cálculo.
+- **Marca:** logo (faixa verde, como cada programa da família tem a sua cor) e dados da BENOGUST na barra lateral, no rodapé, no Sobre e no relatório.
 
 ## 4. Situação por item
 

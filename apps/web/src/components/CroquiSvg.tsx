@@ -44,6 +44,10 @@ export interface CroquiDimensions {
   /** Folga do eixo dianteiro do trator; null quando falta dado. */
   frontTireClearance?: TireClearanceCalcResult | null;
   equipmentType?: SprayerEquipmentType;
+  speedNum?: number | null;
+  distanceNum?: number | null;
+  applicationHours?: number | null;
+  droneSpeedNum?: number | null;
   speedKmh?: string;
   nozzleSpacingM?: string;
   boomWidthM?: string;
@@ -86,7 +90,12 @@ interface CroquiSvgProps {
   calView?: OrthographicView;
   dimensions?: CroquiDimensions;
   className?: string;
+  /** Liga a animação: rodas girando e cenário passando, na velocidade informada. */
+  emMovimento?: boolean;
 }
+
+/** Quatro passadas em ida e volta no talhão esquemático da Simulação. */
+const ROTA_TALHAO = 'M26,33H242C262,33 262,67 242,67H26C6,67 6,101 26,101H242C262,101 262,135 242,135H26';
 
 const clamp = (val: number, min: number, max: number) =>
   Math.max(min, Math.min(max, val));
@@ -100,6 +109,7 @@ export const CroquiSvg: React.FC<CroquiSvgProps> = ({
   calView = 'front',
   dimensions = {},
   className,
+  emMovimento = false,
 }) => {
   const t = (pt: string, en: string) => (lang === 'pt' ? pt : en);
 
@@ -156,6 +166,13 @@ export const CroquiSvg: React.FC<CroquiSvgProps> = ({
   const tireClearance = dimensions.tireClearance ?? null;
   const tireRisk = tireClearance?.hasCrushingRisk ?? false;
   const ehTrator = equipmentType === 'mountedTractor';
+  // Velocidade real na escala do desenho: 28 px/m nas vistas com plantas; em Velocidade, os 350 px da pista
+  // valem a distância medida, e a travessia dura o tempo real. Na Simulação, 1 h de aplicação passa em 2 s.
+  const mPorS = ((screen === 'droneSprayer' ? dimensions.droneSpeedNum : dimensions.speedNum) ?? 0) / 3.6;
+  const pistaM = dimensions.distanceNum ?? 0;
+  const pxPorSegundo = mPorS * (screen === 'speedCapacity' ? (pistaM > 0 ? 350 / pistaM : 0) : 28);
+  const travessiaS = screen === 'operationSim' ? (dimensions.applicationHours ?? 0) * 2 : pxPorSegundo > 0 ? 350 / pxPorSegundo : 0;
+  const anima = emMovimento && travessiaS > 0;
   const frontClearance = ehTrator ? dimensions.frontTireClearance ?? null : null;
   const eixoDianteiro = (escala: number): EixoPx | null =>
     frontClearance && {
@@ -292,10 +309,11 @@ export const CroquiSvg: React.FC<CroquiSvgProps> = ({
     <svg
       viewBox="0 0 500 264"
       preserveAspectRatio="xMidYMid meet"
-      className={
+      className={`${
         className ??
         'w-full h-auto block select-none bg-[#FAFAFC] border border-[#E2E2E8] rounded-[2px]'
-      }
+      } ${anima ? 'em-movimento' : ''}`}
+      style={{ '--v': pxPorSegundo, '--travessia': `${travessiaS}s` } as React.CSSProperties}
       role="img"
       aria-label={t(
         'Croqui esquemático técnico de pulverização',
@@ -700,6 +718,7 @@ export const CroquiSvg: React.FC<CroquiSvgProps> = ({
             xEnd={486}
             step={rowStepPx}
             height={plantHeightPx}
+            rola
           />
 
           {/* Sculpted Side Profile facing RIGHT with dynamic nozzle height */}
@@ -759,7 +778,7 @@ export const CroquiSvg: React.FC<CroquiSvgProps> = ({
           />
 
           {/* Crop row spacing CAD dim on the right */}
-          <CadDimH
+          {!anima && <CadDimH
             x1={392}
             x2={392 + rowStepPx}
             y={yCanopyTop - 16}
@@ -767,7 +786,7 @@ export const CroquiSvg: React.FC<CroquiSvgProps> = ({
             anchorY2={yCanopyTop}
             label={rowStr}
             labelPlacement="above"
-          />
+          />}
 
           {/* Horizontal CAD dim: Rear spray boom position behind rear axle */}
           <CadDimH
@@ -1092,6 +1111,7 @@ export const CroquiSvg: React.FC<CroquiSvgProps> = ({
       {screen === 'speedCapacity' && (
         <g>
           <CropCanopyRow ySoil={144} xStart={14} xEnd={486} step={rowStepPx} height={11} />
+          <g className="travessia" style={{ '--de': `${44 - 218}px`, '--ate': `${394 - 218}px` } as React.CSSProperties}>
           <EquipmentSideProfile
             equipmentType={equipmentType}
             xCenter={218}
@@ -1101,6 +1121,7 @@ export const CroquiSvg: React.FC<CroquiSvgProps> = ({
             yCanopyTop={133}
             sideFanHalf={12}
           />
+          </g>
 
           {/* Forward velocity arrow pointing RIGHT */}
           <line
@@ -1142,7 +1163,7 @@ export const CroquiSvg: React.FC<CroquiSvgProps> = ({
           <g transform="translate(442, 62)">
             <rect x={-3} y={-17} width={6} height={3} fill="#3F3F46" />
             <circle cx={0} cy={0} r={14} fill="#FFFFFF" stroke="#27272A" strokeWidth={1.4} />
-            <line x1={0} y1={0} x2={0} y2={-9} stroke="#2E7D32" strokeWidth={1.5} />
+            <line className="ponteiro" x1={0} y1={0} x2={0} y2={-9} stroke="#2E7D32" strokeWidth={1.5} />
             <line x1={0} y1={0} x2={6} y2={3} stroke="#27272A" strokeWidth={1.2} />
             <text x={0} y={25} textAnchor="middle" fontSize="8.2" fontWeight="700" fill="#27272A">
               {dimensions.timeSec ? `t = ${dimensions.timeSec}` : 't (s)'}
@@ -1525,15 +1546,29 @@ export const CroquiSvg: React.FC<CroquiSvgProps> = ({
               <line key={ry} x1={28} y1={ry} x2={240} y2={ry} stroke="#E4E4E7" strokeWidth={1} />
             ))}
 
-            <rect x={26} y={20} width={216} height={26} fill="#2E7D32" fillOpacity={0.14} stroke="#2E7D32" strokeWidth={0.8} strokeDasharray="3 2" />
-            <rect x={26} y={54} width={216} height={26} fill="#2E7D32" fillOpacity={0.14} stroke="#2E7D32" strokeWidth={0.8} strokeDasharray="3 2" />
-            <rect x={26} y={88} width={216} height={26} fill="#F6F6F8" stroke="#A1A1AA" strokeWidth={0.8} strokeDasharray="3 2" />
-            <rect x={26} y={122} width={216} height={26} fill="#F6F6F8" stroke="#A1A1AA" strokeWidth={0.8} strokeDasharray="3 2" />
+            {anima && (
+              <g clipPath="url(#pcTalhaoAplicado)">
+                {/* Só dentro das passadas: na manobra de cabeceira não há aplicação */}
+                <clipPath id="pcTalhaoAplicado"><rect x={26} y={2} width={216} height={174} /></clipPath>
+                <path d={ROTA_TALHAO} pathLength={1} className="faixa-aplicada" fill="none" stroke="#2E7D32" strokeOpacity={0.3} strokeWidth={26} />
+              </g>
+            )}
+            <rect x={26} y={20} width={216} height={26} fill="#2E7D32" fillOpacity={anima ? 0 : 0.14} stroke="#2E7D32" strokeWidth={0.8} strokeDasharray="3 2" />
+            <rect x={26} y={54} width={216} height={26} fill="#2E7D32" fillOpacity={anima ? 0 : 0.14} stroke="#2E7D32" strokeWidth={0.8} strokeDasharray="3 2" />
+            <rect x={26} y={88} width={216} height={26} fill="#F6F6F8" fillOpacity={anima ? 0 : 1} stroke="#A1A1AA" strokeWidth={0.8} strokeDasharray="3 2" />
+            <rect x={26} y={122} width={216} height={26} fill="#F6F6F8" fillOpacity={anima ? 0 : 1} stroke="#A1A1AA" strokeWidth={0.8} strokeDasharray="3 2" />
 
             <path d="M 242 33 C 260 33, 260 67, 242 67" fill="none" stroke="#52525B" strokeWidth={1.2} markerEnd="url(#pcArrowGray)" />
             <path d="M 26 67 C 8 67, 8 101, 26 101" fill="none" stroke="#52525B" strokeWidth={1.2} strokeDasharray="2 2" />
 
-            <g transform="translate(106, 67)">
+            {anima && (
+              <g className="maquina-rota" style={{ offsetPath: `path('${ROTA_TALHAO}')` }}>
+                <line x1={-12} y1={-13} x2={-12} y2={13} stroke="#2E7D32" strokeWidth={2.6} />
+                <rect x={-12} y={-7} width={24} height={14} rx={2} fill="#FFFFFF" stroke="#27272A" strokeWidth={1.3} />
+                <rect x={-8} y={-4} width={11} height={8} rx={1} fill="#2E7D32" fillOpacity={0.28} />
+              </g>
+            )}
+            {!anima && <g transform="translate(106, 67)">
               <line x1={0} y1={-14} x2={0} y2={14} stroke="#2E7D32" strokeWidth={2.6} />
               <rect x={0} y={-7} width={24} height={14} rx={2} fill="#FFFFFF" stroke="#27272A" strokeWidth={1.3} />
               <rect x={4} y={-4} width={11} height={8} rx={1} fill="#2E7D32" fillOpacity={0.28} />
@@ -1541,7 +1576,7 @@ export const CroquiSvg: React.FC<CroquiSvgProps> = ({
               <text x={48} y={-6} textAnchor="middle" fontSize="7.5" fontWeight="700" fill="#2E7D32">
                 Ce (ha/h)
               </text>
-            </g>
+            </g>}
 
             <text x={228} y={14} textAnchor="end" fontSize="8" fontWeight="700" fill="#1A1A1A">
               {t('Talhão (ha)', 'Field (ha)')}
@@ -1735,6 +1770,7 @@ export const CroquiSvg: React.FC<CroquiSvgProps> = ({
             xEnd={482}
             step={rowStepPx}
             height={clamp(plantHeightM * 24, 10, 34)}
+            rola
           />
 
           <SprayDroneSide

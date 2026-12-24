@@ -1,0 +1,26 @@
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import { CroquiSvg, type CroquiDimensions } from '../components/CroquiSvg';
+
+type Tela = React.ComponentProps<typeof CroquiSvg>['screen'];
+const svg = (screen: Tela, dimensions: CroquiDimensions, emMovimento = true) =>
+  renderToStaticMarkup(React.createElement(CroquiSvg, { screen, lang: 'pt', calView: 'side', dimensions, emMovimento }));
+const variavel = (html: string, nome: string) => parseFloat(new RegExp(`${nome}:([\\d.]+)`).exec(html)![1]);
+
+describe('desenho em movimento na velocidade real', () => {
+  it('calibração: 8 km/h = 2,22 m/s x 28 px/m; o dobro da velocidade anda o dobro', () => {
+    expect(variavel(svg('calibration', { speedNum: 8 }), '--v')).toBeCloseTo(62.22, 2);
+    expect(variavel(svg('calibration', { speedNum: 16 }), '--v')).toBeCloseTo(124.44, 2);
+  });
+  it('velocidade: a travessia dura o tempo real da pista (100 m a 8 km/h = 45 s)', () => {
+    expect(variavel(svg('speedCapacity', { speedNum: 8, distanceNum: 100 }), '--travessia')).toBeCloseTo(45, 6);
+  });
+  it('simulação: 1 h de aplicação passa em 2 s', () => {
+    expect(variavel(svg('operationSim', { applicationHours: 7.5 }), '--travessia')).toBeCloseTo(15, 6);
+  });
+  it('parado sem velocidade ou com o botão desligado', () => {
+    expect(svg('calibration', { speedNum: null })).not.toContain('em-movimento');
+    expect(svg('calibration', { speedNum: 8 }, false)).not.toContain('em-movimento');
+  });
+});

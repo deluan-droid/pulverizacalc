@@ -1,6 +1,6 @@
 import React from 'react';
 import { SprayerEquipmentType } from '../../types/calculator';
-import { computeCropRowPositions, type EixoPx, TopDownPlantRosette } from './SvgPrimitives';
+import { computeCropRowPositions, type EixoPx, percurso, PlantasSuperior } from './SvgPrimitives';
 
 export interface ParametricBoomProps {
   cx: number;
@@ -916,6 +916,7 @@ const SideAgriculturalWheel: React.FC<{
   const ventAngles = [0, 45, 90, 135, 180, 225, 270, 315];
   return (
     <g transform={`translate(${cx}, ${cy})`}>
+      <g className="roda" style={percurso(2 * Math.PI * radius)}>
       {lugAngles.map((ang) => {
         const r1 = (ang * Math.PI) / 180;
         const r2 = ((ang + 9.5) * Math.PI) / 180;
@@ -959,6 +960,7 @@ const SideAgriculturalWheel: React.FC<{
           />
         );
       })}
+      </g>
     </g>
   );
 };
@@ -992,7 +994,7 @@ export const EquipmentSideProfile: React.FC<{
 
   return (
     <g>
-      <g transform={`translate(${xCenter - 70 * scale}, ${yGround}) scale(${scale})`}>
+      <g transform={`translate(${xCenter - 70 * scale}, ${yGround}) scale(${scale})`} style={{ '--escala': scale } as React.CSSProperties}>
         {!isTractor ? (
           /* AUTOPROPELIDO SIDE PROFILE (facing RIGHT) */
           <g>
@@ -1332,6 +1334,7 @@ export const EquipmentSideProfile: React.FC<{
 
       {/* Side profile mist fan down to canopy top */}
       <polygon
+        className="nevoa"
         points={`${xRearMast},${yNozzleTip} ${xRearMast - sideFanHalf},${yCanopyTop} ${xRearMast + sideFanHalf},${yCanopyTop}`}
         fill="#2E7D32"
         fillOpacity={highlightNozzle ? 0.22 : 0.14}
@@ -2026,6 +2029,7 @@ export const SprayDroneSide: React.FC<{
     <g>
       {/* Translucent mist cone from lower spray bar down to crop canopy */}
       <polygon
+        className="nevoa"
         points={`${xBarNozzle},${yBar + 6} ${xBarNozzle - sideFanHalf},${yCanopyTop} ${xBarNozzle + sideFanHalf},${yCanopyTop}`}
         fill="#2E7D32"
         fillOpacity={highlightFans ? 0.2 : 0.12}
@@ -2199,10 +2203,6 @@ export const SprayDroneTop: React.FC<{
   // Parallel crop plant rows aligned around centerline
   const rowXs = computeCropRowPositions(cx - 190, cx + 190, rowStepPx, cx);
   const rosetteR = Math.max(3.4, Math.min(5.8, rowStepPx * 0.25));
-  const plantYs: number[] = [];
-  for (let py = 42; py <= yBottom - 10; py += 20) {
-    plantYs.push(py);
-  }
   const droneTopStep = nozzleXs.length > 1 ? nozzleXs[1] - nozzleXs[0] : 16;
   const droneTopWakeHalf = Math.min(Math.max(3.2, droneTopStep * 0.46), 10);
 
@@ -2219,17 +2219,9 @@ export const SprayDroneTop: React.FC<{
       {rowXs.map((rx, rIdx) => (
         <g key={`dtop-row-${rx}`}>
           <line x1={rx} y1={34} x2={rx} y2={yBottom} stroke="#C4B69F" strokeWidth={0.75} />
-          {plantYs.map((py, pIdx) => (
-            <TopDownPlantRosette
-              key={`dt-pl-${rIdx}-${pIdx}`}
-              x={rx}
-              y={py + (rIdx % 2 === 0 ? 0 : 4.5)}
-              radius={rosetteR}
-              seed={rIdx * 43 + pIdx * 23 + 11}
-            />
-          ))}
         </g>
       ))}
+      <PlantasSuperior rowXs={rowXs} yBottom={yBottom} radius={rosetteR} />
 
       {/* Individual per-nozzle translucent spray plumes + swath edge lines (NO continuous green rectangle!) */}
       {nozzleXs.map((nx, idx) => {

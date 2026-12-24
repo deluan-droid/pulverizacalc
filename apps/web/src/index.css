@@ -204,6 +204,32 @@
   width: auto;
 }
 
+/* Desenho em movimento (botao "Simular movimento"). --v: px/s; --p: percurso de uma volta; --escala: escala da maquina.
+   Roda e cenario usam a mesma velocidade, por isso a roda nao patina. */
+.em-movimento .roda,
+.em-movimento .cenario-x,
+.em-movimento .cenario-y,
+.em-movimento .garras {
+  transform-origin: 0 0;
+  animation: gira calc(var(--p) * var(--escala, 1) * 1s / var(--v)) linear infinite;
+}
+.em-movimento .cenario-x { animation-name: cenario-x; }
+.em-movimento .cenario-y { animation-name: cenario-y; }
+.em-movimento .garras { animation-name: garras; }
+.em-movimento .nevoa { animation: nevoa 0.5s linear infinite; }
+.em-movimento .travessia { animation: travessia var(--travessia) linear infinite; }
+.em-movimento .ponteiro { transform-origin: 0 0; animation: gira var(--travessia) linear infinite; }
+.em-movimento .faixa-aplicada { stroke-dasharray: 1; animation: faixa var(--travessia) linear infinite; }
+.em-movimento .maquina-rota { offset-rotate: auto; offset-anchor: 0 0; transform-box: view-box; animation: rota var(--travessia) linear infinite; }
+@keyframes gira { to { transform: rotate(360deg); } }
+@keyframes cenario-x { to { transform: translateX(calc(var(--p) * -1px)); } }
+@keyframes cenario-y { to { transform: translateY(calc(var(--p) * 1px)); } }
+@keyframes garras { to { transform: translateY(calc(var(--p) * -1px)); } }
+@keyframes nevoa { to { stroke-dashoffset: -10; } }
+@keyframes travessia { from { transform: translateX(var(--de)); } to { transform: translateX(var(--ate)); } }
+@keyframes faixa { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes rota { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+
 /* Celular/toque: alvo de toque minimo de 32 px (o botao "i" de ajuda ganha area extra por pseudo-elemento) */
 @media (pointer: coarse), (max-width: 640px) {
   button:not([data-ajuda]),

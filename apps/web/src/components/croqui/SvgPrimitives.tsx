@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 
 export const CadGridDefs: React.FC<{ prefix?: string }> = ({
   prefix = 'pc',
@@ -513,6 +513,13 @@ export function linhasSobPneus(rows: number[], cx: number, eixos: (EixoPx | null
   return linhas;
 }
 
+/** Variáveis lidas pelas animações do index.css: --p é o percurso (px) de uma volta do laço. */
+export const percurso = (px: number) => ({ '--p': px }) as React.CSSProperties;
+
+/** Quantas plantas diferentes antes de o cenário repetir, na vista lateral e na superior. */
+const REPETE_LATERAL = 12;
+export const REPETE_SUPERIOR = 4;
+
 export const CropCanopyRow: React.FC<{
   ySoil: number;
   xStart?: number;
@@ -524,6 +531,8 @@ export const CropCanopyRow: React.FC<{
   tireWidthPx?: number;
   hasCrushingRisk?: boolean;
   frontAxle?: EixoPx | null;
+  /** Vista lateral: as plantas podem correr para trás quando o desenho está em movimento. */
+  rola?: boolean;
 }> = ({
   ySoil,
   xStart = 18,
@@ -535,7 +544,9 @@ export const CropCanopyRow: React.FC<{
   tireWidthPx,
   hasCrushingRisk = false,
   frontAxle,
+  rola = false,
 }) => {
+  const idRecorte = useId();
   const plants = computeCropRowPositions(xStart, xEnd, step, cx, alignTrackHalf);
   const maxHalfW = Math.max(3.6, Math.min(11, step * 0.31));
   const tw = Math.max(4.5, Math.min(36, tireWidthPx ?? 12));
@@ -645,6 +656,8 @@ export const CropCanopyRow: React.FC<{
           />
         </g>
       )}
+      {!rola && (
+        <g>
       {/* Soil clods / texture */}
       {plants.map((px, i) => (
         <circle
@@ -655,6 +668,8 @@ export const CropCanopyRow: React.FC<{
           fill="#A1937C"
         />
       ))}
+        </g>
+      )}
       {/* Translucent red overlap highlighting on affected crop rows */}
       {plants.map((px) => {
         const larguraPneu = overlappedRows.get(px);
@@ -679,17 +694,29 @@ export const CropCanopyRow: React.FC<{
           </g>
         );
       })}
-      {/* Individual detailed crop plants with bare soil gaps */}
-      {plants.map((px, idx) => (
-        <SingleCropPlant
-          key={px}
-          x={px}
-          ySoil={ySoil}
-          height={height}
-          maxHalfWidth={maxHalfW}
-          variant={idx}
-        />
-      ))}
+      {/* Plantas: fixas, ou em laço contínuo quando o cenário rola */}
+      {rola ? (
+        <g clipPath={`url(#${idRecorte})`}>
+          <clipPath id={idRecorte}>
+            <rect x={xStart - 12} y={0} width={xEnd - xStart + 24} height={ySoil + 11} />
+          </clipPath>
+          <g className="cenario-x" style={percurso(REPETE_LATERAL * Math.max(8, step))}>
+            {Array.from({ length: plants.length + REPETE_LATERAL }, (_, i) => {
+              const k = i % REPETE_LATERAL;
+              return (
+                <g key={i} transform={`translate(${xStart + (i - k) * Math.max(8, step)}, 0)`}>
+                  <circle cx={k * Math.max(8, step) + (k % 2 === 0 ? 5 : -4)} cy={ySoil + 5} r={1.05} fill="#A1937C" />
+                  <SingleCropPlant x={k * Math.max(8, step)} ySoil={ySoil} height={height} maxHalfWidth={maxHalfW} variant={k} />
+                </g>
+              );
+            })}
+          </g>
+        </g>
+      ) : (
+        plants.map((px, idx) => (
+          <SingleCropPlant key={px} x={px} ySoil={ySoil} height={height} maxHalfWidth={maxHalfW} variant={idx} />
+        ))
+      )}
     </g>
   );
 };
@@ -1238,6 +1265,33 @@ export const SprayerRearChassis: React.FC<{
   );
 };
 
+/** Plantas vistas de cima; descem em laço quando o desenho está em movimento (a máquina anda para cima). */
+export const PlantasSuperior: React.FC<{ rowXs: number[]; yBottom: number; radius: number }> = ({ rowXs, yBottom, radius }) => {
+  const id = useId();
+  const passo = 20;
+  const n = Math.floor((yBottom - 52) / passo) + 1;
+  return (
+    <g clipPath={`url(#${id})`}>
+      <clipPath id={id}>
+        <rect x={0} y={32} width={500} height={yBottom - 30} />
+      </clipPath>
+      <g className="cenario-y" style={percurso(REPETE_SUPERIOR * passo)}>
+        {rowXs.map((rx, r) =>
+          Array.from({ length: n + REPETE_SUPERIOR }, (_, i) => (
+            <TopDownPlantRosette
+              key={`${rx}-${i}`}
+              x={rx}
+              y={42 + (i - REPETE_SUPERIOR) * passo + (r % 2 === 0 ? 0 : 4.5)}
+              radius={radius}
+              seed={r * 41 + (i % REPETE_SUPERIOR) * 19 + 7}
+            />
+          ))
+        )}
+      </g>
+    </g>
+  );
+};
+
 /**
  * Top-down orthographic plan view of self-propelled sprayer moving UPWARD (↑),
  * with perpendicular articulated rear boom, sprayed swath, 4 row-crop tires, and crop rows.
@@ -1282,10 +1336,6 @@ export const SprayerTopView: React.FC<{
   const xCenterR = cx + 26;
 
   const rowXs = computeCropRowPositions(cx - 190, cx + 190, rowStepPx, cx, halfTrack);
-  const plantRosetteYs: number[] = [];
-  for (let py = 42; py <= yBottom - 10; py += 20) {
-    plantRosetteYs.push(py);
-  }
   const rosetteR = Math.max(3.4, Math.min(5.8, rowStepPx * 0.25));
 
   const clampedCount = Math.max(2, Math.min(120, Math.round(nozzleCount)));
@@ -1321,17 +1371,9 @@ export const SprayerTopView: React.FC<{
             stroke="#C4B69F"
             strokeWidth={0.75}
           />
-          {plantRosetteYs.map((py, pIdx) => (
-            <TopDownPlantRosette
-              key={`top-pl-${rIdx}-${pIdx}`}
-              x={rx}
-              y={py + (rIdx % 2 === 0 ? 0 : 4.5)}
-              radius={rosetteR}
-              seed={rIdx * 41 + pIdx * 19 + 7}
-            />
-          ))}
         </g>
       ))}
+      <PlantasSuperior rowXs={rowXs} yBottom={yBottom} radius={rosetteR} />
 
       {/* Dynamic tire footprint lanes on bare brown soil */}
       <rect
@@ -1468,6 +1510,7 @@ export const SprayerTopView: React.FC<{
               stroke="#09090B"
               strokeWidth={1}
             />
+            <g className="garras" style={percurso(5)}>
             {[-6, -1, 4].map((dy) => (
               <path
                 key={dy}
@@ -1477,6 +1520,7 @@ export const SprayerTopView: React.FC<{
                 strokeWidth={1.05}
               />
             ))}
+            </g>
             {frontRisk && (
               <path
                 d={wheelPath}
@@ -1519,6 +1563,7 @@ export const SprayerTopView: React.FC<{
               stroke="#09090B"
               strokeWidth={1}
             />
+            <g className="garras" style={percurso(5)}>
             {[-8, -3, 2, 7].map((dy) => (
               <path
                 key={dy}
@@ -1528,6 +1573,7 @@ export const SprayerTopView: React.FC<{
                 strokeWidth={1.15}
               />
             ))}
+            </g>
             {Boolean(hasCrushingRisk) && (
               <path
                 d={wheelPath}
