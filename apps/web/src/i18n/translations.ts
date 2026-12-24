@@ -1036,22 +1036,15 @@ export const TRANSLATIONS: Record<
         reasons: {
           allWithinBand:
             'Delta T, umidade relativa e vento estão dentro dos limites informados (padrão do app: Delta T 2-8 °C, umidade ≥ 55%, vento 3-10 km/h; editáveis em Configurações).',
-          deltaTLow:
-            'Delta T < 2 °C: risco elevado de inversão térmica e permanência de gotas finas em suspensão.',
-          deltaTHighSevere:
-            'Delta T > 10 °C: risco severo de evaporação rápida das gotas antes de atingir o alvo.',
-          deltaTHighModerate:
-            'Delta T entre 8 e 10 °C: demanda evaporativa elevada em relação à faixa de referência (2-8 °C).',
-          windTooHigh:
-            'Vento > 12 km/h: risco severo de deriva para áreas adjacentes.',
-          windModerateHigh:
-            'Vento entre 10 e 12 km/h: acima da faixa usual de referência (3-10 km/h), com risco aumentado de deriva.',
-          windTooLow:
-            'Vento < 3 km/h (ar calmo): atenção ao risco de inversão térmica.',
-          humidityVeryLow:
-            'Umidade relativa < 45%: ambiente muito seco com perda expressiva por evaporação.',
-          humidityModerateLow:
-            'Umidade relativa entre 45% e 55%: abaixo da faixa usual de referência (≥ 55%).',
+          labelLimitExceeded: 'Condição fora de um limite da bula que você informou: vale o limite mais restritivo.',
+          deltaTLow: 'Delta T abaixo do mínimo definido: risco elevado de inversão térmica e permanência de gotas finas em suspensão.',
+          deltaTHighSevere: 'Delta T acima do limite máximo definido: risco severo de evaporação rápida das gotas antes de atingir o alvo.',
+          deltaTHighModerate: 'Delta T acima da faixa verde e abaixo do limite máximo: demanda evaporativa elevada.',
+          windTooHigh: 'Vento acima do limite máximo definido: risco severo de deriva para áreas adjacentes.',
+          windModerateHigh: 'Vento acima da faixa verde: risco aumentado de deriva.',
+          windTooLow: 'Vento abaixo do mínimo definido (ar calmo): atenção ao risco de inversão térmica.',
+          humidityVeryLow: 'Umidade relativa abaixo do mínimo crítico definido: ambiente muito seco com perda expressiva por evaporação.',
+          humidityModerateLow: 'Umidade relativa abaixo da faixa verde: atenção à evaporação.',
         },
       },
       operationSim: {
@@ -1881,21 +1874,15 @@ export const TRANSLATIONS: Record<
         reasons: {
           allWithinBand:
             'Delta T, relative humidity and wind are within the limits entered (app default: Delta T 2-8 °C, humidity ≥ 55%, wind 3-10 km/h; editable in Settings).',
-          deltaTLow:
-            'Delta T < 2 °C: high risk of thermal inversion and suspended fine-droplet drift.',
-          deltaTHighSevere:
-            'Delta T > 10 °C: severe risk of rapid droplet evaporation before reaching the target.',
-          deltaTHighModerate:
-            'Delta T between 8 and 10 °C: elevated evaporative demand relative to the 2-8 °C reference band.',
-          windTooHigh: 'Wind > 12 km/h: severe off-target drift hazard.',
-          windModerateHigh:
-            'Wind between 10 and 12 km/h: above the 3-10 km/h reference band, with elevated drift risk.',
-          windTooLow:
-            'Wind < 3 km/h (calm air): watch for thermal inversion risk.',
-          humidityVeryLow:
-            'Relative humidity < 45%: very dry air with high evaporative loss.',
-          humidityModerateLow:
-            'Relative humidity between 45% and 55%: below the ≥ 55% reference band.',
+          labelLimitExceeded: 'Condition outside a label limit you entered: the most restrictive limit applies.',
+          deltaTLow: 'Delta T below the minimum set: high risk of thermal inversion and suspended fine-droplet drift.',
+          deltaTHighSevere: 'Delta T above the maximum limit set: severe risk of rapid droplet evaporation before reaching the target.',
+          deltaTHighModerate: 'Delta T above the green band and below the maximum limit: elevated evaporative demand.',
+          windTooHigh: 'Wind above the maximum limit set: severe off-target drift hazard.',
+          windModerateHigh: 'Wind above the green band: elevated drift risk.',
+          windTooLow: 'Wind below the minimum set (calm air): watch for thermal inversion risk.',
+          humidityVeryLow: 'Relative humidity below the critical minimum set: very dry air with high evaporative loss.',
+          humidityModerateLow: 'Relative humidity below the green band: watch for evaporation.',
         },
       },
       operationSim: {

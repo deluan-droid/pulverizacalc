@@ -75,24 +75,21 @@ Termo "segurança" no sentido de EPI ou de segurança do operador permanece. Nen
 - A ajuda do campo de dose (`data/ajudaCampos.ts`, `productDose`) diz "Dose do produto informada por você, de acordo com a bula e o receituário. O app não indica produto nem dose" e "Copie da bula ou do receituário". Coberto por teste (a tela de calda renderizada cita bula e receituário).
 - `data/culturas.ts`: só traz espaçamento entre linhas por cultura (geometria), com o comentário "não é recomendação agronômica". Não há volume nem dose por cultura. O rótulo "Espaçamento padrão sugerido" virou "Espaçamento padrão do app (referência de literatura; confirmar no seu campo)". Nenhum dado removido.
 
-## 5. Resultado de D: limite mais restritivo manda
+## 5. Limite mais restritivo manda
 
-Como o app combina limites hoje:
+Implementado em 24/12/2026, por ordem do Alan. Substitui a proposta que estava aqui.
 
-- Entre parâmetros do clima: `avaliarClima` (`apps/web/src/calc/clima.ts`) calcula um nível por parâmetro e o nível geral é o pior deles (`worstLevel`). Isso já é "o mais restritivo manda" entre vento, temperatura, umidade, Delta T, inversão, área sensível e chuva.
-- Para o mesmo parâmetro há uma única fonte no clima: o limiar editável de `data/limiares.ts` (por exemplo `climaVentoMaxBulaKmH`). O usuário edita esse valor em Configurações; não existe campo separado de limite da bula na tela de clima (exceto o intervalo sem chuva da bula).
-- Limites da bula digitados no Registro de operação (`calc/registroOperacao.ts`, `avaliarLimitesBula`) são avaliados em separado e não são combinados com os limiares de clima. O assistente (`regras/interpretacao.ts`) usa só os limiares. Cada fonte gera seus avisos, e nenhuma fonte "libera" o que a outra bloqueia, mas não existe um valor efetivo único.
-- Ponto de atenção: com bico de indução de ar, vento entre o limite `climaVentoMaxBulaKmH` e `climaVentoIndArMaxKmH` dá amarelo (e não vermelho), a partir de uma referência GRDC. Se o usuário puser na primeira o limite da bula, o amarelo ameniza o vermelho. É atenção, não verde, e o texto agora manda confirmar na bula.
+- A tela Clima e Delta T ganhou quatro campos opcionais: vento máximo, temperatura máxima, umidade mínima e Delta T máximo da bula. São os mesmos campos do Registro de operação: preencheu em um lugar, vale nos dois.
+- Passar do limite da bula dá sempre vermelho, mesmo que o valor esteja dentro da faixa verde de Configurações. Bula mais folgada não afrouxa o limite de Configurações.
+- Bico com indução de ar: a faixa amarela estendida só vale sobre o vento máximo padrão do app. Se há limite da bula excedido, ou se o usuário trocou o vento máximo em Configurações, fica vermelho.
+- O Registro de operação compara com os dois limites, avisa de qual deles passou e grava os dois no registro.
+- O assistente e o relatório usam a mesma regra. O relatório lista os limites da bula preenchidos.
+- Valor da bula que não é número não é ignorado: gera aviso, tira o verde e impede salvar o registro.
+- Corrigido junto: os avisos de clima citavam números fixos (por exemplo "Vento > 12 km/h") que não seguiam Configurações. Agora citam o limite sem número fixo; o número certo está no alerta.
 
-Decisão: não implementado, por ser maior do que uma correção pequena (mexe no painel de registro, no formato salvo do registro, no relatório e no assistente).
+Limitação: se o usuário editar o vento máximo em Configurações para exatamente 10 km/h, que é o padrão, o app não distingue e mantém a faixa estendida da indução de ar. Para o limite da bula, usar o campo da bula.
 
-Proposta:
-
-1. Função pura `limiteEfetivo(limiar, bula, sentido)` em `calc/registroOperacao.ts`: para limite máximo devolve o menor, para mínimo o maior, e informa a fonte ("Configurações" ou "bula") que ganhou.
-2. O painel de registro avalia contra o limite efetivo e mostra a fonte vencedora no aviso; o registro salvo guarda os dois valores e a fonte.
-3. O assistente e o relatório do clima passam a usar o mesmo limite efetivo quando houver limite da bula informado.
-4. O relaxamento de bico de indução de ar só vale quando o limite do vento vem do padrão do app, nunca de um valor informado como da bula.
-5. Testes: bula mais restritiva vence, limiar mais restritivo vence, empate, só uma fonte, campo vazio (ausente, nunca zero).
+Código: `calc/clima.ts`, `calc/registroOperacao.ts`. Testes: `test/limite-mais-restritivo.test.tsx`.
 
 ## 6. Rótulos obrigatórios (E)
 
@@ -126,9 +123,10 @@ Hosts que parecem de fabricante ou da marca (wilger.net, teejet.com, spray.widen
 
 Resultado na raiz: `npm run typecheck` passa; `npm test` passa (core 153 testes, web 410 testes, 17 arquivos); `npm run build` passa.
 
+Depois da correção do limite mais restritivo (24/12/2026): core 153 testes, web 420 testes, 18 arquivos.
+
 ## 9. Pendências
 
-- Limite mais restritivo entre limiar do app e limite da bula: proposta na seção 5, não implementada.
 - Estado de exemplo traz dose 2,5 L/ha: decidir se sai vazio.
 - Trocar os links não oficiais do catálogo quando os fabricantes responderem (seção 7).
 - Confirmar spray.widen.net como domínio oficial do TeeJet.

@@ -162,7 +162,7 @@ describe('ajuda: todo campo de entrada renderizado tem o botão "i"', () => {
   });
 
   it.each(['pt', 'en'] as const)('Ferramentas Pro (%s)', (lang) => confere('pro', renderToStaticMarkup(React.createElement(FerramentasProPanel, { lang }))));
-  it.each(['pt', 'en'] as const)('Registro de operação (%s)', (lang) => confere('registro', renderToStaticMarkup(React.createElement(RegistroOperacaoPanel, { lang, deltaT: 4.2 }))));
+  it.each(['pt', 'en'] as const)('Registro de operação (%s)', (lang) => confere('registro', renderToStaticMarkup(React.createElement(RegistroOperacaoPanel, { lang, deltaT: 4.2, inputs: getInitialExampleInputs(lang), limiares: cloneDefaultLimiares(), onChangeInput: noop }))));
   it.each(['pt', 'en'] as const)('Configurações, uma ajuda por limiar (%s)', (lang) => {
     const html = renderToStaticMarkup(
       React.createElement(SettingsView, { lang, limiares: cloneDefaultLimiares(), highContrast: false, onUpdateLimiar: noop, onResetDefaults: noop, onToggleHighContrast: noop, onOpenFonte: noop })

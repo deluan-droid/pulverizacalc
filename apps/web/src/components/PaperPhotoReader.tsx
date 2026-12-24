@@ -287,7 +287,7 @@ export const PaperPhotoReader: React.FC<PaperPhotoReaderProps> = ({ lang, limiar
         type="button"
         data-foto="abrir"
         onClick={() => setAberto(true)}
-        className="h-8 px-3 bg-[#FFFFFF] hover:bg-[#EDF5ED] text-[#2F7D32] border border-[#B8D8B9] text-xs font-semibold rounded-[2px] inline-flex items-center gap-1.5 cursor-pointer"
+        className="min-h-8 py-1 px-3 bg-[#FFFFFF] hover:bg-[#EDF5ED] text-[#2F7D32] border border-[#B8D8B9] text-xs font-semibold rounded-[2px] inline-flex items-center gap-1.5 cursor-pointer"
       >
         <Camera className="w-3.5 h-3.5" aria-hidden="true" />
         {t.openBtn}

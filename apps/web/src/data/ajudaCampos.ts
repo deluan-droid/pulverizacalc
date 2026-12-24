@@ -666,19 +666,19 @@ export const AJUDA_CAMPOS: Record<string, AjudaCampo> = {
     ['Umidade relativa medida na operação.', '%', 'Leia no termo-higrômetro.', '55 %.'],
     ['Relative humidity measured during the operation.', '%', 'Read the thermo-hygrometer.', '55 %.']
   ),
-  regVentoMax: H(
-    ['Vento máximo que a bula do produto admite, informado por você. O app só avisa se o medido passar dele.', 'km/h', 'Copie da bula. Se a bula não traz, deixe em branco.', '10 km/h.'],
-    ['Maximum wind the product label allows, entered by you. The app only warns if the measured value exceeds it.', 'km/h', 'Copy it from the label. If the label has none, leave it blank.', '10 km/h.']
+  labelWindMax: H(
+    ['Vento máximo que a bula do produto admite, informado por você. Vale junto com o limite de Configurações: manda o mais restritivo.', 'km/h', 'Copie da bula. Se a bula não traz, deixe em branco.', '10 km/h.'],
+    ['Maximum wind the product label allows, entered by you. It applies together with the limit in Settings: the most restrictive one rules.', 'km/h', 'Copy it from the label. If the label has none, leave it blank.', '10 km/h.']
   ),
-  regTempMax: H(
+  labelTempMax: H(
     ['Temperatura máxima que a bula admite, informada por você.', '°C', 'Copie da bula. Se a bula não traz, deixe em branco.', '30 °C.'],
     ['Maximum temperature the label allows, entered by you.', '°C', 'Copy it from the label. If the label has none, leave it blank.', '30 °C.']
   ),
-  regUmidadeMin: H(
+  labelHumidityMin: H(
     ['Umidade mínima que a bula admite, informada por você.', '%', 'Copie da bula. Se a bula não traz, deixe em branco.', '50 %.'],
     ['Minimum humidity the label allows, entered by you.', '%', 'Copy it from the label. If the label has none, leave it blank.', '50 %.']
   ),
-  regDeltaTMax: H(
+  labelDeltaTMax: H(
     ['Delta T máximo que a bula admite, informado por você.', '°C', 'Copie da bula. Se a bula não traz, deixe em branco.', '8 °C.'],
     ['Maximum Delta T the label allows, entered by you.', '°C', 'Copy it from the label. If the label has none, leave it blank.', '8 °C.']
   ),

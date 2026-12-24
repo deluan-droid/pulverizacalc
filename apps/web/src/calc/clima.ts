@@ -1,7 +1,25 @@
 import { atmosphericPressure_kPa, deltaTemperature_C, wetBulbPsychrometric_C } from 'pulverizacalc-core';
 import { decimaisPt } from '../utils/formatting';
-import type { LimiaresMap } from '../data/limiares';
+import { DEFAULT_LIMIARES, type LimiaresMap } from '../data/limiares';
 import type { Alerta, DirecaoVento, NivelSemaforo, PeriodoDia } from '../types/calculator';
+import { limitesExcedidos, type LimitesBula } from './registroOperacao';
+
+/**
+ * A faixa amarela estendida do bico com indução de ar só vale sobre o vento máximo padrão do app.
+ * Se o usuário trocou esse valor, ele é o limite e não é afrouxado.
+ */
+export const valeFaixaInducao = (bicoIndAr: boolean, L: LimiaresMap): boolean =>
+  bicoIndAr &&
+  L.climaVentoMaxBulaKmH.valor === DEFAULT_LIMIARES.climaVentoMaxBulaKmH.valor &&
+  L.climaVentoIndArMaxKmH.valor > L.climaVentoMaxBulaKmH.valor;
+
+/** Acima do limite da bula é sempre vermelho; se o app já dava vermelho, mantém o motivo e acrescenta o da bula. */
+function comBula(a: Alerta, excedido: boolean, codigo: string, pt: string, en: string): Alerta {
+  if (!excedido) return a;
+  if (a.nivel === 'vermelho') return { ...a, texto: `${a.texto} ${decimaisPt(pt)}`, textoEn: `${a.textoEn} ${en}` };
+  // sem fonte técnica: o limite vem da bula que o usuário digitou
+  return { nivel: 'vermelho', codigo, texto: decimaisPt(pt), textoEn: en, fonteId: '' };
+}
 
 function worstLevel(levels: NivelSemaforo[]): NivelSemaforo {
   if (levels.includes('vermelho')) return 'vermelho';
@@ -20,6 +38,8 @@ export interface ClimaInputParams {
   periodo: PeriodoDia;
   chuvaPrevistaEmHoras?: number | null;
   intervaloSemChuvaBula?: number | null;
+  /** Limites que o usuário copiou da bula; ausente = não informado. */
+  limitesBula?: LimitesBula;
   bicoIndAr: boolean;
   altitudeM: number;
 }
@@ -60,6 +80,7 @@ export function avaliarClima(
     periodo,
     chuvaPrevistaEmHoras,
     intervaloSemChuvaBula,
+    limitesBula = {},
     bicoIndAr,
     altitudeM,
   } = params;
@@ -75,6 +96,8 @@ export function avaliarClima(
   const vIdealMax = limiares.climaVentoIdealMaxKmH.valor;
   const vMaxBula = limiares.climaVentoMaxBulaKmH.valor;
   const vIndArMax = limiares.climaVentoIndArMaxKmH.valor;
+  const inducao = valeFaixaInducao(bicoIndAr, limiares);
+  const vTeto = inducao ? vIndArMax : vMaxBula;
 
   let ventoAlerta: Alerta;
   if (wind < vInv) {
@@ -97,11 +120,11 @@ export function avaliarClima(
     ventoAlerta = {
       nivel: 'amarelo',
       codigo: 'R12-V-WARN',
-      texto: decimaisPt(`Vento em faixa intermediária (3,0-${vMaxBula.toFixed(1)} km/h: verificar bula).`),
-      textoEn: `Wind in intermediate band (3.0-${vMaxBula.toFixed(1)} km/h: check product label).`,
+      texto: decimaisPt(`Vento em faixa intermediária (${vInv.toFixed(1)}-${vMaxBula.toFixed(1)} km/h: verificar bula).`),
+      textoEn: `Wind in intermediate band (${vInv.toFixed(1)}-${vMaxBula.toFixed(1)} km/h: check product label).`,
       fonteId: 'F-EMB78',
     };
-  } else if (bicoIndAr && wind <= vIndArMax) {
+  } else if (inducao && wind <= vIndArMax) {
     ventoAlerta = {
       nivel: 'amarelo',
       codigo: 'R12-V-AI',
@@ -113,8 +136,8 @@ export function avaliarClima(
     ventoAlerta = {
       nivel: 'vermelho',
       codigo: 'R12-V-HIGH',
-      texto: decimaisPt(`Vento acima do limite de referência (${bicoIndAr ? vIndArMax.toFixed(1) : vMaxBula.toFixed(1)} km/h): alto risco de deriva.`),
-      textoEn: `Wind above reference limit (${bicoIndAr ? vIndArMax.toFixed(1) : vMaxBula.toFixed(1)} km/h): high drift risk.`,
+      texto: decimaisPt(`Vento acima do limite de referência (${vTeto.toFixed(1)} km/h): alto risco de deriva.`),
+      textoEn: `Wind above reference limit (${vTeto.toFixed(1)} km/h): high drift risk.`,
       fonteId: 'F-EMB78',
     };
   }
@@ -259,6 +282,18 @@ export function avaliarClima(
         }
       : null;
 
+  // Limite mais restritivo manda: os limites da bula entram por cima dos limiares.
+  const b = limitesBula;
+  const exc = limitesExcedidos({ ventoKmh: wind, temperaturaC: T, umidadePct: RH, deltaT }, b);
+  ventoAlerta = comBula(ventoAlerta, exc.includes('ventoKmh'), 'R12-V-BULA',
+    `Vento acima do limite da bula informado por você (${b.ventoMaxKmh} km/h).`, `Wind above the label limit you entered (${b.ventoMaxKmh} km/h).`);
+  tempAlerta = comBula(tempAlerta, exc.includes('temperaturaC'), 'R12-T-BULA',
+    `Temperatura acima do limite da bula informado por você (${b.temperaturaMaxC} °C).`, `Temperature above the label limit you entered (${b.temperaturaMaxC} °C).`);
+  urAlerta = comBula(urAlerta, exc.includes('umidadePct'), 'R12-UR-BULA',
+    `Umidade abaixo do mínimo da bula informado por você (${b.umidadeMinPct}%).`, `Humidity below the label minimum you entered (${b.umidadeMinPct}%).`);
+  dtAlerta = comBula(dtAlerta, exc.includes('deltaT'), 'R12-DT-BULA',
+    `Delta T acima do limite da bula informado por você (${b.deltaTMax} °C).`, `Delta T above the label limit you entered (${b.deltaTMax} °C).`);
+
   const levels: NivelSemaforo[] = [
     ventoAlerta.nivel,
     tempAlerta.nivel,
@@ -277,7 +312,9 @@ export function avaliarClima(
   else if (deltaT > dtLimMax) reasons.push('deltaTHighSevere');
   else if (deltaT > dtIdealMax) reasons.push('deltaTHighModerate');
 
-  if (wind > vMaxBula && !(bicoIndAr && wind <= vIndArMax)) reasons.push('windTooHigh');
+  if (exc.length > 0) reasons.push('labelLimitExceeded');
+
+  if (wind > vTeto) reasons.push('windTooHigh');
   else if (wind > vIdealMax) reasons.push('windModerateHigh');
   else if (wind < vInv) reasons.push('windTooLow');
 
@@ -293,9 +330,9 @@ export function avaliarClima(
     wetBulbTemp,
     deltaT,
     overallLevel,
-    deltaTInBand: deltaT >= dtMin && deltaT <= dtIdealMax,
-    humidityInBand: RH >= urIdeal,
-    windInBand: wind >= vMin && wind <= (bicoIndAr ? vIndArMax : vMaxBula),
+    deltaTInBand: deltaT >= dtMin && deltaT <= dtIdealMax && !exc.includes('deltaT'),
+    humidityInBand: RH >= urIdeal && !exc.includes('umidadePct'),
+    windInBand: wind >= vMin && wind <= vTeto && !exc.includes('ventoKmh'),
     reasons,
     parametros: {
       vento: ventoAlerta,

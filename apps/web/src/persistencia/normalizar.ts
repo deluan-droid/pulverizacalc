@@ -63,6 +63,10 @@ export function convertInputsLanguage(
   converted.windGust = conv(prev.windGust);
   converted.rainForecastHours = conv(prev.rainForecastHours);
   converted.rainFreeLabelHours = conv(prev.rainFreeLabelHours);
+  converted.labelWindMax = conv(prev.labelWindMax);
+  converted.labelTempMax = conv(prev.labelTempMax, true);
+  converted.labelHumidityMin = conv(prev.labelHumidityMin);
+  converted.labelDeltaTMax = conv(prev.labelDeltaTMax);
   converted.droneAutonomyMin = conv(prev.droneAutonomyMin);
   converted.droneLabelMinRate = conv(prev.droneLabelMinRate);
   converted.droneLabelHeight = conv(prev.droneLabelHeight);
@@ -367,6 +371,9 @@ export function mergeInputsWithDefaults(
         k === 'windGust' ||
         k === 'rainForecastHours' ||
         k === 'rainFreeLabelHours' ||
+        k === 'labelWindMax' ||
+        k === 'labelHumidityMin' ||
+        k === 'labelDeltaTMax' ||
         k === 'droneAutonomyMin' ||
         k === 'droneLabelMinRate' ||
         k === 'droneLabelHeight' ||
@@ -376,6 +383,8 @@ export function mergeInputsWithDefaults(
         k === 'uniformityTargetCoverage'
       ) {
         result[k] = conv(rawVal);
+      } else if (k === 'labelTempMax') {
+        result[k] = conv(rawVal, true);
       } else {
         (result as unknown as Record<string, unknown>)[k] = rawVal;
       }

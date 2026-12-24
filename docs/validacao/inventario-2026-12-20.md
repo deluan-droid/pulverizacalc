@@ -8,12 +8,12 @@ Legenda: **V** = fato verificado nesta sessão (comando rodado ou código lido);
 |---|---|---|
 | Repositório | `deluan-droid/pulverizacalc`, visibilidade PUBLIC | V |
 | Branch de trabalho | `aistudio/telas-pulverizacalc`, topo `7a94df3`; os 6 commits citados (194ac03, 88e7a5b, 017c6a5, e0fe0ba, fe1609e, 7a94df3) conferem | V |
-| Worktree local da branch | `C:\Users\aland\AppData\Local\PulverizaCalc\wt-aistudio` (fora do caminho com `#`) | V |
+| Worktree local da branch | `%LOCALAPPDATA%\PulverizaCalc\wt-aistudio` (fora do caminho com `#`) | V |
 | Código atual | `docs/telas-aistudio/codigo-aistudio-2026-12-19/` (55 arquivos .ts/.tsx, package.json próprio) | V |
 | PR #1 | ABERTO, MERGEABLE, head `54e7c64`, base `main` `0137f7b`, sem merge | V |
 | `packages/core` na branch | idêntico ao da `main` (12 arquivos); o PR #1 tem +1.461 linhas no core | V |
-| Contexto | zip extraído em `C:\Users\aland\AppData\Local\Temp\claude\s\520324904536\scratchpad\ctx-1220\` (58 arquivos) | V |
-| Trabalho antigo não commitado | `C:\Users\aland\AppData\Local\PulverizaCalc\wt` (branch `claude/telas-aistudio`, 141 entradas sem commit, telas de 15/12 ligadas ao `packages/core`) | V |
+| Contexto | zip extraído em `%LOCALAPPDATA%\Temp\claude\s\520324904536\scratchpad\ctx-1220\` (58 arquivos) | V |
+| Trabalho antigo não commitado | `%LOCALAPPDATA%\PulverizaCalc\wt` (branch `claude/telas-aistudio`, 141 entradas sem commit, telas de 15/12 ligadas ao `packages/core`) | V |
 
 ## 2. Testes, typecheck e build (rodados agora no código de 19/12)
 

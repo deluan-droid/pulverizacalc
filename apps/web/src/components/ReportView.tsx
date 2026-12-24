@@ -36,6 +36,7 @@ import {
   formatNumber,
   parseStrictNumber,
 } from '../utils/formatting';
+import { CAMPOS_LIMITE_BULA } from '../calc/registroOperacao';
 import type { LimiaresMap } from '../data/limiares';
 import { hashDoEstado, type EstadoApp, type RegistroOperacao } from '../persistencia/estado';
 import { extrasDaTela, TELAS_RELATORIO, type ExtrasTela } from '../relatorio/extras';
@@ -748,6 +749,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
               [t.inputs.humidity, `${rawFmt('humidity', 0)}%`],
               [t.inputs.windSpeed, `${rawFmt('windSpeed', 1)} km/h (${inputs.windDirection})`],
               [t.inputs.altitude, `${rawFmt('altitude', 0)} m`],
+              ...CAMPOS_LIMITE_BULA.filter((c) => inputs[c.campo].trim() !== '').map((c): [string, string] => [c[lang], `${inputs[c.campo]} ${c.unidade}`]),
             ]}
             outputsList={
               results.weatherDeltaT.valid

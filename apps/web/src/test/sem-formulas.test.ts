@@ -166,7 +166,8 @@ describe('app web sem fórmula agronômica (tudo vem de pulverizacalc-core)', ()
     expect(achados).toEqual([]);
   }, 120_000);
 
-  it('o detector pega conta e Math, e deixa passar concatenação e Math.max', () => {
+  // monta um programa TypeScript inteiro: em máquina ocupada passa dos 5 s padrão
+  it('o detector pega conta e Math, e deixa passar concatenação e Math.max', { timeout: 60_000 }, () => {
     const arq = path.join(RAIZ, '__detector__.ts');
     const fonte = [
       'export const a = (x: number) => x * 2;',

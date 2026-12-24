@@ -17,6 +17,7 @@ import {
   usableTankVolume_L,
   wetBulbPsychrometric_C,
 } from 'pulverizacalc-core';
+import { CAMPOS_LIMITE_BULA, lerLimitesBula } from '../calc/registroOperacao';
 import {
   avaliarClima,
   avaliarRegraR10DroneTaxaBula,
@@ -451,6 +452,10 @@ export function getInitialExampleInputs(lang: Language): CalculatorInputs {
     dayPeriod: 'manha',
     rainForecastHours: '',
     rainFreeLabelHours: '',
+    labelWindMax: '',
+    labelTempMax: '',
+    labelHumidityMin: '',
+    labelDeltaTMax: '',
     hasAirInductionNozzle: false,
     altitude: '500',
 
@@ -661,6 +666,10 @@ export function getEmptyInputs(): CalculatorInputs {
     dayPeriod: 'manha',
     rainForecastHours: '',
     rainFreeLabelHours: '',
+    labelWindMax: '',
+    labelTempMax: '',
+    labelHumidityMin: '',
+    labelDeltaTMax: '',
     hasAirInductionNozzle: false,
     altitude: '',
 
@@ -1593,6 +1602,8 @@ export function calculateWeatherDeltaT(
   const pRain = parseStrictNumber(inputs.rainForecastHours || '', lang);
   const pRainLabel = parseStrictNumber(inputs.rainFreeLabelHours || '', lang);
 
+  const { limites: limitesBula, ilegiveis } = lerLimitesBula(inputs, lang);
+
   const res = avaliarClima(
     {
       temperaturaC: T,
@@ -1603,14 +1614,28 @@ export function calculateWeatherDeltaT(
       periodo: inputs.dayPeriod,
       chuvaPrevistaEmHoras: pRain.ok ? pRain.value : null,
       intervaloSemChuvaBula: pRainLabel.ok ? pRainLabel.value : null,
+      limitesBula,
       bicoIndAr: inputs.hasAirInductionNozzle,
       altitudeM: altitude,
     },
     limiares
   );
 
+  // Limite da bula digitado e não lido nunca pode passar por "dentro dos limites".
+  const nomes = (l: 'pt' | 'en') => CAMPOS_LIMITE_BULA.filter((x) => ilegiveis.includes(x.campo)).map((x) => x[l]).join(', ');
+  const bulaIlegivel: Alerta | null = ilegiveis.length
+    ? {
+        nivel: 'amarelo',
+        codigo: 'R12-BULA-LER',
+        texto: `Limite da bula não comparado, o valor digitado não é um número: ${nomes('pt')}.`,
+        textoEn: `Label limit not compared, the value entered is not a number: ${nomes('en')}.`,
+        fonteId: '',
+      }
+    : null;
+  const overallLevel = bulaIlegivel && res.overallLevel === 'verde' ? 'amarelo' : res.overallLevel;
+
   const bandStatus =
-    res.overallLevel === 'verde' ? 'withinReference' : 'outsideReference';
+    overallLevel === 'verde' ? 'withinReference' : 'outsideReference';
 
   return {
     valid: true,
@@ -1618,12 +1643,12 @@ export function calculateWeatherDeltaT(
     wetBulbTemp: res.wetBulbTemp,
     deltaT: res.deltaT,
     bandStatus,
-    overallLevel: res.overallLevel,
+    overallLevel,
     deltaTInBand: res.deltaTInBand,
     humidityInBand: res.humidityInBand,
     windInBand: res.windInBand,
     reasons: res.reasons,
-    parametroAlertas: res.parametros,
+    parametroAlertas: { ...res.parametros, bulaIlegivel },
   };
 }
 

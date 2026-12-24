@@ -21,6 +21,8 @@ import type {
   ScreenId,
 } from '../types/calculator';
 import { formatHoursMinutes, formatNumber, parseStrictNumber } from '../utils/formatting';
+import { valeFaixaInducao } from '../calc/clima';
+import { lerLimitesBula, limitesExcedidos, type CondicoesOperacao } from '../calc/registroOperacao';
 import { mensagemBloqueio, rotuloCampo } from '../utils/rotulos';
 
 export type TelaCalculo = Exclude<ScreenId, 'report' | 'settings' | 'sources'>;
@@ -463,6 +465,13 @@ function clima(c: Ctx): Frase[] {
   const res = c.r.weatherDeltaT;
   const fs: Frase[] = [];
   const dt = res.deltaT as number;
+  const { limites } = lerLimitesBula(c.e, c.lang);
+  const exc = limitesExcedidos({ ventoKmh: c.num('windSpeed'), temperaturaC: c.num('temperature'), umidadePct: c.num('humidity'), deltaT: dt }, limites);
+  /** Complemento quando passa do limite da bula: vale o mais restritivo. */
+  const bula = (k: keyof CondicoesOperacao, limite: number | undefined, un: string) =>
+    exc.includes(k)
+      ? c.t(`; fora do limite da bula que você informou (${c.n(limite, 1)} ${un}), que é o que vale`, `; outside the label limit you entered (${c.n(limite, 1)} ${un}), which is the one that applies`)
+      : '';
   const dtMin = c.v('climaDeltaTMinC');
   const dtMax = c.v('climaDeltaTIdealMaxC');
   const dtLim = c.v('climaDeltaTLimiteMaxC');
@@ -475,8 +484,8 @@ function clima(c: Ctx): Frase[] {
           ? c.t(`acima do máximo de ${c.lv('climaDeltaTIdealMaxC')}, até o limite de ${c.lv('climaDeltaTLimiteMaxC')}`, `above the maximum of ${c.lv('climaDeltaTIdealMaxC')}, up to the limit of ${c.lv('climaDeltaTLimiteMaxC')}`)
           : c.t(`acima do limite de ${c.lv('climaDeltaTLimiteMaxC')}`, `above the limit of ${c.lv('climaDeltaTLimiteMaxC')}`);
   fs.push(
-    (dt >= dtMin && dt <= dtMax ? ok : aten)(
-      c.t(`Delta T ${c.n(dt, 1)} °C, ${posDt}.`, `Delta T ${c.n(dt, 1)} °C, ${posDt}.`),
+    (dt >= dtMin && dt <= dtMax && !exc.includes('deltaT') ? ok : aten)(
+      c.t(`Delta T ${c.n(dt, 1)} °C, ${posDt}${bula('deltaT', limites.deltaTMax, '°C')}.`, `Delta T ${c.n(dt, 1)} °C, ${posDt}${bula('deltaT', limites.deltaTMax, '°C')}.`),
       c.o(c.t('Delta T calculado (temperatura, umidade e altitude informadas)', 'calculated Delta T (temperature, humidity and altitude entered)'), 'climaDeltaTMinC', 'climaDeltaTIdealMaxC', 'climaDeltaTLimiteMaxC')
     )
   );
@@ -491,16 +500,15 @@ function clima(c: Ctx): Frase[] {
           ? c.t(`abaixo do mínimo de ${c.lv('climaUrIdealMinPct')}, ainda acima do mínimo crítico de ${c.lv('climaUrMinPct')}`, `below the minimum of ${c.lv('climaUrIdealMinPct')}, still above the critical minimum of ${c.lv('climaUrMinPct')}`)
           : c.t(`abaixo do mínimo crítico de ${c.lv('climaUrMinPct')}`, `below the critical minimum of ${c.lv('climaUrMinPct')}`);
     fs.push(
-      (ur >= uMin ? ok : aten)(
-        c.t(`Umidade relativa ${c.n(ur, 0)} %, ${pos}.`, `Relative humidity ${c.n(ur, 0)} %, ${pos}.`),
+      (ur >= uMin && !exc.includes('umidadePct') ? ok : aten)(
+        c.t(`Umidade relativa ${c.n(ur, 0)} %, ${pos}${bula('umidadePct', limites.umidadeMinPct, '%')}.`, `Relative humidity ${c.n(ur, 0)} %, ${pos}${bula('umidadePct', limites.umidadeMinPct, '%')}.`),
         c.o(c.t('umidade informada', 'humidity entered'), 'climaUrIdealMinPct', 'climaUrMinPct')
       )
     );
   }
   const vento = c.num('windSpeed');
   if (vento !== null) {
-    const comInducao = c.e.hasAirInductionNozzle;
-    const tetoK: LimiarKey = comInducao ? 'climaVentoIndArMaxKmH' : 'climaVentoMaxBulaKmH';
+    const tetoK: LimiarKey = valeFaixaInducao(c.e.hasAirInductionNozzle, c.L) ? 'climaVentoIndArMaxKmH' : 'climaVentoMaxBulaKmH';
     const pos =
       vento < c.v('climaVentoMinKmH')
         ? c.t(`abaixo do mínimo de ${c.lv('climaVentoMinKmH')} (ar quase parado)`, `below the minimum of ${c.lv('climaVentoMinKmH')} (almost still air)`)
@@ -510,8 +518,8 @@ function clima(c: Ctx): Frase[] {
             ? c.t(`acima de ${c.lv('climaVentoIdealMaxKmH')}, até o máximo de ${c.lv(tetoK)}`, `above ${c.lv('climaVentoIdealMaxKmH')}, up to the maximum of ${c.lv(tetoK)}`)
             : c.t(`acima do máximo de ${c.lv(tetoK)}`, `above the maximum of ${c.lv(tetoK)}`);
     fs.push(
-      (vento >= c.v('climaVentoMinKmH') && vento <= c.v('climaVentoIdealMaxKmH') ? ok : aten)(
-        c.t(`Vento ${c.n(vento, 1)} km/h, ${pos}.`, `Wind ${c.n(vento, 1)} km/h, ${pos}.`),
+      (vento >= c.v('climaVentoMinKmH') && vento <= c.v('climaVentoIdealMaxKmH') && !exc.includes('ventoKmh') ? ok : aten)(
+        c.t(`Vento ${c.n(vento, 1)} km/h, ${pos}${bula('ventoKmh', limites.ventoMaxKmh, 'km/h')}.`, `Wind ${c.n(vento, 1)} km/h, ${pos}${bula('ventoKmh', limites.ventoMaxKmh, 'km/h')}.`),
         c.o(c.t('vento informado', 'wind entered'), 'climaVentoMinKmH', 'climaVentoIdealMaxKmH', tetoK)
       )
     );
@@ -520,14 +528,18 @@ function clima(c: Ctx): Frase[] {
   if (temp !== null) {
     const fora = temp < c.v('climaTempMinC') || temp > c.v('climaTempMaxC');
     fs.push(
-      (fora ? aten : ok)(
+      (fora || exc.includes('temperaturaC') ? aten : ok)(
         c.t(
-          `Temperatura ${c.n(temp, 1)} °C, ${dentroFora(c, !fora)} da faixa de ${c.lv('climaTempMinC')} a ${c.lv('climaTempMaxC')} que você definiu.`,
-          `Temperature ${c.n(temp, 1)} °C, ${dentroFora(c, !fora)} the range of ${c.lv('climaTempMinC')} to ${c.lv('climaTempMaxC')} you set.`
+          `Temperatura ${c.n(temp, 1)} °C, ${dentroFora(c, !fora)} da faixa de ${c.lv('climaTempMinC')} a ${c.lv('climaTempMaxC')} que você definiu${bula('temperaturaC', limites.temperaturaMaxC, '°C')}.`,
+          `Temperature ${c.n(temp, 1)} °C, ${dentroFora(c, !fora)} the range of ${c.lv('climaTempMinC')} to ${c.lv('climaTempMaxC')} you set${bula('temperaturaC', limites.temperaturaMaxC, '°C')}.`
         ),
         c.o(c.t('temperatura informada', 'temperature entered'), 'climaTempMinC', 'climaTempMaxC')
       )
     );
+  }
+  if (res.parametroAlertas?.bulaIlegivel) {
+    const a = res.parametroAlertas.bulaIlegivel;
+    fs.push(aten(c.t(a.texto, a.textoEn ?? a.texto), c.o(c.t('limites da bula digitados', 'label limits entered'))));
   }
   if (c.e.windTowardSensitiveArea) {
     fs.push(
@@ -551,7 +563,7 @@ function clima(c: Ctx): Frase[] {
   }
   fs.push(
     info(
-      c.t('Isto compara o clima com os limites que você definiu; não considera a bula nem autoriza ou proíbe a aplicação.', 'This compares the weather with the limits you set; it does not consider the label and neither allows nor forbids the application.'),
+      c.t('Isto compara o clima com os limites de Configurações e com os limites da bula que você digitou; não lê a bula por você nem autoriza ou proíbe a aplicação.', 'This compares the weather with the limits in Settings and the label limits you typed in; it does not read the label for you and neither allows nor forbids the application.'),
       c.o(c.t('regra fixa do produto', 'fixed product rule'))
     )
   );

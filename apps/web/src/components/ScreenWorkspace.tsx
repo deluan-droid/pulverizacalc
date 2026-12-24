@@ -72,6 +72,7 @@ import {
 import { NozzleCatalogPanel } from './NozzleCatalogPanel';
 import { FerramentasProPanel } from './FerramentasProPanel';
 import RegistroOperacaoPanel from './RegistroOperacaoPanel';
+import { CAMPOS_LIMITE_BULA } from '../calc/registroOperacao';
 import { OperationHeatmap } from './OperationHeatmap';
 import { PaperUniformityExtras } from './PaperUniformityExtras';
 import { PaperPhotoReader } from './PaperPhotoReader';
@@ -1044,6 +1045,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
           pa.inversao,
           pa.areaSensivel,
           pa.chuva,
+          pa.bulaIlegivel,
         ].filter((a): a is NonNullable<typeof a> => Boolean(a));
 
         return (
@@ -1093,8 +1095,8 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                           ? 'Atenção: parâmetros físicos limítrofes'
                           : 'Caution: borderline physical conditions'
                         : lang === 'pt'
-                          ? 'Alerta físico severo (deriva / evaporação / inversão)'
-                          : 'Severe physical hazard (drift / evaporation / inversion)'
+                          ? 'Fora de pelo menos um limite: veja os alertas abaixo'
+                          : 'Outside at least one limit: see the alerts below'
                   }
                   fonteId="F-FAO56"
                   onOpenFonte={onOpenFonte}
@@ -2829,6 +2831,31 @@ value={inputs.rainFreeLabelHours}
 {aj('hasAirInductionNozzle')}
                     </label>
                   </div>
+
+                  <fieldset className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <legend className="text-[11px] text-[#555562] mb-1">
+                      {lang === 'pt'
+                        ? 'Limites da bula (opcionais, copie da bula). Vale o mais restritivo entre a bula e Configurações.'
+                        : 'Label limits (optional, copy from the label). The most restrictive of label and Settings applies.'}
+                    </legend>
+                    {CAMPOS_LIMITE_BULA.map((c) => (
+                      <div key={c.campo}>
+                        <label htmlFor={`clima-${c.campo}`} className="block text-[10px] font-medium text-[#3F3F46] mb-1">
+                          {c[lang]} ({c.unidade}){aj(c.campo)}
+                        </label>
+                        <input
+                          id={`clima-${c.campo}`}
+                          type="text"
+                          inputMode="decimal"
+                          data-ajuda-de={c.campo}
+                          value={inputs[c.campo]}
+                          placeholder="-"
+                          onChange={(e) => onChangeInput(c.campo, e.target.value)}
+                          className="w-full h-7 px-2 text-xs tabular-nums bg-[#FFFFFF] border border-[#D4D4DC] rounded-[2px]"
+                        />
+                      </div>
+                    ))}
+                  </fieldset>
                 </div>
               )}
 
@@ -2861,7 +2888,7 @@ value={inputs.rainFreeLabelHours}
                     )}
                   </select>
                   <FerramentasProPanel lang={lang} />
-                  <RegistroOperacaoPanel lang={lang} deltaT={results.weatherDeltaT.valid ? results.weatherDeltaT.deltaT : null} />
+                  <RegistroOperacaoPanel lang={lang} inputs={inputs} limiares={limiares} onChangeInput={onChangeInput} deltaT={results.weatherDeltaT.valid ? results.weatherDeltaT.deltaT : null} />
                 </div>
               )}
 

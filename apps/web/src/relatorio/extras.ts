@@ -90,7 +90,7 @@ function alertasDaTela(tela: TelaCalculo, r: AllCalculatedResults, lang: Languag
       return r.dilutionTank.alertas;
     case 'weatherDeltaT': {
       const p = r.weatherDeltaT.parametroAlertas;
-      return p ? [p.vento, p.temperatura, p.umidade, p.deltaT, ...[p.inversao, p.areaSensivel, p.chuva].filter((a): a is Alerta => a !== null)] : [];
+      return p ? [p.vento, p.temperatura, p.umidade, p.deltaT, ...[p.inversao, p.areaSensivel, p.chuva, p.bulaIlegivel].filter((a): a is Alerta => a !== null)] : [];
     }
     case 'droneSprayer':
       return r.droneSprayer.alertas;

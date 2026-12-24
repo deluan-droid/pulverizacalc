@@ -234,6 +234,11 @@ export interface CalculatorInputs {
   dayPeriod: PeriodoDia;
   rainForecastHours: string; // optional
   rainFreeLabelHours: string; // optional
+  // Limites copiados da bula (opcionais): valem no Clima e no Registro de operação
+  labelWindMax: string; // km/h
+  labelTempMax: string; // °C
+  labelHumidityMin: string; // %
+  labelDeltaTMax: string; // °C
   hasAirInductionNozzle: boolean;
   altitude: string; // m (0–3000)
 
@@ -448,6 +453,7 @@ export interface WeatherDeltaTResult {
     inversao: Alerta | null;
     areaSensivel: Alerta | null;
     chuva: Alerta | null;
+    bulaIlegivel: Alerta | null;
   } | null;
 }
 
