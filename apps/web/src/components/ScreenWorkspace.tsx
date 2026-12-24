@@ -233,6 +233,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
   const [croquiIllustration, setCroquiIllustration] = useState<boolean>(false);
   const [croquiExpanded, setCroquiExpanded] = useState<boolean>(false);
   const [movimento, setMovimento] = useState(false);
+  const [ritmo, setRitmo] = useState(1);
   const [divisao, setDivisao] = useState<Divisao>(lerDivisao);
   const larguraPadrao = screen === 'dropletUniformity' ? 50 : 42;
   useEffect(() => {
@@ -1465,6 +1466,8 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
         recargaMin: lido(inputs.refillTimeMin),
         paradas: sim.refillStops,
         autonomiaHa: sim.autonomyAreaPerTank,
+        velocidadeKmh: speedNum,
+        barraM: pBoomW.ok ? pBoomW.value : null,
       },
       clima: {
         tC: lido(inputs.temperature),
@@ -1480,7 +1483,6 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
       equipmentType: inputs.sprayerEquipment,
       speedNum,
       distanceNum: pDist.ok ? pDist.value : null,
-      applicationHours: results.operationSim.applicationTimeHours,
       droneSpeedNum: pDroneSpd.ok ? pDroneSpd.value : null,
       speedKmh:
         speedNum !== null ? `${formatNumber(speedNum, lang, 1)} km/h` : undefined,
@@ -1559,8 +1561,8 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
   const vistaComMovimento =
     soIlustra || screen === 'speedCapacity' || screen === 'operationSim' || (!croquiIllustration && (calView === 'side' || calView === 'top'));
   const velocidadeOk = soIlustra ||
-    ((screen === 'operationSim' ? croquiDimensions.applicationHours : 1) ?? 0) > 0 &&
-    (screen === 'operationSim' || ((screen === 'droneSprayer' ? croquiDimensions.droneSpeedNum : croquiDimensions.speedNum) ?? 0) > 0);
+    (((screen === 'operationSim' ? croquiDimensions.boomWidthNum : 1) ?? 0) > 0 &&
+    ((screen === 'droneSprayer' ? croquiDimensions.droneSpeedNum : croquiDimensions.speedNum) ?? 0) > 0);
   const emMovimento = movimento && temMovimento && vistaComMovimento && velocidadeOk;
   const mostraFolga = screen === 'calibration' || screen === 'nozzles';
   const tireClearanceAnalysis =
@@ -1771,11 +1773,27 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                   <ComoLer id="croqui" lang={lang} />
                 </div>
 
-                {emMovimento && !soIlustra && (
+                {emMovimento && screen === 'operationSim' && (
+                  <div className="mb-1.5 flex flex-wrap items-center gap-1 text-[10px] text-[#555562]" role="group" aria-label={t.extras.croquiViews.motionPace}>
+                    <span className="mr-1">{t.extras.croquiViews.motionPace}:</span>
+                    {[1, 10, 30].map((r) => (
+                      <button
+                        key={r}
+                        type="button"
+                        aria-pressed={ritmo === r}
+                        onClick={() => setRitmo(r)}
+                        className={`h-6 px-2 font-semibold rounded-[2px] border cursor-pointer ${
+                          ritmo === r ? 'bg-[#2E7D32] text-[#FFFFFF] border-[#2E7D32]' : 'bg-[#F6F6F8] text-[#1A1A1A] border-[#D4D4DC] hover:bg-[#ECECF2]'
+                        }`}
+                      >
+                        {r === 1 ? t.extras.croquiViews.motionReal : `${r}x`}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {emMovimento && !soIlustra && screen !== 'operationSim' && (
                   <p className="mb-1.5 text-[10px] text-[#555562]">
-                    {screen === 'operationSim'
-                      ? t.extras.croquiViews.motionNoteSim
-                      : screen === 'speedCapacity'
+                    {screen === 'speedCapacity'
                       ? t.extras.croquiViews.motionNoteCourse
                       : t.extras.croquiViews.motionNote}
                   </p>
@@ -1808,6 +1826,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                     calView={calView}
                     dimensions={croquiDimensions}
                     emMovimento={emMovimento}
+                    ritmo={ritmo}
                   />
                 )}
 
@@ -3568,6 +3587,7 @@ value={inputs.sprayerModel}
                     calView={calView}
                     dimensions={croquiDimensions}
                     emMovimento={emMovimento}
+                    ritmo={ritmo}
                     className="w-full h-auto max-h-[68vh] block select-none bg-[#FAFAFC] border border-[#E2E2E8] rounded-[2px]"
                   />
                   {tireBloqueioNode}

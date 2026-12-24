@@ -31,6 +31,8 @@ import {
   CenaCiclo,
   CenaClima,
   CorteBico,
+  pxPorMetroTalhao,
+  ROTA_PX,
   type DadosCalda,
   type DadosCiclo,
   type DadosClima,
@@ -60,7 +62,6 @@ export interface CroquiDimensions {
   equipmentType?: SprayerEquipmentType;
   speedNum?: number | null;
   distanceNum?: number | null;
-  applicationHours?: number | null;
   droneSpeedNum?: number | null;
   speedKmh?: string;
   nozzleSpacingM?: string;
@@ -106,6 +107,8 @@ interface CroquiSvgProps {
   className?: string;
   /** Liga a animação: rodas girando e cenário passando, na velocidade informada. */
   emMovimento?: boolean;
+  /** Só na Simulação: quantas vezes mais rápido que o real (1 = tempo real). */
+  ritmo?: number;
 }
 
 const clamp = (val: number, min: number, max: number) =>
@@ -121,6 +124,7 @@ export const CroquiSvg: React.FC<CroquiSvgProps> = ({
   dimensions = {},
   className,
   emMovimento = false,
+  ritmo = 1,
 }) => {
   const t = (pt: string, en: string) => (lang === 'pt' ? pt : en);
 
@@ -178,11 +182,15 @@ export const CroquiSvg: React.FC<CroquiSvgProps> = ({
   const tireRisk = tireClearance?.hasCrushingRisk ?? false;
   const ehTrator = equipmentType === 'mountedTractor';
   // Velocidade real na escala do desenho: 28 px/m nas vistas com plantas; em Velocidade, os 350 px da pista
-  // valem a distância medida, e a travessia dura o tempo real. Na Simulação, 1 h de aplicação passa em 2 s.
+  // valem a distância medida, e a travessia dura o tempo real. Na Simulação, a passada tem a largura da barra.
   const mPorS = ((screen === 'droneSprayer' ? dimensions.droneSpeedNum : dimensions.speedNum) ?? 0) / 3.6;
   const pistaM = dimensions.distanceNum ?? 0;
   const pxPorSegundo = mPorS * (screen === 'speedCapacity' ? (pistaM > 0 ? 350 / pistaM : 0) : 28);
-  const travessiaS = screen === 'operationSim' ? (dimensions.applicationHours ?? 0) * 2 : pxPorSegundo > 0 ? 350 / pxPorSegundo : 0;
+  const travessiaS = screen === 'operationSim'
+      ? mPorS > 0 && dimensions.boomWidthNum
+        ? ROTA_PX / (mPorS * pxPorMetroTalhao(dimensions.boomWidthNum) * ritmo)
+        : 0
+      : pxPorSegundo > 0 ? 350 / pxPorSegundo : 0;
   const anima = emMovimento && (travessiaS > 0 || screen === 'dilutionTank' || screen === 'weatherDeltaT');
   const fmtN = (v: number | null | undefined, dec = 0) => formatNumber(v ?? null, lang, dec, { trimTrailingZeros: true });
   const frontClearance = ehTrator ? dimensions.frontTireClearance ?? null : null;
@@ -1364,7 +1372,7 @@ export const CroquiSvg: React.FC<CroquiSvgProps> = ({
       {screen === 'weatherDeltaT' && dimensions.clima && <CenaClima t={t} fmt={fmtN} ativo={activeField} d={dimensions.clima} />}
 
       {/* 6. SIMULAÇÃO DA OPERAÇÃO */}
-      {screen === 'operationSim' && dimensions.ciclo && <CenaCiclo t={t} fmt={fmtN} ativo={activeField} d={dimensions.ciclo} anima={anima} />}
+      {screen === 'operationSim' && dimensions.ciclo && <CenaCiclo t={t} fmt={fmtN} ativo={activeField} d={dimensions.ciclo} anima={anima} ritmo={ritmo} />}
 
       {/* 7. DRONE PULVERIZADOR — HEXACÓPTERO 6 ROTORES (FRONTAL, LATERAL, SUPERIOR, ISOMÉTRICA) */}
       {screen === 'droneSprayer' && (calView === 'front' || calView === 'rear') && (

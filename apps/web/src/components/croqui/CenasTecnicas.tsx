@@ -270,7 +270,12 @@ export const CenaCalda: React.FC<Base & { d: DadosCalda }> = ({ t, fmt, ativo, d
 const PASSADAS = 6;
 const XE = 152;
 const XD = 464;
-const yPassada = (i: number) => 43 + i * 30;
+const yPassada = (i: number) => 43 + i * ALTURA_PASSADA;
+const ALTURA_PASSADA = 30;
+/** Percurso inteiro em px: passadas mais as meias-voltas de cabeceira. */
+export const ROTA_PX = PASSADAS * (XD - XE) + (PASSADAS - 1) * Math.PI * (ALTURA_PASSADA / 2);
+/** Em movimento o desenho fica em escala: cada passada tem a largura da barra. */
+export const pxPorMetroTalhao = (barraM: number) => ALTURA_PASSADA / barraM;
 /** A barra fica atrás do centro da máquina: a faixa aplicada termina nela (fração do percurso). */
 const ATRASO_BARRA = 0.0068;
 /** Ida e volta no talhão: 6 passadas esquemáticas com manobra nas cabeceiras. */
@@ -331,14 +336,16 @@ export interface DadosCiclo {
   recargaMin: number | null;
   paradas: number | null;
   autonomiaHa: number | null;
+  velocidadeKmh: number | null;
+  barraM: number | null;
 }
 
-export const CenaCiclo: React.FC<Base & { d: DadosCiclo; anima: boolean }> = ({ t, fmt, ativo, d, anima }) => {
+export const CenaCiclo: React.FC<Base & { d: DadosCiclo; anima: boolean; ritmo: number }> = ({ t, fmt, ativo, d, anima, ritmo }) => {
   const PARADO = 0.4;
   // Onde o tanque acaba: fração da área aplicada levada para a posição na passada correspondente
   const { areaHa, autonomiaHa, paradas } = d;
   const pinos =
-    areaHa && autonomiaHa && paradas && paradas <= 24
+    !anima && areaHa && autonomiaHa && paradas && paradas <= 24
       ? Array.from({ length: paradas }, (_, k) => {
           const f = Math.min(0.9999, ((k + 1) * autonomiaHa) / areaHa) * PASSADAS;
           const i = Math.floor(f);
@@ -354,6 +361,9 @@ export const CenaCiclo: React.FC<Base & { d: DadosCiclo; anima: boolean }> = ({ 
     [4, t('Capacidade', 'Capacity'), val(d.capacidadeHaH, 1, 'ha/h')],
     [5, t('Recarga', 'Refill'), val(d.recargaMin, 0, 'min')],
   ];
+  const passadaM = d.barraM ? (XD - XE) / pxPorMetroTalhao(d.barraM) : 0;
+  const trechoHa = d.barraM ? (passadaM * d.barraM * PASSADAS) / 10000 : 0;
+  const vezes = ritmo === 1 ? t('tempo real', 'real time') : t(`${ritmo}x mais rápido que o real`, `${ritmo}x faster than real`);
   const mangueira = 'M115,128C134,128 126,92 136,76';
   return (
     <g>
@@ -439,9 +449,19 @@ export const CenaCiclo: React.FC<Base & { d: DadosCiclo; anima: boolean }> = ({ 
           </Txt>
         </g>
       )}
+      {anima && (
+        <g>
+          <path d={`M${XE},234H${XD}M${XE},230v8M${XD},230v8`} stroke={MEDIO} strokeWidth={0.8} />
+          <rect x={272} y={229} width={72} height={10} fill="#FAFAFC" />
+          <Txt x={308} y={236.5} b c={ESCURO} s={7}>{`${fmt(passadaM, 0)} m`}</Txt>
+        </g>
+      )}
       <Txt x={8} y={258} m="start" s={6.4} c="#6E6E7A">
         {anima
-          ? t('Percurso acelerado; o tempo das paradas não entra no movimento', 'Accelerated route; stop time is not part of the motion')
+          ? t(
+              `Trecho em escala: 6 passadas de ${fmt(passadaM, 0)} m com barra de ${fmt(d.barraM, 1)} m (${fmt(trechoHa, 1)} ha), a ${fmt(d.velocidadeKmh, 1)} km/h, ${vezes}`,
+              `Stretch to scale: 6 passes of ${fmt(passadaM, 0)} m with a ${fmt(d.barraM, 1)} m boom (${fmt(trechoHa, 1)} ha), at ${fmt(d.velocidadeKmh, 1)} km/h, ${vezes}`
+            )
           : t('Planta esquemática sem escala: 6 passadas representam o talhão inteiro', 'Schematic plan, not to scale: 6 passes stand for the whole field')}
       </Txt>
     </g>

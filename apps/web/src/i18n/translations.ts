@@ -491,7 +491,8 @@ export const TRANSLATIONS: Record<
         motionNeedsSpeed: string;
         motionNote: string;
         motionNoteCourse: string;
-        motionNoteSim: string;
+        motionPace: string;
+        motionReal: string;
         closeModal: string;
         perspectiveNote: string;
         isoNote: string;
@@ -1347,10 +1348,11 @@ export const TRANSLATIONS: Record<
         expand: 'Ampliar croqui',
         motionStart: 'Simular movimento',
         motionStop: 'Parar',
-        motionNeedsSpeed: 'Preencha os campos desta tela',
+        motionNeedsSpeed: 'Preencha a velocidade e a largura da barra',
         motionNote: 'Simulação visual na velocidade informada. Mude a velocidade e veja.',
         motionNoteCourse: 'Simulação visual em tempo real: a travessia dura o tempo da pista.',
-        motionNoteSim: 'Simulação visual acelerada: 1 h de aplicação = 2 s.',
+        motionPace: 'Ritmo',
+        motionReal: 'Tempo real',
         closeModal: 'Fechar',
         perspectiveNote: 'Ilustração de referência (perspectiva 3/4, cotas apenas no desenho ortográfico)',
         isoNote: 'Vista isométrica de apoio visual (barra/faixa e alturas proporcionais; sem escala de cota)',
@@ -2204,10 +2206,11 @@ export const TRANSLATIONS: Record<
         expand: 'Expand diagram',
         motionStart: 'Simulate motion',
         motionStop: 'Stop',
-        motionNeedsSpeed: 'Fill in the fields on this screen',
+        motionNeedsSpeed: 'Fill in the speed and the boom width',
         motionNote: 'Visual simulation at the entered speed. Change the speed and watch.',
         motionNoteCourse: 'Visual simulation in real time: the crossing lasts the course time.',
-        motionNoteSim: 'Accelerated visual simulation: 1 h of spraying = 2 s.',
+        motionPace: 'Pace',
+        motionReal: 'Real time',
         closeModal: 'Close',
         perspectiveNote: 'Reference illustration (3/4 perspective, dimensions shown only on orthographic drawings)',
         isoNote: 'Isometric visual support view (proportional boom/swath & heights; non-scaled)',
