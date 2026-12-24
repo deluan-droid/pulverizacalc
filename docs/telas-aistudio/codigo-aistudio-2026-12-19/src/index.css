@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: "Segoe UI", Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    background-color: #F6F6F8;
+    color: #1A1A1A;
+  }
+
+  input,
+  button,
+  select,
+  textarea {
+    font-family: inherit;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Modo Sol — Alto contraste para leitura sob luz solar intensa */
+.high-contrast {
+  background-color: #FFFFFF !important;
+  color: #000000 !important;
+}
+
+.high-contrast input,
+.high-contrast select,
+.high-contrast textarea {
+  border-color: #1A1A1A !important;
+  color: #000000 !important;
+  background-color: #FFFFFF !important;
+}
+
+.high-contrast section,
+.high-contrast aside,
+.high-contrast header,
+.high-contrast footer {
+  border-color: #3F3F46 !important;
+}
+
+/* Custom crisp desktop scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F6F6F8;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #CECED6;
+  border-radius: 2px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #B0B0BC;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  html,
+  body,
+  #root {
+    height: auto !important;
+    overflow: visible !important;
+    background: #FFFFFF !important;
+    color: #1A1A1A !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-container {
+    overflow: visible !important;
+    height: auto !important;
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #FFFFFF !important;
+  }
+
+  .print-card {
+    break-inside: avoid;
+    border-color: #D4D4DC !important;
+  }
+}

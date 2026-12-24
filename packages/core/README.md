@@ -5,12 +5,19 @@ Motor de cálculo puro do **PulverizaCalc** em TypeScript. Sem React, sem DOM, s
 > **Limites de segurança.** O núcleo **não recomenda produto nem dose** e **não autoriza aplicação**. A bula e o receituário agronômico mandam, e vale sempre o limite mais restritivo. O status de clima é só `WITHIN_LIMITS` ou `OUTSIDE_LIMITS`, ou seja, "dentro/fora dos limites informados". Nunca é "ideal", "liberado", "apto", "pode aplicar" nem "trocar bico". Um teste automatizado barra essas palavras no código.
 
 ## Como rodar
+Na raiz do repositório (workspaces `packages/core` e `apps/web`):
 ```bash
-npm install
+npm install --legacy-peer-deps
 npm test
 npm run typecheck
+npm run build   # app web
 ```
 Requer Node 18 ou mais novo (testado com Node 22).
+
+## Um motor só
+Toda fórmula agronômica do app web (`apps/web`) vive aqui; o app só importa `pulverizacalc-core`. Um teste do app (`apps/web/src/test/sem-formulas.test.ts`) varre a AST e falha se aparecer conta fora das exceções documentadas.
+Funções com `Result` validam a entrada. Para as telas, que já validam os campos por conta própria e aceitam faixas mais largas, existem as fórmulas sem validação (`requiredNozzleFlow_L_min`, `appliedRate_L_ha`, `flowAtPressure_L_min`, `pressureForFlow_bar`, `fieldCapacity_ha_h`, `wetBulbPsychrometric_C`…): são a definição única da fórmula e as funções com `Result` chamam as mesmas.
+Os módulos portados do app (`tire`, `drone`, `tankMix`, `sprayMap`) mantêm os nomes de campo de saída das telas (sufixos `M`, `Cm`, `LHa`); renomear para o padrão `unidade_no_nome` fica para a Fase 2.
 
 ## Convenções
 - **Toda grandeza tem a unidade no nome**: `flow_L_min`, `spacing_m`, `rate_L_ha`, `speed_km_h`, `pressure_bar`, `efficiency_pct`, `temp_C`, `rh_pct`, `dropletDiameter_um`.

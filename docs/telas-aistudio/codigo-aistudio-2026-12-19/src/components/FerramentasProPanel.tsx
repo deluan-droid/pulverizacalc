@@ -1,0 +1,18 @@
+import React,{useMemo,useState} from 'react';
+import {simularPwm,custoErroTaxa,avaliarTransecto} from '../calc/ferramentasPro';
+const n=(s:string)=>Number(s.replace(',','.'));
+function Campo({label,value,set}:{label:string;value:string;set:(v:string)=>void}){return <label className="block text-[11px] font-medium text-[#3F3F46]">{label}<input value={value} onChange={e=>set(e.target.value)} inputMode="decimal" className="mt-1 w-full h-8 px-2 text-xs border border-[#D4D4DC] rounded-[2px] outline-none focus:border-[#2E7D32]"/></label>}
+export function FerramentasProPanel({lang}:{lang:'pt'|'en'}){
+ const [q,setQ]=useState('1,18'),[duty,setDuty]=useState('70'),[freq,setFreq]=useState('10');
+ const [alvo,setAlvo]=useState('120'),[real,setReal]=useState('132'),[area,setArea]=useState('50'),[custo,setCusto]=useState('180');
+ const [faixa,setFaixa]=useState('6'),[pontos,setPontos]=useState('-4:55; -3:82; -2:96; -1:104; 0:108; 1:102; 2:94; 3:80; 4:52');
+ const pwm=useMemo(()=>simularPwm(n(q)||0,n(duty)||0,n(freq)||0),[q,duty,freq]);
+ const erro=useMemo(()=>custoErroTaxa(n(alvo)||0,n(real)||0,n(area)||0,n(custo)||0),[alvo,real,area,custo]);
+ const tran=useMemo(()=>avaliarTransecto(pontos.split(';').map(x=>{const [d,v]=x.split(':');return{distanciaM:n(d?.trim()||''),deposicao:n(v?.trim()||'')}}).filter(p=>Number.isFinite(p.distanciaM)&&Number.isFinite(p.deposicao)),n(faixa)||0),[pontos,faixa]);
+ const f=(v:number,d=2)=>v.toLocaleString(lang==='pt'?'pt-BR':'en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+ return <div className="mt-4 space-y-4">
+  <section className="border border-[#D4D4DC] rounded p-3 bg-white"><h3 className="text-sm font-bold text-[#2E7D32]">PWM — vazão média sem fingir classe</h3><p className="text-[11px] text-zinc-600 mt-1">Pressão mantida; classe só muda se o fabricante publicar. Aqui é conta de duty cycle.</p><div className="grid grid-cols-3 gap-2 mt-2"><Campo label="Vazão na pressão (L/min)" value={q} set={setQ}/><Campo label="Duty (%)" value={duty} set={setDuty}/><Campo label="Frequência (Hz)" value={freq} set={setFreq}/></div><p className="text-xs mt-2">Vazão média <b>{f(pwm.qMediaLMin,3)} L/min</b> · aberto {f(pwm.tempoAbertoMs,1)} ms · fechado {f(pwm.tempoFechadoMs,1)} ms</p></section>
+  <section className="border border-[#D4D4DC] rounded p-3 bg-white"><h3 className="text-sm font-bold text-[#2E7D32]">Custo do erro de taxa</h3><div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-2"><Campo label="Taxa alvo (L/ha)" value={alvo} set={setAlvo}/><Campo label="Taxa real (L/ha)" value={real} set={setReal}/><Campo label="Área (ha)" value={area} set={setArea}/><Campo label="Custo calda (R$/ha)" value={custo} set={setCusto}/></div><p className="text-xs mt-2">Erro <b>{f(erro.erroPct,1)}%</b> · extra <b>R$ {f(erro.custoExtraHa)}/ha</b> · total <b>R$ {f(erro.custoExtraTotal)}</b></p></section>
+  <section className="border border-[#D4D4DC] rounded p-3 bg-white"><h3 className="text-sm font-bold text-[#2E7D32]">Transecto de faixa efetiva do drone</h3><p className="text-[11px] text-zinc-600 mt-1">Cole distância:deposição dos coletores/cartões. Faixa honesta vem do transecto, não de fórmula fechada.</p><div className="grid grid-cols-[110px_1fr] gap-2 mt-2"><Campo label="Faixa testada (m)" value={faixa} set={setFaixa}/><label className="block text-[11px] font-medium text-[#3F3F46]">Pontos distância:deposição<input value={pontos} onChange={e=>setPontos(e.target.value)} className="mt-1 w-full h-8 px-2 text-xs border border-[#D4D4DC] rounded-[2px]"/></label></div><p className="text-xs mt-2">{tran.n} pontos dentro da faixa · média {f(tran.media,1)} · <b>CV {f(tran.cvPct,1)}%</b> · mín {f(tran.minimo,0)} · máx {f(tran.maximo,0)}</p></section>
+ </div>;
+}

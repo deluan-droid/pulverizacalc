@@ -8,7 +8,7 @@
     { "id": "cal-05", "group": "calibracao", "fn": "applicationRate", "input": { "flow_L_min": 1.5, "speed_km_h": 12, "spacing_m": 0.5 }, "expect": { "rate_L_ha": 150 }, "tol": 0.005 },
     { "id": "cal-06", "group": "calibracao", "fn": "speedFromStopwatch", "input": { "passes": [ { "distance_m": 50, "time_s": 15 } ] }, "expect": { "speed_km_h": 12.0 }, "tol": 0.005, "expectWarnings": ["W_SINGLE_PASS"] },
     { "id": "cal-07", "group": "calibracao", "fn": "speedFromStopwatch", "note": "exemplo da tela Velocidade do protótipo", "input": { "passes": [ { "distance_m": 100, "time_s": 45 } ] }, "expect": { "speed_km_h": 8.0 }, "tol": 0.005 },
-    { "id": "cal-08", "group": "calibracao", "fn": "speedFromStopwatch", "input": { "passes": [ { "distance_m": 50, "time_s": 15 }, { "distance_m": 50, "time_s": 15.6 } ] }, "expect": { "speed_km_h": 11.769 }, "tol": 0.001 },
+    { "id": "cal-08", "group": "calibracao", "fn": "speedFromStopwatch", "input": { "passes": [ { "distance_m": 50, "time_s": 15 }, { "distance_m": 50, "time_s": 15.6 } ] }, "expect": { "speed_km_h": 11.765 }, "tol": 0.001 },
     { "id": "cal-09", "group": "calibracao", "fn": "fieldCapacity", "note": "8 km/h x 24 m x 70%", "input": { "speed_km_h": 8, "workingWidth_m": 24, "efficiency_pct": 70 }, "expect": { "capacity_ha_h": 13.44 }, "tol": 0.0005 },
     { "id": "cal-10", "group": "calibracao", "fn": "effectiveWidth", "input": { "nozzleCount": 48, "spacing_m": 0.5 }, "expect": { "width_m": 24 }, "tol": 1e-9 },
     { "id": "cal-11", "group": "calibracao", "fn": "boomFlow", "note": "48 bicos x 1,00 L/min (tela Bicos)", "input": { "nozzleCount": 48, "flow_L_min": 1.0 }, "expect": { "totalFlow_L_min": 48.0 }, "tol": 1e-9 },

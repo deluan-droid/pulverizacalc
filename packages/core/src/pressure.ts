@@ -40,6 +40,15 @@ function isoCodeToGpm(code: IsoCode): number {
   return code === '10' ? 1.0 : Number(`0.${code.slice(1)}`);
 }
 
+
+/** q2 [L/min] na pressão P2 a partir de (P1, q1): q1·√(P2/P1). Sem validação. */
+export const flowAtPressure_L_min = (pressure1_bar: number, flow1_L_min: number, pressure2_bar: number): number =>
+  flow1_L_min * Math.sqrt(pressure2_bar / pressure1_bar);
+
+/** P2 [bar] para passar de q1 a q2 na mesma ponta: P1·(q2/q1)². Sem validação. */
+export const pressureForFlow_bar = (pressure1_bar: number, flow1_L_min: number, flow2_L_min: number): number =>
+  pressure1_bar * (flow2_L_min / flow1_L_min) ** 2;
+
 const DELTA_P_LIMIT_PCT = 20;
 
 function checkRange(c: Checker, range: PressureRange | undefined): void {
@@ -68,7 +77,7 @@ export function pressureForFlow(i: {
   c.positive('flow2_L_min', i.flow2_L_min);
   checkRange(c, i.range);
   if (c.failed) return fail(c.errors);
-  const pressure2_bar = i.pressure1_bar * (i.flow2_L_min / i.flow1_L_min) ** 2;
+  const pressure2_bar = pressureForFlow_bar(i.pressure1_bar, i.flow1_L_min, i.flow2_L_min);
   const deltaP_pct = ((pressure2_bar - i.pressure1_bar) / i.pressure1_bar) * 100;
   if (Math.abs(deltaP_pct) > DELTA_P_LIMIT_PCT) {
     c.warn({ code: PRESS.DELTA_P_GT_20PCT, field: 'pressure2_bar', value: deltaP_pct, max: DELTA_P_LIMIT_PCT });
@@ -84,7 +93,7 @@ export function flowAtPressure(i: { pressure1_bar: number; flow1_L_min: number; 
   c.positive('flow1_L_min', i.flow1_L_min);
   checkPressure(c, 'pressure2_bar', i.pressure2_bar);
   if (c.failed) return fail(c.errors);
-  return ok({ flow2_L_min: i.flow1_L_min * Math.sqrt(i.pressure2_bar / i.pressure1_bar) });
+  return ok({ flow2_L_min: flowAtPressure_L_min(i.pressure1_bar, i.flow1_L_min, i.pressure2_bar) });
 }
 
 /** Vazão nominal aproximada a 3 bar para um código ISO (derivada, sem catálogo). */
@@ -126,7 +135,7 @@ export function selectIsoCode(i: {
 
   const candidates: IsoCandidate[] = codes.map((code) => {
     const nominalFlow_L_min = isoCodeToGpm(code as IsoCode) * ISO_CODE_TO_L_MIN_AT_3BAR;
-    const requiredPressure_bar = REFERENCE_PRESSURE_BAR * (i.requiredFlow_L_min / nominalFlow_L_min) ** 2;
+    const requiredPressure_bar = pressureForFlow_bar(REFERENCE_PRESSURE_BAR, nominalFlow_L_min, i.requiredFlow_L_min);
     const inRange = i.range === undefined || (requiredPressure_bar >= i.range.min_bar && requiredPressure_bar <= i.range.max_bar);
     return { isoCode: code as IsoCode, nominalFlow_L_min, requiredPressure_bar, inRange };
   });

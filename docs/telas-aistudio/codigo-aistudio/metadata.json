@@ -1,0 +1,6 @@
+{
+  "name": "PulverizaCalc",
+  "description": "Calculadora técnica de pulverização agrícola: calibração, velocidade e capacidade, bicos, diluição e tanque, clima e Delta T, simulação operacional e relatório.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

@@ -64,7 +64,8 @@ export function atmosphericPressure_kPa(altitude_m: number): number {
   return 101.325 * ((293 - 0.0065 * altitude_m) / 293) ** 5.26;
 }
 
-function wetBulbCore(temp_C: number, rh_pct: number, altitude_m: number): number {
+/** Bulbo úmido [°C] psicrométrico com altitude. Sem validação: o chamador valida a entrada. */
+export function wetBulbPsychrometric_C(temp_C: number, rh_pct: number, altitude_m: number): number {
   const gamma = 0.000665 * atmosphericPressure_kPa(altitude_m);
   const ea = (rh_pct / 100) * saturationVaporPressure_kPa(temp_C);
   let lo = -60;
@@ -82,6 +83,9 @@ function checkAltitude(c: Checker, v: unknown): void {
   c.hard('altitude_m', v, LIMITS.altitude_m.hard);
 }
 
+/** Delta T [°C] = T seco - T bulbo úmido. */
+export const deltaTemperature_C = (temp_C: number, wetBulb_C: number): number => temp_C - wetBulb_C;
+
 /** Bulbo úmido psicrométrico com altitude e ΔT. */
 export function wetBulbPsychrometric(i: { temp_C: number; rh_pct: number; altitude_m: number }): Result<{
   wetBulb_C: number;
@@ -93,8 +97,8 @@ export function wetBulbPsychrometric(i: { temp_C: number; rh_pct: number; altitu
   checkRh(c, 'rh_pct', i.rh_pct);
   checkAltitude(c, i.altitude_m);
   if (c.failed) return fail(c.errors);
-  const wetBulb_C = wetBulbCore(i.temp_C, i.rh_pct, i.altitude_m);
-  return ok({ wetBulb_C, deltaT_C: i.temp_C - wetBulb_C, pressure_kPa: atmosphericPressure_kPa(i.altitude_m) });
+  const wetBulb_C = wetBulbPsychrometric_C(i.temp_C, i.rh_pct, i.altitude_m);
+  return ok({ wetBulb_C, deltaT_C: deltaTemperature_C(i.temp_C, wetBulb_C), pressure_kPa: atmosphericPressure_kPa(i.altitude_m) });
 }
 
 /** Stull (2011): só para conferência; sempre avisa que assume nível do mar. */
@@ -111,7 +115,7 @@ export function wetBulbStull(i: { temp_C: number; rh_pct: number }): Result<{ we
     Math.atan(RH - 1.676331) +
     0.00391838 * RH ** 1.5 * Math.atan(0.023101 * RH) -
     4.686035;
-  return ok({ wetBulb_C, deltaT_C: T - wetBulb_C }, [{ code: CLIM.STULL_SEA_LEVEL_ONLY }]);
+  return ok({ wetBulb_C, deltaT_C: deltaTemperature_C(T, wetBulb_C) }, [{ code: CLIM.STULL_SEA_LEVEL_ONLY }]);
 }
 
 export interface EffectiveLimit {
@@ -189,8 +193,8 @@ export function evaluateClimate(i: {
   const effectiveLimits = mostRestrictiveLimits(sets);
   if (effectiveLimits.length === 0) return fail([{ code: CLIM.NO_LIMITS, field: 'limitSets' }]);
 
-  const wetBulb_C = wetBulbCore(i.temp_C, i.rh_pct, i.altitude_m);
-  const deltaT_C = i.temp_C - wetBulb_C;
+  const wetBulb_C = wetBulbPsychrometric_C(i.temp_C, i.rh_pct, i.altitude_m);
+  const deltaT_C = deltaTemperature_C(i.temp_C, wetBulb_C);
   const observed = { wind: i.wind_km_h, temp: i.temp_C, rh: i.rh_pct, dt: deltaT_C };
 
   const violations: Violation[] = [];

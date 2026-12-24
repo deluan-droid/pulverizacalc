@@ -1,0 +1,185 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: "Segoe UI", Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    background-color: #F6F6F8;
+    color: #1A1A1A;
+  }
+
+  input,
+  button,
+  select,
+  textarea {
+    font-family: inherit;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Modo Sol — Alto contraste para leitura sob luz solar intensa */
+.high-contrast {
+  background-color: #FFFFFF !important;
+  color: #000000 !important;
+}
+
+.high-contrast input,
+.high-contrast select,
+.high-contrast textarea {
+  border-color: #1A1A1A !important;
+  color: #000000 !important;
+  background-color: #FFFFFF !important;
+}
+
+.high-contrast section,
+.high-contrast aside,
+.high-contrast header,
+.high-contrast footer {
+  border-color: #3F3F46 !important;
+}
+
+/* Custom crisp desktop scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F6F6F8;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #CECED6;
+  border-radius: 2px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #B0B0BC;
+}
+
+@media print {
+  /* A4, margens; número de página no rodapé (margin box, Chrome 131+ e Firefox) */
+  @page {
+    size: A4 portrait;
+    margin: 14mm 12mm 18mm 12mm;
+    @bottom-right {
+      content: "Pág. " counter(page) " / " counter(pages);
+      font-size: 8pt;
+      color: #333333;
+    }
+  }
+
+  html,
+  body,
+  #root {
+    height: auto !important;
+    overflow: visible !important;
+    background: #FFFFFF !important;
+    color: #111111 !important;
+    font-size: 10pt;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-container {
+    display: block !important;
+    overflow: visible !important;
+    height: auto !important;
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #FFFFFF !important;
+  }
+
+  .print-container > div {
+    flex: none !important;
+  }
+
+  .print-body {
+    display: block !important;
+    overflow: visible !important;
+    height: auto !important;
+    max-height: none !important;
+    padding: 0 !important;
+  }
+
+  .print-body > * + * {
+    margin-top: 4mm;
+  }
+
+  /* Legível em preto e branco: texto escuro, bordas sólidas; o nível vai escrito ([VERDE], [AMARELO]...) */
+  .print-body *,
+  .print-container header * {
+    color: #111111 !important;
+    box-shadow: none !important;
+  }
+
+  .print-card {
+    background: #FFFFFF !important;
+    break-inside: avoid;
+    border: 0.3mm solid #555555 !important;
+    border-radius: 0 !important;
+    max-width: none !important;
+  }
+
+  /* uma tela por página */
+  .print-tela {
+    break-before: page;
+  }
+
+  .print-tela:first-of-type {
+    break-before: auto;
+  }
+
+  /* gráficos SVG: mantêm as cores próprias e não se partem entre páginas */
+  .print-body svg {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    max-width: 100%;
+    break-inside: avoid;
+  }
+
+  .print-body .max-w-5xl {
+    max-width: none !important;
+  }
+
+  .print-rodape {
+    display: block !important;
+    position: fixed;
+    left: 0;
+    bottom: -13mm;
+    font-size: 8pt;
+    color: #333333;
+  }
+}
+
+/* Celular/toque: alvo de toque minimo de 32 px (o botao "i" de ajuda ganha area extra por pseudo-elemento) */
+@media (pointer: coarse), (max-width: 640px) {
+  button:not([data-ajuda]),
+  summary,
+  select,
+  textarea,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]) {
+    min-height: 32px;
+  }
+  button:not([data-ajuda]) {
+    min-width: 32px;
+  }
+  label:has(> input[type="checkbox"], > input[type="radio"]) {
+    min-height: 32px;
+  }
+  input[type="checkbox"],
+  input[type="radio"] {
+    width: 20px;
+    height: 20px;
+  }
+}

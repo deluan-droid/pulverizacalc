@@ -1,0 +1,23 @@
+{
+  "name": "pulverizacalc",
+  "private": true,
+  "version": "0.1.0",
+  "description": "PulverizaCalc: motor de calculo (packages/core) e app web (apps/web).",
+  "workspaces": [
+    "packages/core",
+    "apps/web"
+  ],
+  "scripts": {
+    "test": "npm run test --workspace pulverizacalc-core && npm run test --workspace pulverizacalc-web",
+    "typecheck": "npm run typecheck --workspace pulverizacalc-core && npm run typecheck --workspace pulverizacalc-web",
+    "build": "npm run build --workspace pulverizacalc-web",
+    "dev": "npm run dev --workspace pulverizacalc-web",
+    "build:unico": "npm run build:unico --workspace pulverizacalc-web"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "typescript": "^7.0.2",
+    "typescript-ast": "npm:typescript@^5.9.0",
+    "vitest": "^5.1.2"
+  }
+}
