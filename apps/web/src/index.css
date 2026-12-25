@@ -162,6 +162,107 @@
   }
 }
 
+/* Entradas compactas: rotulo em cima, caixas lado a lado em quantas colunas couberem no painel */
+.campos,
+.campos-num {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.75rem), 1fr));
+  align-items: end;
+  gap: 0.5rem 0.625rem;
+}
+.campos > div > label {
+  justify-content: flex-start;
+  margin-bottom: 0.125rem;
+  line-height: 1.2;
+}
+.campos > .campo-largo {
+  grid-column: span 2;
+}
+/* rotulo, caixa e avisos em linhas compartilhadas: as caixas ficam alinhadas mesmo com texto extra embaixo */
+.campos-num {
+  row-gap: 0;
+}
+.campos-num > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  align-self: start;
+  padding-bottom: 0.5rem;
+}
+.rotulo-num {
+  align-self: end;
+  margin-bottom: 0.125rem;
+  line-height: 1.2;
+}
+.caixa-num {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+.caixa-num > span {
+  width: auto;
+}
+
+/* Desenho em movimento (botao "Simular movimento"). --v: px/s; --p: percurso de uma volta; --escala: escala da maquina.
+   Roda e cenario usam a mesma velocidade, por isso a roda nao patina. */
+.em-movimento .roda,
+.em-movimento .cenario-x,
+.em-movimento .cenario-y,
+.em-movimento .garras {
+  transform-origin: 0 0;
+  animation: gira calc(var(--p) * var(--escala, 1) * 1s / var(--v)) linear infinite;
+}
+.em-movimento .cenario-x { animation-name: cenario-x; }
+.em-movimento .cenario-y { animation-name: cenario-y; }
+.em-movimento .roda-iso { animation-direction: reverse; }
+.em-movimento .cenario-iso { animation: cenario-iso calc(var(--p) * 1s / var(--v)) linear infinite; }
+.em-movimento .garras-desce { animation: garras-desce calc(var(--p) * 1s / var(--v)) linear infinite; }
+.garra-iso { offset-rotate: 0deg; offset-anchor: 0 0; transform-box: view-box; }
+.em-movimento .garra-iso { animation: garra-iso calc(var(--p) * 1s / var(--v)) linear calc(var(--k) * var(--p) * -1s / var(--v)) infinite; }
+.em-movimento .prensada { transform-origin: 0 0; animation: prensada calc(var(--p) * 1s / var(--v)) linear calc(var(--k) * var(--p) * -1s / var(--v)) infinite; }
+.em-movimento .garras { animation-name: garras; }
+.em-movimento .fluxo { animation: fluxo 0.9s linear infinite; }
+.em-movimento .nevoa { animation: nevoa 0.5s linear infinite; }
+.em-movimento .travessia { animation: travessia var(--travessia) linear infinite; }
+.em-movimento .ponteiro { transform-origin: 0 0; animation: gira var(--travessia) linear infinite; }
+.em-movimento .faixa-aplicada { stroke-dasharray: 1; animation: faixa var(--travessia) linear infinite; }
+.maquina-rota { offset-rotate: auto; offset-anchor: 0 0; transform-box: view-box; }
+.em-movimento .maquina-rota { animation: rota var(--travessia) linear infinite; }
+/* Isometrica: a planta some antes da borda de tras e surge depois da borda da frente, sem folha cortada no ar. */
+.em-movimento :is(.sai-0, .sai-1, .sai-2, .entra-0, .entra-1, .entra-2) { animation: sai-0 calc(var(--p) * 1s / var(--v)) linear infinite; }
+.em-movimento .sai-1.sai-1 { animation-name: sai-1; }
+.em-movimento .sai-2.sai-2 { animation-name: sai-2; }
+.em-movimento .entra-0.entra-0 { animation-name: entra-0; }
+.em-movimento .entra-1.entra-1 { animation-name: entra-1; }
+.em-movimento .entra-2.entra-2 { animation-name: entra-2; }
+@keyframes sai-0 { 0%, 0% { opacity: 1; } 6%, 100% { opacity: 0; } }
+@keyframes sai-1 { 0%, 24% { opacity: 1; } 34%, 100% { opacity: 0; } }
+@keyframes sai-2 { 0%, 57% { opacity: 1; } 67%, 100% { opacity: 0; } }
+@keyframes entra-0 { 0%, 15% { opacity: 0; } 25%, 100% { opacity: 1; } }
+@keyframes entra-1 { 0%, 48% { opacity: 0; } 58%, 100% { opacity: 1; } }
+@keyframes entra-2 { 0%, 82% { opacity: 0; } 92%, 100% { opacity: 1; } }
+.em-movimento.pausado * { animation-play-state: paused !important; }
+@keyframes gira { to { transform: rotate(360deg); } }
+@keyframes cenario-x { to { transform: translateX(calc(var(--p) * -1px)); } }
+@keyframes cenario-y { to { transform: translateY(calc(var(--p) * 1px)); } }
+@keyframes cenario-iso { to { transform: translate(var(--dx), var(--dy)); } }
+@keyframes garras-desce { to { transform: translateY(calc(var(--p) * 1px)); } }
+@keyframes garra-iso { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+@keyframes prensada {
+  0% { transform: scale(0.8, 0.8); opacity: 0; }
+  12% { transform: none; opacity: 1; }
+  55% { transform: none; }
+  88% { transform: scale(1.5, 0.14); opacity: 1; }
+  100% { transform: scale(1.5, 0.1); opacity: 0; }
+}
+@keyframes garras { to { transform: translateY(calc(var(--p) * -1px)); } }
+@keyframes fluxo { to { stroke-dashoffset: -56; } }
+@keyframes nevoa { to { stroke-dashoffset: -10; } }
+@keyframes travessia { from { transform: translateX(var(--de)); } to { transform: translateX(var(--ate)); } }
+@keyframes faixa { from { stroke-dashoffset: calc(1 + var(--atraso, 0)); } to { stroke-dashoffset: var(--atraso, 0); } }
+@keyframes rota { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+
 /* Celular/toque: alvo de toque minimo de 32 px (o botao "i" de ajuda ganha area extra por pseudo-elemento) */
 @media (pointer: coarse), (max-width: 640px) {
   button:not([data-ajuda]),

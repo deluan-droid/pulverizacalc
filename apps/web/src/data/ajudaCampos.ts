@@ -135,12 +135,24 @@ export const AJUDA_CAMPOS: Record<string, AjudaCampo> = {
     ['Sprayer make and model, for the record only.', 'Text', 'Copy it from the plate or manual.', 'Sprayer X 3000.']
   ),
   tireSpec: H(
-    ['Medida do pneu como está marcada na lateral.', 'Texto', 'Leia na lateral do pneu.', '380/90 R46.'],
-    ['Tire size as marked on the sidewall.', 'Text', 'Read it on the tire sidewall.', '380/90 R46.']
+    ['Medida do pneu, como está gravada na lateral. Ao escolher, a largura nominal é preenchida sozinha.', 'Texto', 'Leia na lateral do pneu e escolha na lista. Se não estiver lá, use "Outra medida".', '380/90 R46 (380 mm) ou 18.4-38 (18,4 polegadas).'],
+    ['Tire size as marked on the sidewall. Picking one fills in the nominal width.', 'Text', 'Read it on the sidewall and pick it from the list. If it is not there, use "Other size".', '380/90 R46 (380 mm) or 18.4-38 (18.4 inches).']
   ),
   tireWidth: H(
-    ['Largura do pneu (ou roda) que passa entre as linhas. Entra na folga entre pneu e linha da cultura.', 'm ou cm (escolha ao lado)', 'Meça com trena a largura do pneu carregado, no ponto mais largo.', '0,38 m ou 38 cm.'],
-    ['Width of the tire (or wheel) that runs between rows. It enters the tire to crop-row clearance.', 'm or cm (pick beside it)', 'Measure the loaded tire at its widest point with a tape.', '0.38 m or 38 cm.']
+    ['Largura do pneu que passa entre as linhas. Vem preenchida com a nominal da medida; troque pela medida real.', 'm ou cm (escolha ao lado)', 'Meça com trena o pneu carregado, no ponto mais largo. A real varia alguns centímetros com aro, pressão e marca.', '0,38 m ou 38 cm.'],
+    ['Width of the tire that runs between rows. Prefilled with the nominal width of the size; replace it with the real one.', 'm or cm (pick beside it)', 'Measure the loaded tire at its widest point. The real width changes a few centimeters with rim, pressure and brand.', '0.38 m or 38 cm.']
+  ),
+  frontTireSpec: H(
+    ['Medida do pneu dianteiro do trator. Ao escolher, a largura nominal é preenchida sozinha.', 'Texto', 'Leia na lateral do pneu dianteiro e escolha na lista.', '14.9-24.'],
+    ['Front tire size of the tractor. Picking one fills in the nominal width.', 'Text', 'Read it on the front tire sidewall and pick it from the list.', '14.9-24.']
+  ),
+  frontTireWidth: H(
+    ['Largura do pneu dianteiro do trator, na mesma unidade do traseiro.', 'm ou cm (a mesma do traseiro)', 'Meça com trena o pneu dianteiro carregado, no ponto mais largo.', '0,378 m.'],
+    ['Front tire width of the tractor, in the same unit as the rear one.', 'm or cm (same as the rear)', 'Measure the loaded front tire at its widest point.', '0.378 m.']
+  ),
+  frontTrackWidth: H(
+    ['Bitola dianteira: distância entre o centro dos dois pneus da frente. Em branco, o eixo dianteiro não é avaliado.', 'm', 'Meça de centro a centro dos pneus dianteiros, com trena.', '2,40 m.'],
+    ['Front track width: distance between the centers of the two front tires. If blank, the front axle is not evaluated.', 'm', 'Measure center to center of the front tires with a tape.', '2.40 m.']
   ),
   trackWidth: H(
     ['Bitola: distância entre o centro dos pneus de um mesmo eixo.', 'm', 'Meça de centro a centro dos pneus do mesmo eixo, com trena.', '2,00 m.', 'Costuma ser múltiplo do espaçamento entre linhas para o pneu passar na entrelinha.'],

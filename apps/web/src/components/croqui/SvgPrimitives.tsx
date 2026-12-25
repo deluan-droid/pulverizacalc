@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 
 export const CadGridDefs: React.FC<{ prefix?: string }> = ({
   prefix = 'pc',
@@ -492,6 +492,34 @@ export const SingleCropPlant: React.FC<{
   );
 };
 
+/** Um eixo em pixels: meia bitola, largura do pneu e se pega a linha da cultura (vem do motor). */
+export interface EixoPx {
+  half: number;
+  width: number;
+  risk: boolean;
+}
+
+/** Linhas da cultura sob os pneus dos eixos com sobreposição: posição da linha -> largura do pneu. */
+export function linhasSobPneus(rows: number[], cx: number, eixos: (EixoPx | null | undefined)[]): Map<number, number> {
+  const linhas = new Map<number, number>();
+  for (const e of eixos) {
+    if (!e?.risk || rows.length === 0) continue;
+    for (const wx of [cx - e.half, cx + e.half]) {
+      const sob = rows.filter((r) => Math.abs(r - wx) <= e.width / 2 + 0.6);
+      if (sob.length === 0) sob.push(rows.reduce((m, r) => (Math.abs(r - wx) < Math.abs(m - wx) ? r : m)));
+      for (const r of sob) linhas.set(r, Math.max(e.width, linhas.get(r) ?? 0));
+    }
+  }
+  return linhas;
+}
+
+/** Variáveis lidas pelas animações do index.css: --p é o percurso (px) de uma volta do laço. */
+export const percurso = (px: number) => ({ '--p': px }) as React.CSSProperties;
+
+/** Quantas plantas diferentes antes de o cenário repetir, na vista lateral e na superior. */
+const REPETE_LATERAL = 12;
+export const REPETE_SUPERIOR = 4;
+
 export const CropCanopyRow: React.FC<{
   ySoil: number;
   xStart?: number;
@@ -502,6 +530,13 @@ export const CropCanopyRow: React.FC<{
   alignTrackHalf?: number;
   tireWidthPx?: number;
   hasCrushingRisk?: boolean;
+  frontAxle?: EixoPx | null;
+  /** Vista lateral: as plantas podem correr para trás quando o desenho está em movimento. */
+  rola?: boolean;
+  /** Vista de frente ou de trás em movimento: as linhas sob o pneu são desenhadas por PlantasSobPneu. */
+  semLinhasPisadas?: boolean;
+  /** x do pneu que pega a linha: a planta fica em pé à direita dele e deitada à esquerda. */
+  tombaEm?: number | undefined;
 }> = ({
   ySoil,
   xStart = 18,
@@ -512,33 +547,31 @@ export const CropCanopyRow: React.FC<{
   alignTrackHalf,
   tireWidthPx,
   hasCrushingRisk = false,
+  frontAxle,
+  rola = false,
+  semLinhasPisadas = false,
+  tombaEm,
 }) => {
+  const idRecorte = useId();
   const plants = computeCropRowPositions(xStart, xEnd, step, cx, alignTrackHalf);
   const maxHalfW = Math.max(3.6, Math.min(11, step * 0.31));
+  const passo = Math.max(8, step);
+  // [nome, x inicial, x final, deitada, opacidade]; "fundo" são as outras linhas, que ninguém pisa
+  const camadas: [string, number, number, boolean, number][] =
+    tombaEm === undefined
+      ? [['todas', xStart - 12, xEnd + 12, false, 1]]
+      : [
+          ['fundo', xStart - 12, xEnd + 12, false, 0.3],
+          ['deitadas', xStart - 12, tombaEm, true, 1],
+          ['em-pe', tombaEm, xEnd + 12, false, 1],
+        ];
   const tw = Math.max(4.5, Math.min(36, tireWidthPx ?? 12));
   const halfTw = tw / 2;
 
-  const overlappedRowSet = new Set<number>();
-  if (hasCrushingRisk && cx !== undefined && alignTrackHalf !== undefined && alignTrackHalf > 0) {
-    plants.forEach((px) => {
-      const dLeft = Math.abs(px - (cx - alignTrackHalf));
-      const dRight = Math.abs(px - (cx + alignTrackHalf));
-      if (dLeft <= halfTw + 0.6 || dRight <= halfTw + 0.6) {
-        overlappedRowSet.add(px);
-      }
-    });
-    if (overlappedRowSet.size === 0 && plants.length > 0) {
-      let bestL = plants[0];
-      let bestR = plants[0];
-      plants.forEach((px) => {
-        if (Math.abs(px - (cx - alignTrackHalf)) < Math.abs(bestL - (cx - alignTrackHalf))) bestL = px;
-        if (Math.abs(px - (cx + alignTrackHalf)) < Math.abs(bestR - (cx + alignTrackHalf))) bestR = px;
-      });
-      overlappedRowSet.add(bestL);
-      overlappedRowSet.add(bestR);
-    }
-  }
-  const isWheelOverlap = (px: number) => overlappedRowSet.has(px);
+  const overlappedRows =
+    cx !== undefined && alignTrackHalf !== undefined && alignTrackHalf > 0
+      ? linhasSobPneus(plants, cx, [{ half: alignTrackHalf, width: tw, risk: hasCrushingRisk }, frontAxle])
+      : new Map<number, number>();
 
   return (
     <g>
@@ -639,6 +672,8 @@ export const CropCanopyRow: React.FC<{
           />
         </g>
       )}
+      {!rola && (
+        <g>
       {/* Soil clods / texture */}
       {plants.map((px, i) => (
         <circle
@@ -649,15 +684,18 @@ export const CropCanopyRow: React.FC<{
           fill="#A1937C"
         />
       ))}
+        </g>
+      )}
       {/* Translucent red overlap highlighting on affected crop rows */}
       {plants.map((px) => {
-        if (!isWheelOverlap(px)) return null;
+        const larguraPneu = overlappedRows.get(px);
+        if (larguraPneu === undefined || semLinhasPisadas) return null;
         return (
           <g key={`overlap-band-${px}`}>
             <rect
-              x={px - Math.max(5.5, halfTw * 0.72)}
+              x={px - Math.max(5.5, larguraPneu * 0.36)}
               y={ySoil - height - 3.5}
-              width={Math.max(11, halfTw * 1.44)}
+              width={Math.max(11, larguraPneu * 0.72)}
               height={height + 5.5}
               rx={1.5}
               fill="#DC2626"
@@ -672,17 +710,42 @@ export const CropCanopyRow: React.FC<{
           </g>
         );
       })}
-      {/* Individual detailed crop plants with bare soil gaps */}
-      {plants.map((px, idx) => (
-        <SingleCropPlant
-          key={px}
-          x={px}
-          ySoil={ySoil}
-          height={height}
-          maxHalfWidth={maxHalfW}
-          variant={idx}
-        />
-      ))}
+      {/* Plantas: fixas, ou em laço contínuo quando o cenário rola */}
+      {rola ? (
+        <g>
+          {camadas.map(([nome, x1, x2, deitada, opacidade]) => (
+            <g key={nome} clipPath={`url(#${idRecorte}${nome})`} opacity={opacidade}>
+              <clipPath id={`${idRecorte}${nome}`}>
+                <rect x={x1} y={0} width={Math.max(0, x2 - x1)} height={ySoil + 11} />
+              </clipPath>
+              <g className="cenario-x" style={percurso(REPETE_LATERAL * passo)}>
+                {Array.from({ length: plants.length + REPETE_LATERAL }, (_, i) => {
+                  const k = i % REPETE_LATERAL;
+                  const fundo = nome === 'fundo';
+                  return (
+                    <g key={i} transform={`translate(${xStart + i * passo + (fundo ? passo / 2 : 0)}, ${fundo ? -2 : 0})`}>
+                      {!fundo && <circle cx={k % 2 === 0 ? 5 : -4} cy={ySoil + 5} r={1.05} fill="#A1937C" />}
+                      <g transform={deitada ? `rotate(${76 + (k % 4) * 3}, 0, ${ySoil})` : undefined}>
+                        <SingleCropPlant
+                          x={0}
+                          ySoil={ySoil}
+                          height={height * (deitada ? 0.92 : 1)}
+                          maxHalfWidth={maxHalfW * (deitada ? 0.6 : 1)}
+                          variant={k * 7 + 1}
+                        />
+                      </g>
+                    </g>
+                  );
+                })}
+              </g>
+            </g>
+          ))}
+        </g>
+      ) : (
+        plants.map((px, idx) => semLinhasPisadas && overlappedRows.has(px) ? null : (
+          <SingleCropPlant key={px} x={px} ySoil={ySoil} height={height} maxHalfWidth={maxHalfW} variant={idx} />
+        ))
+      )}
     </g>
   );
 };
@@ -1232,6 +1295,81 @@ export const SprayerRearChassis: React.FC<{
 };
 
 /**
+ * Linha da cultura sob o pneu, com a máquina em movimento. De frente, cada planta fica em pé até a roda
+ * chegar e é prensada; de trás, só se vê o rastro já deitado.
+ */
+export const PlantasSobPneu: React.FC<{ rows: number[]; ySoil: number; height: number; deFrente: boolean }> = ({ rows, ySoil, height, deFrente }) => (
+  <g>
+    {rows.map((rx, r) =>
+      deFrente ? (
+        [0, 0.5].map((fase) => (
+          <g key={`${rx}-${fase}`} transform={`translate(${rx + (fase ? 2.5 : -1.5)}, ${ySoil + 1.5})`}>
+            <g className="prensada" style={{ ...percurso(56), '--k': fase } as React.CSSProperties}>
+              <SingleCropPlant x={0} ySoil={0} height={height} maxHalfWidth={9} variant={r * 5 + (fase ? 3 : 1)} />
+            </g>
+          </g>
+        ))
+      ) : (
+        <g key={rx} transform={`translate(${rx}, ${ySoil + 2}) scale(1.5, 0.16)`}>
+          <SingleCropPlant x={0} ySoil={0} height={height} maxHalfWidth={9} variant={r * 5 + 1} />
+          <SingleCropPlant x={3} ySoil={6} height={height} maxHalfWidth={9} variant={r * 5 + 2} />
+        </g>
+      )
+    )}
+  </g>
+);
+
+/** Plantas vistas de cima; descem em laço quando o desenho está em movimento (a máquina anda para cima). */
+export const PlantasSuperior: React.FC<{
+  rowXs: number[];
+  yBottom: number;
+  radius: number;
+  /** Linha da cultura -> y do pneu que a pega: dali para trás a planta aparece deitada. */
+  tomba?: Map<number, number>;
+}> = ({ rowXs, yBottom, radius, tomba }) => {
+  const id = useId();
+  const passo = 20;
+  const n = Math.floor((yBottom - 52) / passo) + 1;
+  const linha = (rx: number, r: number, deitada: boolean) =>
+    Array.from({ length: n + REPETE_SUPERIOR }, (_, i) => {
+      const y = 42 + (i - REPETE_SUPERIOR) * passo + (r % 2 === 0 ? 0 : 4.5);
+      return deitada ? (
+        // planta deitada vista de cima: haste esticada no sentido da marcha, folhas prensadas
+        <g key={i} transform={`translate(${rx}, ${y}) rotate(${((i % REPETE_SUPERIOR) - 1.5) * 9})`} fill="none" strokeLinecap="round">
+          <path d="M0,7V-8" stroke="#6B7A3A" strokeWidth={1.3} />
+          <path d="M0,4L-3.4,-0.6M0,3L3.2,-2M0,-1L-3,-5.4M0,-2L2.8,-7M0,-7L-0.8,-10" stroke="#8A9A4B" strokeWidth={1.9} />
+        </g>
+      ) : (
+        <TopDownPlantRosette key={i} x={rx} y={y} radius={radius} seed={r * 41 + (i % REPETE_SUPERIOR) * 19 + 7} />
+      );
+    });
+  return (
+    <g>
+      <clipPath id={id}>
+        <rect x={0} y={32} width={500} height={yBottom - 30} />
+      </clipPath>
+      <g clipPath={`url(#${id})`}>
+        <g className="cenario-y" style={percurso(REPETE_SUPERIOR * passo)}>
+          {rowXs.map((rx, r) => (tomba?.has(rx) ? null : <React.Fragment key={rx}>{linha(rx, r, false)}</React.Fragment>))}
+        </g>
+      </g>
+      {rowXs.map((rx, r) => {
+        const y = tomba?.get(rx);
+        if (y === undefined) return null;
+        return ([[32, y, false], [y, yBottom + 2, true]] as const).map(([y1, y2, deitada]) => (
+          <g key={`${rx}-${deitada}`} clipPath={`url(#${id}${r}${deitada})`}>
+            <clipPath id={`${id}${r}${deitada}`}>
+              <rect x={rx - 20} y={y1} width={40} height={y2 - y1} />
+            </clipPath>
+            <g className="cenario-y" style={percurso(REPETE_SUPERIOR * passo)}>{linha(rx, r, deitada)}</g>
+          </g>
+        ));
+      })}
+    </g>
+  );
+};
+
+/**
  * Top-down orthographic plan view of self-propelled sprayer moving UPWARD (↑),
  * with perpendicular articulated rear boom, sprayed swath, 4 row-crop tires, and crop rows.
  */
@@ -1246,6 +1384,9 @@ export const SprayerTopView: React.FC<{
   equipmentType?: 'selfPropelled' | 'mountedTractor';
   tireWidthPx?: number;
   hasCrushingRisk?: boolean;
+  frontAxle?: EixoPx | null;
+  /** Em movimento, deita as plantas depois do pneu que pega a linha. */
+  amassa?: boolean;
 }> = ({
   cx,
   yFront,
@@ -1257,11 +1398,14 @@ export const SprayerTopView: React.FC<{
   equipmentType = 'selfPropelled',
   tireWidthPx,
   hasCrushingRisk,
+  frontAxle,
+  amassa = false,
 }) => {
   const isTractor = equipmentType === 'mountedTractor';
   const rearTireW = Math.max(5, Math.min(36, tireWidthPx ?? (isTractor ? 18 : 11.5)));
+  // Sem os dados do eixo dianteiro, o pneu da frente é só ilustrativo e nunca fica vermelho.
   const frontTireW = isTractor
-    ? Math.max(4.5, Math.min(22, Math.round(rearTireW * 0.72)))
+    ? frontAxle?.width ?? Math.max(4.5, Math.min(22, Math.round(rearTireW * 0.72)))
     : rearTireW;
   const yFrontAxle = yFront + 22;
   const yRearAxle = yFront + 68;
@@ -1272,10 +1416,6 @@ export const SprayerTopView: React.FC<{
   const xCenterR = cx + 26;
 
   const rowXs = computeCropRowPositions(cx - 190, cx + 190, rowStepPx, cx, halfTrack);
-  const plantRosetteYs: number[] = [];
-  for (let py = 42; py <= yBottom - 10; py += 20) {
-    plantRosetteYs.push(py);
-  }
   const rosetteR = Math.max(3.4, Math.min(5.8, rowStepPx * 0.25));
 
   const clampedCount = Math.max(2, Math.min(120, Math.round(nozzleCount)));
@@ -1286,7 +1426,15 @@ export const SprayerTopView: React.FC<{
   }
   const topFanHalf = Math.min(Math.max(2.2, step * 0.45), 7.5);
 
-  const frontHalfTrack = isTractor ? Math.max(16, halfTrack * 0.85) : halfTrack;
+  const frontHalfTrack = isTractor ? frontAxle?.half ?? Math.max(16, halfTrack * 0.85) : halfTrack;
+  const frontRisk = isTractor ? Boolean(frontAxle?.risk) : Boolean(hasCrushingRisk);
+
+  const tomba = new Map<number, number>();
+  if (amassa) {
+    const tras: EixoPx = { half: halfTrack, width: rearTireW, risk: Boolean(hasCrushingRisk) };
+    for (const rx of linhasSobPneus(rowXs, cx, [tras]).keys()) tomba.set(rx, isTractor ? yRearAxle : yFrontAxle);
+    if (isTractor) for (const rx of linhasSobPneus(rowXs, cx, [frontAxle]).keys()) tomba.set(rx, yFrontAxle);
+  }
 
   return (
     <g>
@@ -1310,17 +1458,9 @@ export const SprayerTopView: React.FC<{
             stroke="#C4B69F"
             strokeWidth={0.75}
           />
-          {plantRosetteYs.map((py, pIdx) => (
-            <TopDownPlantRosette
-              key={`top-pl-${rIdx}-${pIdx}`}
-              x={rx}
-              y={py + (rIdx % 2 === 0 ? 0 : 4.5)}
-              radius={rosetteR}
-              seed={rIdx * 41 + pIdx * 19 + 7}
-            />
-          ))}
         </g>
       ))}
+      <PlantasSuperior rowXs={rowXs} yBottom={yBottom} radius={rosetteR} tomba={tomba} />
 
       {/* Dynamic tire footprint lanes on bare brown soil */}
       <rect
@@ -1329,7 +1469,7 @@ export const SprayerTopView: React.FC<{
         width={rearTireW}
         height={yBottom - 34}
         fill={hasCrushingRisk ? '#DC2626' : '#CFC4AE'}
-        fillOpacity={hasCrushingRisk ? 0.24 : 0.65}
+        fillOpacity={hasCrushingRisk ? (amassa ? 0.08 : 0.24) : 0.65}
         stroke={hasCrushingRisk ? '#DC2626' : '#B8AC96'}
         strokeWidth={hasCrushingRisk ? 0.9 : 0.5}
       />
@@ -1339,7 +1479,7 @@ export const SprayerTopView: React.FC<{
         width={rearTireW}
         height={yBottom - 34}
         fill={hasCrushingRisk ? '#DC2626' : '#CFC4AE'}
-        fillOpacity={hasCrushingRisk ? 0.24 : 0.65}
+        fillOpacity={hasCrushingRisk ? (amassa ? 0.08 : 0.24) : 0.65}
         stroke={hasCrushingRisk ? '#DC2626' : '#B8AC96'}
         strokeWidth={hasCrushingRisk ? 0.9 : 0.5}
       />
@@ -1363,45 +1503,48 @@ export const SprayerTopView: React.FC<{
         </g>
       ))}
 
-      {/* Translucent red overlap highlighting on affected crop rows in top view (ONLY when hasCrushingRisk) */}
-      {Boolean(hasCrushingRisk) &&
-        (() => {
-          const matched = rowXs.filter(
-            (rx) =>
-              Math.abs(rx - (cx - halfTrack)) <= rearTireW / 2 + 0.6 ||
-              Math.abs(rx - (cx + halfTrack)) <= rearTireW / 2 + 0.6
-          );
-          const toHighlight = new Set<number>(matched);
-          if (toHighlight.size === 0 && rowXs.length > 0) {
-            let bestL = rowXs[0];
-            let bestR = rowXs[0];
-            rowXs.forEach((rx) => {
-              if (Math.abs(rx - (cx - halfTrack)) < Math.abs(bestL - (cx - halfTrack))) bestL = rx;
-              if (Math.abs(rx - (cx + halfTrack)) < Math.abs(bestR - (cx + halfTrack))) bestR = rx;
-            });
-            toHighlight.add(bestL);
-            toHighlight.add(bestR);
-          }
-          return Array.from(toHighlight).map((rx) => (
-            <g key={`top-overlap-row-${rx}`}>
-              <rect
-                x={rx - Math.max(6, rearTireW * 0.52)}
-                y={34}
-                width={Math.max(12, rearTireW * 1.04)}
-                height={yBottom - 34}
-                fill="#DC2626"
-                fillOpacity={0.22}
-                stroke="#DC2626"
-                strokeWidth={1.1}
-                strokeDasharray="4 2"
-              />
-              <rect x={rx - 24} y={200} width={48} height={10.5} rx={1.5} fill="#DC2626" />
-              <text x={rx} y={207.2} textAnchor="middle" fontSize="5.2" fontWeight="700" fill="#FFFFFF">
-                ⚠ AMASSAMENTO
-              </text>
-            </g>
-          ));
-        })()}
+      {/* Faixa do eixo dianteiro do trator, quando informado */}
+      {isTractor && frontAxle &&
+        [cx - frontAxle.half, cx + frontAxle.half].map((wx) => (
+          <rect
+            key={`front-lane-${wx}`}
+            x={wx - frontAxle.width / 2}
+            y={34}
+            width={frontAxle.width}
+            height={yBottom - 34}
+            fill={frontAxle.risk ? '#DC2626' : '#CFC4AE'}
+            fillOpacity={frontAxle.risk ? (amassa ? 0.05 : 0.16) : 0.35}
+            stroke={frontAxle.risk ? '#DC2626' : '#B8AC96'}
+            strokeWidth={0.6}
+            strokeDasharray="3 2"
+          />
+        ))}
+
+      {/* Linhas da cultura sob os pneus (só com sobreposição) */}
+      {Array.from(
+        linhasSobPneus(rowXs, cx, [
+          { half: halfTrack, width: rearTireW, risk: Boolean(hasCrushingRisk) },
+          isTractor ? frontAxle : null,
+        ])
+      ).map(([rx, w]) => (
+        <g key={`top-overlap-row-${rx}`}>
+          <rect
+            x={rx - Math.max(6, w * 0.52)}
+            y={34}
+            width={Math.max(12, w * 1.04)}
+            height={yBottom - 34}
+            fill="#DC2626"
+            fillOpacity={amassa ? 0.06 : 0.22}
+            stroke="#DC2626"
+            strokeWidth={1.1}
+            strokeDasharray="4 2"
+          />
+          <rect x={rx - 6} y={200} width={12} height={10.5} rx={1.5} fill="#DC2626" />
+          <text x={rx} y={207.6} textAnchor="middle" fontSize="6.5" fontWeight="700" fill="#FFFFFF">
+            ⚠
+          </text>
+        </g>
+      ))}
 
       {/* Individual per-nozzle translucent spray plumes (NO continuous green rectangle!) */}
       {nozzleXs.map((nx, i) => (
@@ -1454,6 +1597,7 @@ export const SprayerTopView: React.FC<{
               stroke="#09090B"
               strokeWidth={1}
             />
+            <g className="garras" style={percurso(5)}>
             {[-6, -1, 4].map((dy) => (
               <path
                 key={dy}
@@ -1463,7 +1607,8 @@ export const SprayerTopView: React.FC<{
                 strokeWidth={1.05}
               />
             ))}
-            {!isTractor && Boolean(hasCrushingRisk) && (
+            </g>
+            {frontRisk && (
               <path
                 d={wheelPath}
                 fill="#DC2626"
@@ -1505,6 +1650,7 @@ export const SprayerTopView: React.FC<{
               stroke="#09090B"
               strokeWidth={1}
             />
+            <g className="garras" style={percurso(5)}>
             {[-8, -3, 2, 7].map((dy) => (
               <path
                 key={dy}
@@ -1514,6 +1660,7 @@ export const SprayerTopView: React.FC<{
                 strokeWidth={1.15}
               />
             ))}
+            </g>
             {Boolean(hasCrushingRisk) && (
               <path
                 d={wheelPath}

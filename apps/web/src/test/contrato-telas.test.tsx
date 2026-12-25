@@ -105,6 +105,26 @@ describe('contrato por tela: campo obrigatório vazio bloqueia, nomeia o campo e
     expect(results.tireClearance).toEqual({ ok: false, faltam: ['trackWidth'] });
   });
 
+  it('trator: o eixo dianteiro é avaliado na posição do traseiro e aparece como risco', () => {
+    const r = calcula({ ...getInitialExampleInputs(lang), sprayerEquipment: 'mountedTractor', trackWidth: '3,00', frontTrackWidth: '2,50' }).results.tireClearance;
+    if (!r.ok) throw new Error('bloqueou');
+    expect(r.resultado.hasCrushingRisk).toBe(false);
+    expect(r.dianteiro?.hasCrushingRisk).toBe(true);
+    expect(r.dianteiro?.overlapCm).toBeCloseTo(18.9, 6);
+  });
+
+  it('trator sem dados do eixo dianteiro: diz o que falta, sem inventar e sem erro de campo', () => {
+    const c = calcula({ ...getInitialExampleInputs(lang), sprayerEquipment: 'mountedTractor', frontTrackWidth: '', frontTireWidth: '' });
+    expect(c.results.tireClearance).toMatchObject({ ok: true, dianteiro: null, faltamDianteiro: ['frontTrackWidth', 'frontTireWidth'] });
+    expect(c.errors.frontTrackWidth).toBeUndefined();
+  });
+
+  it('autopropelido não pede eixo dianteiro', () => {
+    const c = calcula({ ...getInitialExampleInputs(lang), frontTrackWidth: 'x' });
+    expect(c.results.tireClearance).toMatchObject({ ok: true, dianteiro: null, faltamDianteiro: [] });
+    expect(c.errors.frontTrackWidth).toBeUndefined();
+  });
+
   it('simulação: sem espaçamento entre bicos o mapa fica bloqueado e nomeia o campo; a conta da operação segue', () => {
     const { results } = calcula({ ...getInitialExampleInputs(lang), nozzleSpacing: '' });
     expect(results.operationSim.valid).toBe(true);
@@ -176,7 +196,7 @@ describe('contrato por tela: mudar o limiar muda o selo ou o aviso', () => {
         onChangeIsoNozzle: noop, onSelectCatalogNozzle: noop, onAddCustomNozzle: noop, onImportCustomNozzles: noop,
         onRemoveCustomNozzle: noop, onChangeProductUnit: noop, onChangeCaldaProdutos: noop, onChangeCollectedVolumes: noop,
         onChangeDronePreset: noop, onChangeDroneChecklist: noop, onChangeDroneMapa298: noop, onChangeSample: noop,
-        onAddSample: noop, onRemoveSample: noop, onCalculateClick: noop, onExampleClick: noop, onOpenFonte: noop,
+        onAddSample: noop, onRemoveSample: noop, onExampleClick: noop, onOpenFonte: noop,
       } as React.ComponentProps<typeof ScreenWorkspace>)
     );
   }

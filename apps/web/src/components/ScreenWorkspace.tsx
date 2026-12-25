@@ -1,8 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   BookOpen,
-  Calculator,
   ChevronDown,
   ChevronRight,
   Info,
@@ -13,6 +12,9 @@ import {
   ShieldAlert,
   Trash2,
   X,
+  Pause,
+  Play,
+  Square,
 } from 'lucide-react';
 import { BicoCatalogo, ClasseGotaCode } from '../data/bicos';
 import { ALVOS_APLICACAO, TIPOS_PRODUTO, TipoProdutoAplicacao } from '../data/culturas';
@@ -58,6 +60,8 @@ import {
 } from '../utils/formatting';
 import type { LimiarKey, LimiaresMap } from '../data/limiares';
 import { AjudaCampo } from './AjudaCampo';
+import { colunas, Divisoria, lerDivisao, type Divisao } from './Divisoria';
+import { SeletorPneu } from './SeletorPneu';
 import { ComoLer } from './ComoLer';
 import { InterpretacaoPainel } from './InterpretacaoPainel';
 import { interpretar } from '../regras/interpretacao';
@@ -129,7 +133,6 @@ export interface ScreenWorkspaceProps {
   ) => void;
   onAddSample: () => void;
   onRemoveSample: (id: string) => void;
-  onCalculateClick: () => void;
   onExampleClick: () => void;
   onOpenFonte: (fonteId: string) => void;
 }
@@ -215,7 +218,6 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
   onChangeSample,
   onAddSample,
   onRemoveSample,
-  onCalculateClick,
   onExampleClick,
   onOpenFonte,
 }) => {
@@ -228,15 +230,30 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
   const [calView, setCalView] = useState<OrthographicView>('front');
   const [croquiIllustration, setCroquiIllustration] = useState<boolean>(false);
   const [croquiExpanded, setCroquiExpanded] = useState<boolean>(false);
+  const [movimento, setMovimento] = useState(false);
+  const [pausado, setPausado] = useState(false);
+  const [ritmo, setRitmo] = useState(1);
+  const painelCroqui = useRef<HTMLElement>(null);
+  const croquiAmpliado = useRef<HTMLDivElement>(null);
+  const [divisao, setDivisao] = useState<Divisao>(lerDivisao);
+  const larguraPadrao = screen === 'dropletUniformity' ? 50 : 42;
   useEffect(() => {
     setCroquiIllustration(false);
     setCroquiExpanded(false);
+    setMovimento(false);
+    setPausado(false);
     if (screen === 'droneSprayer' && calView === 'rear') {
       setCalView('front');
     }
   }, [screen]);
   useEffect(() => {
     if (!croquiExpanded) return;
+    // O desenho ampliado continua do ponto em que o do painel está; depois os dois andam juntos.
+    const doPainel = painelCroqui.current?.querySelector('svg.em-movimento')?.getAnimations({ subtree: true }) ?? [];
+    const doAmpliado = croquiAmpliado.current?.querySelector('svg.em-movimento')?.getAnimations({ subtree: true }) ?? [];
+    doAmpliado.forEach((a, i) => {
+      if (doPainel[i]) a.currentTime = doPainel[i].currentTime;
+    });
     const handleKeyDown = (ev: KeyboardEvent) => {
       if (ev.key === 'Escape') {
         setCroquiExpanded(false);
@@ -1429,9 +1446,52 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
     const groundHeightNum =
       pBoomH.ok && pPlantH.ok ? boomHeightAboveGround_m(pBoomH.value, pPlantH.value) : null;
 
+    const lido = (raw: string) => {
+      const n = parseStrictNumber(raw, lang);
+      return n.ok ? n.value : null;
+    };
+    const dil = results.dilutionTank;
+    const sim = results.operationSim;
+    const clima = results.weatherDeltaT;
+
     return {
+      calda: {
+        tanqueL: lido(inputs.tankCapacity),
+        utilL: dil.usableTankVolume,
+        aguaL: dil.waterPerFullTank,
+        produto: dil.productPerFullTank,
+        unidade: dil.doseUnit.replace('/ha', ''),
+        cargas: dil.exactLoads,
+        areaHa: lido(inputs.area),
+        areaCargaHa: dil.areaPerTank,
+        volumeLHa: lido(inputs.sprayVolume),
+      },
+      ciclo: {
+        areaHa: lido(inputs.area),
+        volumeLHa: lido(inputs.sprayVolume),
+        tanqueL: lido(inputs.tankCapacity),
+        capacidadeHaH: lido(inputs.operationalCapacity),
+        recargaMin: lido(inputs.refillTimeMin),
+        paradas: sim.refillStops,
+        autonomiaHa: sim.autonomyAreaPerTank,
+        velocidadeKmh: speedNum,
+        barraM: pBoomW.ok ? pBoomW.value : null,
+      },
+      clima: {
+        tC: lido(inputs.temperature),
+        tuC: clima.wetBulbTemp,
+        ur: lido(inputs.humidity),
+        ventoKmh: lido(inputs.windSpeed),
+        altitudeM: lido(inputs.altitude),
+        pressaoKpa: clima.pressureKpa,
+        deltaT: clima.deltaT,
+      },
       tireClearance: results.tireClearance.ok ? results.tireClearance.resultado : null,
+      frontTireClearance: results.tireClearance.ok ? results.tireClearance.dianteiro : null,
       equipmentType: inputs.sprayerEquipment,
+      speedNum,
+      distanceNum: pDist.ok ? pDist.value : null,
+      droneSpeedNum: pDroneSpd.ok ? pDroneSpd.value : null,
       speedKmh:
         speedNum !== null ? `${formatNumber(speedNum, lang, 1)} km/h` : undefined,
       nozzleSpacingM: pSpc.ok
@@ -1502,16 +1562,95 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
     };
   })();
 
-  const boomHVal = parseStrictNumber(inputs.boomHeight, lang);
-  const plantHVal = parseStrictNumber(inputs.plantHeight, lang);
-  const groundHCombined =
-    boomHVal.ok && plantHVal.ok ? boomHeightAboveGround_m(boomHVal.value, plantHVal.value) : null;
-
   // Folga pneu x linha: um só resultado (results.tireClearance), sem valor padrão.
+  // Movimento: todas as vistas da máquina; no drone de frente e na ilustração o botão leva para a lateral.
+  const soIlustra = screen === 'dilutionTank' || screen === 'weatherDeltaT';
+  const temMovimento = soIlustra || screen === 'calibration' || screen === 'speedCapacity' || screen === 'operationSim' || screen === 'droneSprayer';
+  const vistaComMovimento =
+    soIlustra || screen === 'speedCapacity' || screen === 'operationSim' || (!croquiIllustration && (screen === 'calibration' || calView !== 'front'));
+  const velocidadeOk = soIlustra ||
+    (((screen === 'operationSim' ? croquiDimensions.boomWidthNum : 1) ?? 0) > 0 &&
+    ((screen === 'droneSprayer' ? croquiDimensions.droneSpeedNum : croquiDimensions.speedNum) ?? 0) > 0);
+  const emMovimento = movimento && temMovimento && vistaComMovimento && velocidadeOk;
+  // Os mesmos controles servem o painel e o desenho ampliado.
+  const classeBotaoMovimento =
+    'h-6 px-2 text-[10px] font-semibold bg-[#EDF5ED] hover:bg-[#DDEEDD] text-[#2F7D32] border border-[#B8D8B9] rounded-[2px] inline-flex items-center gap-1 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
+  const rodando = emMovimento && !pausado;
+  const botoesMovimento = temMovimento ? (
+    <div className="flex items-center gap-1">
+      <button
+        type="button"
+        disabled={!velocidadeOk}
+        title={velocidadeOk ? undefined : t.extras.croquiViews.motionNeedsSpeed}
+        onClick={() => {
+          setPausado(rodando);
+          setMovimento(true);
+          if (!vistaComMovimento) {
+            setCroquiIllustration(false);
+            setCalView('side');
+          }
+        }}
+        className={classeBotaoMovimento}
+      >
+        {rodando ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
+        <span>
+          {rodando
+            ? t.extras.croquiViews.motionPause
+            : emMovimento
+              ? t.extras.croquiViews.motionResume
+              : t.extras.croquiViews.motionStart}
+        </span>
+      </button>
+      {emMovimento && (
+        <button type="button" onClick={() => setMovimento(false)} className={classeBotaoMovimento}>
+          <Square className="w-3 h-3" />
+          <span>{t.extras.croquiViews.motionStop}</span>
+        </button>
+      )}
+    </div>
+  ) : null;
+  const opcoesMovimento = (
+    <>
+      {emMovimento && screen === 'operationSim' && (
+        <div className="flex flex-wrap items-center gap-1 text-[10px] text-[#555562]" role="group" aria-label={t.extras.croquiViews.motionPace}>
+          <span className="mr-1">{t.extras.croquiViews.motionPace}:</span>
+          {[1, 10, 30].map((r) => (
+            <button
+              key={r}
+              type="button"
+              aria-pressed={ritmo === r}
+              onClick={() => setRitmo(r)}
+              className={`h-6 px-2 font-semibold rounded-[2px] border cursor-pointer ${
+                ritmo === r ? 'bg-[#2E7D32] text-[#FFFFFF] border-[#2E7D32]' : 'bg-[#F6F6F8] text-[#1A1A1A] border-[#D4D4DC] hover:bg-[#ECECF2]'
+              }`}
+            >
+              {r === 1 ? t.extras.croquiViews.motionReal : `${r}x`}
+            </button>
+          ))}
+        </div>
+      )}
+      {emMovimento && !soIlustra && screen !== 'operationSim' && (
+        <p className="text-[10px] text-[#555562]">
+          {screen === 'speedCapacity'
+            ? t.extras.croquiViews.motionNoteCourse
+            : t.extras.croquiViews.motionNote}
+        </p>
+      )}
+    </>
+  );
   const mostraFolga = screen === 'calibration' || screen === 'nozzles';
   const tireClearanceAnalysis =
     mostraFolga && results.tireClearance.ok ? results.tireClearance.resultado : null;
   const tireBloqueada = mostraFolga && !results.tireClearance.ok ? results.tireClearance.faltam : null;
+  const ehTrator = inputs.sprayerEquipment === 'mountedTractor';
+  const tireDianteiro = mostraFolga && results.tireClearance.ok ? results.tireClearance.dianteiro : null;
+  const faltamDianteiro = mostraFolga && results.tireClearance.ok ? results.tireClearance.faltamDianteiro : [];
+  const algumAmassamento = Boolean(tireClearanceAnalysis?.hasCrushingRisk || tireDianteiro?.hasCrushingRisk);
+  const dianteiroNaoAvaliado = t.context.frontMissing.replace(
+    '{campos}',
+    juntaNomes(faltamDianteiro.map((k) => rotuloCampo(k, lang)), lang)
+  );
+  const hipoteseFolga = `${t.context.hypothesisText} ${ehTrator ? t.context.hypothesisTractor : t.context.hypothesisSelf}`;
   const tireBloqueioNode = tireBloqueada ? (
     <div className="mt-2.5 p-2.5 bg-[#FAFAFC] border border-[#E2E2E8] rounded-[2px] text-[11px] text-[#555562]">
       {lang === 'pt'
@@ -1540,15 +1679,16 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
 
       {/* Main workspace scroll container */}
       <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-4">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div
+          className="grid grid-cols-1 gap-4 lg:gap-0 lg:[grid-template-columns:var(--colunas)]"
+          style={{ '--colunas': colunas(divisao, larguraPadrao) } as React.CSSProperties}
+        >
           {/* LEFT PANEL: Croqui + Context + Entradas */}
           <div
-            className={`${
-              screen === 'dropletUniformity' ? 'lg:col-span-6' : 'lg:col-span-5'
-            } flex flex-col gap-3 min-w-0`}
+            className={`flex flex-col gap-3 min-w-0 ${divisao.oculto === 'esq' ? 'lg:hidden' : ''}`}
           >
             {showCroqui && (
-              <section className="bg-[#FFFFFF] border border-[#E2E2E8] rounded-[3px] p-2.5 sm:p-3">
+              <section ref={painelCroqui} className="bg-[#FFFFFF] border border-[#E2E2E8] rounded-[3px] p-2.5 sm:p-3">
                 <div className="flex flex-col gap-1.5 mb-2">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <div className="text-[11px] font-semibold text-[#555562]">
@@ -1682,10 +1822,12 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                   )}
                 </div>
 
-                <div className="flex justify-end mb-1.5">
+                <div className="flex justify-between gap-2 mb-1.5">
+                  {botoesMovimento ?? <span />}
                   <ComoLer id="croqui" lang={lang} />
                 </div>
 
+                {emMovimento && !soIlustra && <div className="mb-1.5">{opcoesMovimento}</div>}
                 {croquiIllustration &&
                 (screen === 'calibration' || screen === 'droneSprayer') ? (
                   <div className="bg-[#FFFFFF] border border-[#E2E2E8] rounded-[2px] p-2.5">
@@ -1713,561 +1855,12 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                     nozzleIsoCode={inputs.nozzleIsoCode}
                     calView={calView}
                     dimensions={croquiDimensions}
+                    emMovimento={emMovimento}
+                    pausado={pausado}
+                    ritmo={ritmo}
                   />
                 )}
 
-                {tireBloqueioNode}
-                {tireClearanceAnalysis && (
-                  <div className="mt-2.5 p-2.5 bg-[#FAFAFC] border border-[#E2E2E8] rounded-[2px] text-[11px] space-y-1.5">
-                    <div className="flex items-center justify-between gap-2 flex-wrap">
-                      <span className="font-semibold text-[#1A1A1A]">
-                        {t.context.tireClearanceTitle}
-                      </span>
-                      <span
-                        className={`px-1.5 py-0.5 text-[10px] font-semibold rounded-[2px] border ${
-                          tireClearanceAnalysis.hasCrushingRisk
-                            ? 'bg-[#FEE2E2] text-[#B91C1C] border-[#FCA5A5]'
-                            : 'bg-[#EDF5ED] text-[#15803D] border-[#B8D8B9]'
-                        }`}
-                      >
-                        {tireClearanceAnalysis.hasCrushingRisk
-                          ? t.context.crushingRiskBadge
-                          : t.context.crushingSafeBadge}
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-3 gap-1.5 text-[10px]">
-                      <div className="px-2 py-1 bg-[#FFFFFF] border border-[#E2E2E8] rounded-[2px]">
-                        <div className="text-[#555562] break-words">
-                          {t.context.cropRowSpacingLabel}
-                        </div>
-                        <div className="font-semibold text-[#1A1A1A] tabular-nums">
-                          {f(tireClearanceAnalysis.rowSpacingM, 2)} m
-                        </div>
-                      </div>
-                      <div className="px-2 py-1 bg-[#FFFFFF] border border-[#E2E2E8] rounded-[2px]">
-                        <div className="text-[#555562] break-words">
-                          {t.context.trackWidthLabel}
-                        </div>
-                        <div className="font-semibold text-[#1A1A1A] tabular-nums">
-                          {f(tireClearanceAnalysis.trackWidthM, 2)} m
-                        </div>
-                      </div>
-                      <div className="px-2 py-1 bg-[#FFFFFF] border border-[#E2E2E8] rounded-[2px]">
-                        <div className="text-[#555562] break-words">
-                          {t.context.tireWidthLabel}
-                        </div>
-                        <div className="font-semibold text-[#1A1A1A] tabular-nums">
-                          {f(tireClearanceAnalysis.tireWidthM, 2)} m
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-3 gap-1.5 text-[10px]">
-                      <div
-                        className={`px-2 py-1 rounded-[2px] border ${
-                          tireClearanceAnalysis.hasCrushingRisk
-                            ? 'bg-[#FFF5F5] border-[#FCA5A5]'
-                            : 'bg-[#EDF5ED] border-[#B8D8B9]'
-                        }`}
-                      >
-                        <div className="text-[#555562] break-words">
-                          {t.context.leftMinClearanceLabel}
-                        </div>
-                        <div
-                          className={`font-bold tabular-nums ${
-                            tireClearanceAnalysis.hasCrushingRisk
-                              ? 'text-[#B91C1C]'
-                              : 'text-[#15803D]'
-                          }`}
-                        >
-                          {f(tireClearanceAnalysis.leftMinClearanceCm, 1)} cm
-                        </div>
-                      </div>
-                      <div
-                        className={`px-2 py-1 rounded-[2px] border ${
-                          tireClearanceAnalysis.hasCrushingRisk
-                            ? 'bg-[#FFF5F5] border-[#FCA5A5]'
-                            : 'bg-[#EDF5ED] border-[#B8D8B9]'
-                        }`}
-                      >
-                        <div className="text-[#555562] break-words">
-                          {t.context.rightMinClearanceLabel}
-                        </div>
-                        <div
-                          className={`font-bold tabular-nums ${
-                            tireClearanceAnalysis.hasCrushingRisk
-                              ? 'text-[#B91C1C]'
-                              : 'text-[#15803D]'
-                          }`}
-                        >
-                          {f(tireClearanceAnalysis.rightMinClearanceCm, 1)} cm
-                        </div>
-                      </div>
-                      <div className="px-2 py-1 bg-[#FFFFFF] border border-[#E2E2E8] rounded-[2px]">
-                        <div className="text-[#555562] break-words">
-                          {t.context.centeredClearanceLabel}
-                        </div>
-                        <div className="font-semibold text-[#1A1A1A] tabular-nums">
-                          {f(tireClearanceAnalysis.centeredSideClearanceCm, 1)} cm
-                        </div>
-                      </div>
-                    </div>
-
-                    {tireClearanceAnalysis.hasCrushingRisk && (
-                      <div className="px-2 py-1.5 bg-[#FEE2E2] border border-[#DC2626] rounded-[2px] text-[10px] font-semibold text-[#991B1B] flex items-start gap-1.5">
-                        <AlertTriangle className="w-3.5 h-3.5 text-[#DC2626] shrink-0 mt-0.5" />
-                        <span>
-                          {t.context.crushingOverlapText.replace(
-                            '{cm}',
-                            f(tireClearanceAnalysis.overlapCm, 1)
-                          )}
-                        </span>
-                      </div>
-                    )}
-
-                    <div className="text-[10px] text-[#555562] leading-snug">
-                      <span className="font-semibold text-[#3F3F46]">
-                        {t.context.hypothesisLabel}:{' '}
-                      </span>
-                      {t.context.hypothesisText}
-                      {tireClearanceAnalysis.tracksMultipleOfSpacing && (
-                        <span className="font-medium text-[#15803D]">
-                          {' '}
-                          ({t.context.hypothesisMultipleNote})
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                )}
-              </section>
-            )}
-
-            {/* SHARED CONTEXT PANEL (Calibração & Bicos — Section 3.1 complete) */}
-            {(screen === 'calibration' || screen === 'nozzles') && (
-              <section className="bg-[#FFFFFF] border border-[#E2E2E8] rounded-[3px] p-3">
-                <div className="flex items-center justify-between gap-2 pb-2 mb-2.5 border-b border-[#E2E2E8]">
-                  <h2 className="text-[11px] font-semibold uppercase tracking-wide text-[#1A1A1A]">
-                    {t.context.panelTitle}
-                  </h2>
-                  <KnowledgeTag
-                    kind="padrao"
-                    lang={lang}
-                    fonteId="F-EMB477"
-                    onOpenFonte={onOpenFonte}
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-                  {/* Cultura */}
-                  <div>
-                    <label
-                      htmlFor="ctx-cropType"
-                      className="block text-[11px] font-medium text-[#3F3F46] mb-1"
-                    >
-                      {t.context.cropLabel}{aj('cropType')}
-                    </label>
-                    <select
-                      id="ctx-cropType"
-                      value={inputs.cropType}
-                      onChange={(e) => onChangeCrop(e.target.value as CropType)}
-                      className="w-full h-7 px-2 text-xs bg-[#FFFFFF] border border-[#D4D4DC] focus:border-[#2F7D32] rounded-[2px] outline-none text-[#1A1A1A]"
-                    >
-                      {CROP_ORDER.map((c) => (
-                        <option key={c} value={c}>
-                          {t.context.crops[c]}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {/* Custom Crop OR Field Plot */}
-                  {inputs.cropType === 'other' ? (
-                    <div>
-                      <label
-                        htmlFor="ctx-customCrop"
-                        className="block text-[11px] font-medium text-[#3F3F46] mb-1"
-                      >
-                        {t.context.customCropLabel}{aj('customCrop')}
-                      </label>
-                      <input
-                        id="ctx-customCrop"
-                        type="text"
-                        value={inputs.customCrop}
-                        placeholder={t.context.customCropPlaceholder}
-                        onChange={(e) => onChangeInput('customCrop', e.target.value)}
-                        className="w-full h-7 px-2 text-xs bg-[#FFFFFF] border border-[#D4D4DC] focus:border-[#2F7D32] rounded-[2px] outline-none text-[#1A1A1A]"
-                      />
-                    </div>
-                  ) : (
-                    <div>
-                      <label
-                        htmlFor="ctx-fieldPlotId"
-                        className="block text-[11px] font-medium text-[#3F3F46] mb-1"
-                      >
-                        {t.context.fieldPlotLabel}{aj('fieldPlotId')}
-                      </label>
-                      <input
-                        id="ctx-fieldPlotId"
-                        type="text"
-                        value={inputs.fieldPlotId}
-                        placeholder={t.context.fieldPlotPlaceholder}
-                        onChange={(e) => onChangeInput('fieldPlotId', e.target.value)}
-                        className="w-full h-7 px-2 text-xs bg-[#FFFFFF] border border-[#D4D4DC] focus:border-[#2F7D32] rounded-[2px] outline-none text-[#1A1A1A]"
-                      />
-                    </div>
-                  )}
-
-                  {/* Estádio (<= 60 chars) */}
-                  <div>
-                    <label
-                      htmlFor="ctx-estadio"
-                      className="block text-[11px] font-medium text-[#3F3F46] mb-1"
-                    >
-                      {t.extras.contextExtra.stageLabel}{aj('estadio')}
-                    </label>
-                    <input
-                      id="ctx-estadio"
-                      type="text"
-                      maxLength={60}
-                      value={inputs.estadio}
-                      placeholder={t.extras.contextExtra.stagePlaceholder}
-                      onChange={(e) => onChangeInput('estadio', e.target.value)}
-                      className="w-full h-7 px-2 text-xs bg-[#FFFFFF] border border-[#D4D4DC] focus:border-[#2F7D32] rounded-[2px] outline-none text-[#1A1A1A]"
-                    />
-                  </div>
-
-                  {/* Alvo da aplicação */}
-                  <div>
-                    <label
-                      htmlFor="ctx-alvo"
-                      className="block text-[11px] font-medium text-[#3F3F46] mb-1"
-                    >
-                      {t.extras.contextExtra.targetLabel}{aj('alvo')}
-                    </label>
-                    <select
-                      id="ctx-alvo"
-                      value={inputs.alvo}
-                      onChange={(e) => onChangeInput('alvo', e.target.value)}
-                      className="w-full h-7 px-2 text-xs bg-[#FFFFFF] border border-[#D4D4DC] focus:border-[#2F7D32] rounded-[2px] outline-none text-[#1A1A1A]"
-                    >
-                      {ALVOS_APLICACAO.map((a) => (
-                        <option key={a.id} value={a.id}>
-                          {lang === 'pt' ? a.labelPt : a.labelEn}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {/* Tipo de produto (8 opções — aciona 6.3) */}
-                  <div className="sm:col-span-2">
-                    <label
-                      htmlFor="ctx-tipoProduto"
-                      className="block text-[11px] font-medium text-[#3F3F46] mb-1"
-                    >
-                      {t.extras.contextExtra.productTypeLabel}{aj('tipoProduto')}
-                    </label>
-                    <select
-                      id="ctx-tipoProduto"
-                      data-ajuda-de="tipoProduto"
-value={inputs.tipoProduto}
-                      onChange={(e) =>
-                        onChangeInput(
-                          'tipoProduto',
-                          e.target.value as TipoProdutoAplicacao
-                        )
-                      }
-                      className="w-full h-7 px-2 text-xs bg-[#FFFFFF] border border-[#D4D4DC] focus:border-[#2F7D32] rounded-[2px] outline-none text-[#1A1A1A]"
-                    >
-                      {TIPOS_PRODUTO.map((tp) => (
-                        <option key={tp.id} value={tp.id}>
-                          {lang === 'pt' ? tp.labelPt : tp.labelEn}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {/* Espaçamento entre linhas */}
-                  <div>
-                    <label
-                      htmlFor="ctx-cropRowSpacing"
-                      className="flex items-center justify-between gap-1 text-[11px] font-medium text-[#3F3F46] mb-1"
-                    >
-                      <span className="break-words">{t.context.cropRowSpacingLabel}</span>{aj('cropRowSpacing')}
-                      <span className="text-[10px] text-[#6E6E7A] shrink-0">
-                        {t.context.cropRowSpacingHint}
-                      </span>
-                    </label>
-                    <div className="flex items-center gap-1.5">
-                      <input
-                        id="ctx-cropRowSpacing"
-                        type="text"
-                        inputMode="decimal"
-                        value={inputs.cropRowSpacing}
-                        onChange={(e) =>
-                          onChangeInput('cropRowSpacing', e.target.value)
-                        }
-                        className={`flex-1 min-w-0 h-7 px-2 text-xs tabular-nums bg-[#FFFFFF] border rounded-[2px] outline-none ${
-                          errors.cropRowSpacing
-                            ? 'border-[#C62828] bg-[#FFF8F8] text-[#B71C1C]'
-                            : 'border-[#D4D4DC] focus:border-[#2F7D32] text-[#1A1A1A]'
-                        }`}
-                      />
-                      <span className="text-[11px] text-[#555562] w-6 shrink-0">m</span>
-                    </div>
-                  </div>
-
-                  {/* Altura barra & Altura planta */}
-                  <div>
-                    <label
-                      htmlFor="ctx-boomHeight"
-                      className="block text-[11px] font-medium text-[#3F3F46] mb-1 break-words"
-                    >
-                      {t.context.boomHeightLabel}{aj('boomHeight')}
-                    </label>
-                    <div className="flex items-center gap-1.5">
-                      <input
-                        id="ctx-boomHeight"
-                        type="text"
-                        inputMode="decimal"
-                        value={inputs.boomHeight}
-                        onChange={(e) => onChangeInput('boomHeight', e.target.value)}
-                        className={`flex-1 min-w-0 h-7 px-2 text-xs tabular-nums bg-[#FFFFFF] border rounded-[2px] outline-none ${
-                          errors.boomHeight
-                            ? 'border-[#C62828] bg-[#FFF8F8] text-[#B71C1C]'
-                            : 'border-[#D4D4DC] focus:border-[#2F7D32] text-[#1A1A1A]'
-                        }`}
-                      />
-                      <span className="text-[11px] text-[#555562] w-6 shrink-0">m</span>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="ctx-plantHeight"
-                      className="flex items-center justify-between gap-1 text-[11px] font-medium text-[#3F3F46] mb-1"
-                    >
-                      <span className="break-words">{t.context.plantHeightLabel}</span>{aj('plantHeight')}
-                      {groundHCombined !== null && (
-                        <span className="text-[10px] text-[#2F7D32] font-semibold tabular-nums shrink-0">
-                          {lang === 'pt' ? 'h solo' : 'ground'}: {f(groundHCombined, 2)} m
-                        </span>
-                      )}
-                    </label>
-                    <div className="flex items-center gap-1.5">
-                      <input
-                        id="ctx-plantHeight"
-                        type="text"
-                        inputMode="decimal"
-                        value={inputs.plantHeight}
-                        onChange={(e) => onChangeInput('plantHeight', e.target.value)}
-                        className={`flex-1 min-w-0 h-7 px-2 text-xs tabular-nums bg-[#FFFFFF] border rounded-[2px] outline-none ${
-                          errors.plantHeight
-                            ? 'border-[#C62828] bg-[#FFF8F8] text-[#B71C1C]'
-                            : 'border-[#D4D4DC] focus:border-[#2F7D32] text-[#1A1A1A]'
-                        }`}
-                      />
-                      <span className="text-[11px] text-[#555562] w-6 shrink-0">m</span>
-                    </div>
-                  </div>
-
-                  {/* Operador & RT */}
-                  <div>
-                    <label className="block text-[11px] font-medium text-[#3F3F46] mb-1 break-words">
-                      {t.extras.contextExtra.operatorLabel}{aj('operador')}
-                    </label>
-                    <input
-                      type="text"
-                      data-ajuda-de="operador"
-value={inputs.operador}
-                      onChange={(e) => onChangeInput('operador', e.target.value)}
-                      className="w-full h-7 px-2 text-xs bg-[#FFFFFF] border border-[#D4D4DC] focus:border-[#2F7D32] rounded-[2px] outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-medium text-[#3F3F46] mb-1 break-words">
-                      {t.extras.contextExtra.rtLabel}{aj('responsavelTecnico')}
-                    </label>
-                    <input
-                      type="text"
-                      data-ajuda-de="responsavelTecnico"
-value={inputs.responsavelTecnico}
-                      onChange={(e) =>
-                        onChangeInput('responsavelTecnico', e.target.value)
-                      }
-                      className="w-full h-7 px-2 text-xs bg-[#FFFFFF] border border-[#D4D4DC] focus:border-[#2F7D32] rounded-[2px] outline-none"
-                    />
-                  </div>
-
-                  {/* Equipamento (tipo + modelo + largura barra na calibração) */}
-                  <div>
-                    <label
-                      htmlFor="ctx-equipmentType"
-                      className="block text-[11px] font-medium text-[#3F3F46] mb-1 break-words"
-                    >
-                      {t.context.equipmentTypeLabel}{aj('sprayerEquipment')}
-                    </label>
-                    <select
-                      id="ctx-equipmentType"
-                      value={inputs.sprayerEquipment}
-                      onChange={(e) =>
-                        onChangeInput(
-                          'sprayerEquipment',
-                          e.target.value as SprayerEquipmentType
-                        )
-                      }
-                      className="w-full h-7 px-2 text-xs bg-[#FFFFFF] border border-[#D4D4DC] focus:border-[#2F7D32] rounded-[2px] outline-none text-[#1A1A1A]"
-                    >
-                      <option value="selfPropelled">
-                        {t.context.equipmentTypes.selfPropelled}
-                      </option>
-                      <option value="mountedTractor">
-                        {t.context.equipmentTypes.mountedTractor}
-                      </option>
-                    </select>
-                  </div>
-                  {screen === 'calibration' && (
-                    <div>
-                      <label
-                        htmlFor="ctx-boomWidth"
-                        className="block text-[11px] font-medium text-[#3F3F46] mb-1 break-words"
-                      >
-                        {t.inputs.boomWidth}{aj('boomWidth')}
-                      </label>
-                      <div className="flex items-center gap-1.5">
-                        <input
-                          id="ctx-boomWidth"
-                          type="text"
-                          inputMode="decimal"
-                          value={inputs.boomWidth}
-                          onChange={(e) =>
-                            onChangeInput('boomWidth', e.target.value)
-                          }
-                          className={`flex-1 min-w-0 h-7 px-2 text-xs tabular-nums bg-[#FFFFFF] border rounded-[2px] outline-none ${
-                            errors.boomWidth
-                              ? 'border-[#C62828] bg-[#FFF8F8] text-[#B71C1C]'
-                              : 'border-[#D4D4DC] focus:border-[#2F7D32] text-[#1A1A1A]'
-                          }`}
-                        />
-                        <span className="text-[11px] text-[#555562] w-6 shrink-0">
-                          m
-                        </span>
-                      </div>
-                    </div>
-                  )}
-                  <div>
-                    <label className="block text-[11px] font-medium text-[#3F3F46] mb-1 break-words">
-                      {t.context.sprayerModelLabel}{aj('sprayerModel')}
-                    </label>
-                    <input
-                      type="text"
-                      data-ajuda-de="sprayerModel"
-value={inputs.sprayerModel}
-                      placeholder={t.context.sprayerModelPlaceholder}
-                      onChange={(e) => onChangeInput('sprayerModel', e.target.value)}
-                      className="w-full h-7 px-2 text-xs bg-[#FFFFFF] border border-[#D4D4DC] focus:border-[#2F7D32] rounded-[2px] outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-medium text-[#3F3F46] mb-1 break-words">
-                      {t.context.tireSpecLabel}{aj('tireSpec')}
-                    </label>
-                    <input
-                      type="text"
-                      data-ajuda-de="tireSpec"
-value={inputs.tireSpec}
-                      placeholder={t.context.tireSpecPlaceholder}
-                      onChange={(e) => onChangeInput('tireSpec', e.target.value)}
-                      className="w-full h-7 px-2 text-xs bg-[#FFFFFF] border border-[#D4D4DC] focus:border-[#2F7D32] rounded-[2px] outline-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="ctx-tireWidth"
-                      className="flex items-center justify-between gap-1 text-[11px] font-medium text-[#3F3F46] mb-1"
-                    >
-                      <span className="break-words">{t.context.tireWidthLabel}</span>{aj('tireWidth')}
-                      {inputs.tireWidthUnit === 'cm' &&
-                        croquiDimensions.tireWidthM && (
-                          <span className="text-[10px] text-[#2F7D32] font-semibold tabular-nums shrink-0">
-                            = {croquiDimensions.tireWidthM}
-                          </span>
-                        )}
-                    </label>
-                    <div className="flex items-center gap-1.5">
-                      <input
-                        id="ctx-tireWidth"
-                        type="text"
-                        inputMode="decimal"
-                        value={inputs.tireWidth}
-                        onChange={(e) => onChangeInput('tireWidth', e.target.value)}
-                        className={`flex-1 min-w-0 h-7 px-2 text-xs tabular-nums bg-[#FFFFFF] border rounded-[2px] outline-none ${
-                          errors.tireWidth
-                            ? 'border-[#C62828] bg-[#FFF8F8] text-[#B71C1C]'
-                            : 'border-[#D4D4DC] focus:border-[#2F7D32] text-[#1A1A1A]'
-                        }`}
-                      />
-                      <select
-                        aria-label={t.context.tireWidthLabel}
-                        data-ajuda-de="tireWidth"
-value={inputs.tireWidthUnit}
-                        onChange={(e) =>
-                          onChangeInput(
-                            'tireWidthUnit',
-                            e.target.value as 'm' | 'cm'
-                          )
-                        }
-                        className="h-7 px-1 text-[11px] bg-[#FFFFFF] border border-[#D4D4DC] rounded-[2px] text-[#1A1A1A]"
-                      >
-                        <option value="m">m</option>
-                        <option value="cm">cm</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="ctx-trackWidth"
-                      className="block text-[11px] font-medium text-[#3F3F46] mb-1 break-words"
-                    >
-                      {t.context.trackWidthLabel}{aj('trackWidth')}
-                    </label>
-                    <div className="flex items-center gap-1.5">
-                      <input
-                        id="ctx-trackWidth"
-                        type="text"
-                        inputMode="decimal"
-                        value={inputs.trackWidth}
-                        onChange={(e) => onChangeInput('trackWidth', e.target.value)}
-                        className={`flex-1 min-w-0 h-7 px-2 text-xs tabular-nums bg-[#FFFFFF] border rounded-[2px] outline-none ${
-                          errors.trackWidth
-                            ? 'border-[#C62828] bg-[#FFF8F8] text-[#B71C1C]'
-                            : 'border-[#D4D4DC] focus:border-[#2F7D32] text-[#1A1A1A]'
-                        }`}
-                      />
-                      <span className="text-[11px] text-[#555562] w-6 shrink-0">m</span>
-                    </div>
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-medium text-[#3F3F46] mb-1 break-words">
-                      {t.context.groundClearanceLabel}{aj('groundClearance')}
-                    </label>
-                    <div className="flex items-center gap-1.5">
-                      <input
-                        type="text"
-                        inputMode="decimal"
-                        data-ajuda-de="groundClearance"
-value={inputs.groundClearance}
-                        onChange={(e) =>
-                          onChangeInput('groundClearance', e.target.value)
-                        }
-                        className="flex-1 min-w-0 h-7 px-2 text-xs tabular-nums bg-[#FFFFFF] border border-[#D4D4DC] rounded-[2px]"
-                      />
-                      <span className="text-[11px] text-[#555562] w-6 shrink-0">m</span>
-                    </div>
-                  </div>
-                </div>
               </section>
             )}
 
@@ -2355,7 +1948,7 @@ value={inputs.groundClearance}
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="campos">
                     <div>
                       <label className="block text-[11px] font-medium text-[#3F3F46] mb-1">
                         {t.nozzleSelector.nozzleTypeLabel}{aj('nozzleType')}
@@ -2465,7 +2058,7 @@ value={inputs.filterMesh}
 
               {/* Standard Numbered Fields (rendered on Regular calibration + other screens) */}
               {(screen !== 'calibration' || calTab === 'regular') && (
-                <div className="space-y-2.5">
+                <div className="campos-num">
                   {fields.map((field) => {
                     const val = String(inputs[field.key] ?? '');
                     const err = errors[field.key];
@@ -2475,14 +2068,14 @@ value={inputs.filterMesh}
                     });
 
                     return (
-                      <div key={field.key} className="space-y-1">
-                        <div className="flex items-center justify-between gap-2">
+                      <div key={field.key}>
+                        <div className="rotulo-num">
                           <label
                             htmlFor={`input-${field.key}`}
-                            className="flex items-center gap-2 text-xs font-medium text-[#1A1A1A] min-w-0"
+                            className="flex items-center gap-1.5 text-[11px] font-medium text-[#1A1A1A] min-w-0"
                           >
                             <span
-                              className={`w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 border ${
+                              className={`w-4 h-4 rounded-full text-[10px] font-bold flex items-center justify-center shrink-0 border ${
                                 activeFieldNum === field.num
                                   ? 'bg-[#2F7D32] text-[#FFFFFF] border-[#2F7D32]'
                                   : 'bg-[#EDF5ED] text-[#2F7D32] border-[#B8D8B9]'
@@ -2507,7 +2100,7 @@ value={inputs.filterMesh}
                           )}
                         </div>
 
-                        <div className="flex items-center gap-2 pl-7">
+                        <div className="caixa-num">
                           <input
                             id={`input-${field.key}`}
                             type="text"
@@ -2518,7 +2111,7 @@ value={inputs.filterMesh}
                             onBlur={() => setActiveFieldNum(null)}
                             onChange={(e) => onChangeInput(field.key, e.target.value)}
                             aria-invalid={hasError}
-                            className={`flex-1 min-w-0 h-8 px-2.5 text-[13px] tabular-nums bg-[#FFFFFF] border rounded-[2px] outline-none transition-colors ${
+                            className={`flex-1 min-w-0 h-7 px-2 text-xs tabular-nums bg-[#FFFFFF] border rounded-[2px] outline-none transition-colors ${
                               hasError
                                 ? 'border-[#C62828] bg-[#FFF8F8] text-[#B71C1C]'
                                 : 'border-[#D4D4DC] focus:border-[#2F7D32] text-[#1A1A1A]'
@@ -2550,19 +2143,19 @@ value={inputs.productDoseUnit}
                         </div>
 
                         {field.pressureHelper && parsedVal.ok && (
-                          <div className="pl-7 text-[10px] text-[#555562] tabular-nums">
+                          <div className="text-[10px] text-[#555562] tabular-nums">
                             {f(barToPsi(parsedVal.value), 1)} psi ·{' '}
                             {f(barToKpa(parsedVal.value), 0)} kPa
                           </div>
                         )}
                         {field.windHelper && parsedVal.ok && (
-                          <div className="pl-7 text-[10px] text-[#555562] tabular-nums">
+                          <div className="text-[10px] text-[#555562] tabular-nums">
                             = {f(kmhToMs(parsedVal.value), 2)} m/s
                           </div>
                         )}
 
                         {err && (
-                          <div className="pl-7 text-[11px] text-[#B71C1C] font-medium">
+                          <div className="text-[11px] text-[#B71C1C] font-medium">
                             {err.message}
                           </div>
                         )}
@@ -2861,7 +2454,7 @@ value={inputs.rainFreeLabelHours}
 
               {/* EXTRA INPUTS FOR OPERATION SIM: Nozzle Overlap Profile */}
               {screen === 'operationSim' && (
-                <div className="mt-3 pt-3 border-t border-[#E2E2E8] pl-7">
+                <div className="mt-3 pt-3 border-t border-[#E2E2E8]">
                   <label
                     htmlFor="sim-nozzle-profile"
                     className="block text-[11px] font-medium text-[#3F3F46] mb-1"
@@ -2887,15 +2480,25 @@ value={inputs.rainFreeLabelHours}
                       )
                     )}
                   </select>
-                  <FerramentasProPanel lang={lang} />
-                  <RegistroOperacaoPanel lang={lang} inputs={inputs} limiares={limiares} onChangeInput={onChangeInput} deltaT={results.weatherDeltaT.valid ? results.weatherDeltaT.deltaT : null} />
+                  <details className="mt-3">
+                    <summary className="text-[11px] font-semibold text-[#2F7D32] cursor-pointer">
+                      {lang === 'pt' ? 'Ferramentas extras: PWM, custo do erro de taxa, transecto' : 'Extra tools: PWM, rate error cost, transect'}
+                    </summary>
+                    <FerramentasProPanel lang={lang} />
+                  </details>
+                  <details className="mt-3">
+                    <summary className="text-[11px] font-semibold text-[#2F7D32] cursor-pointer">
+                      {lang === 'pt' ? 'Registro da operação' : 'Operation log'}
+                    </summary>
+                    <RegistroOperacaoPanel lang={lang} inputs={inputs} limiares={limiares} onChangeInput={onChangeInput} deltaT={results.weatherDeltaT.valid ? results.weatherDeltaT.deltaT : null} />
+                  </details>
                 </div>
               )}
 
               {/* DROPLET UNIFORMITY DEDICATED INPUTS (up to 60 cards + estrato + control card) */}
               {screen === 'dropletUniformity' && (
                 <div className="space-y-3">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="campos">
                     <div>
                       <label className="block text-[11px] font-medium text-[#1A1A1A] mb-1">
                         1. {t.uniformityInputs.paperTypeLabel}{aj('paperType')}
@@ -3173,18 +2776,8 @@ value={inputs.uniformityTargetCoverage}
 
               {/* Action Buttons */}
               <div
-                className={`mt-4 pt-3 border-t border-[#E2E2E8] flex items-center gap-2.5 ${
-                  screen === 'dropletUniformity' ? '' : 'pl-7'
-                }`}
+                className={`mt-4 pt-3 border-t border-[#E2E2E8] flex items-center gap-2.5`}
               >
-                <button
-                  type="button"
-                  onClick={onCalculateClick}
-                  className="h-8 px-4 bg-[#2F7D32] hover:bg-[#256428] text-[#FFFFFF] text-xs font-semibold rounded-[3px] flex items-center gap-1.5 cursor-pointer"
-                >
-                  <Calculator className="w-3.5 h-3.5" />
-                  <span>{t.common.calculateBtn}</span>
-                </button>
                 <button
                   type="button"
                   onClick={onExampleClick}
@@ -3195,13 +2788,525 @@ value={inputs.uniformityTargetCoverage}
                 </button>
               </div>
             </section>
+
+            {/* SHARED CONTEXT PANEL (Calibração & Bicos — Section 3.1 complete) */}
+            {(screen === 'calibration' || screen === 'nozzles') && (
+              <section className="bg-[#FFFFFF] border border-[#E2E2E8] rounded-[3px] p-3">
+                <div className="flex items-center justify-between gap-2 pb-2 mb-2.5 border-b border-[#E2E2E8]">
+                  <h2 className="text-[11px] font-semibold uppercase tracking-wide text-[#1A1A1A]">
+                    {t.context.panelTitle}
+                  </h2>
+                  <KnowledgeTag
+                    kind="padrao"
+                    lang={lang}
+                    fonteId="F-EMB477"
+                    onOpenFonte={onOpenFonte}
+                  />
+                </div>
+
+                <h3 className="text-[11px] font-semibold text-[#2F7D32] mb-1.5">{t.context.groupCrop}</h3>
+                <div className="campos text-xs">
+                  <div>
+                    <label
+                      htmlFor="ctx-cropType"
+                      className="block text-[11px] font-medium text-[#3F3F46] mb-1"
+                    >
+                      {t.context.cropLabel}{aj('cropType')}
+                    </label>
+                    <select
+                      id="ctx-cropType"
+                      value={inputs.cropType}
+                      onChange={(e) => onChangeCrop(e.target.value as CropType)}
+                      className="w-full h-7 px-2 text-xs bg-[#FFFFFF] border border-[#D4D4DC] focus:border-[#2F7D32] rounded-[2px] outline-none text-[#1A1A1A]"
+                    >
+                      {CROP_ORDER.map((c) => (
+                        <option key={c} value={c}>
+                          {t.context.crops[c]}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  {inputs.cropType === 'other' && (
+                    <div>
+                      <label
+                        htmlFor="ctx-customCrop"
+                        className="block text-[11px] font-medium text-[#3F3F46] mb-1"
+                      >
+                        {t.context.customCropLabel}{aj('customCrop')}
+                      </label>
+                      <input
+                        id="ctx-customCrop"
+                        type="text"
+                        value={inputs.customCrop}
+                        placeholder={t.context.customCropPlaceholder}
+                        onChange={(e) => onChangeInput('customCrop', e.target.value)}
+                        className="w-full h-7 px-2 text-xs bg-[#FFFFFF] border border-[#D4D4DC] focus:border-[#2F7D32] rounded-[2px] outline-none text-[#1A1A1A]"
+                      />
+                    </div>
+                  )}
+                  <div>
+                    <label
+                      htmlFor="ctx-alvo"
+                      className="block text-[11px] font-medium text-[#3F3F46] mb-1"
+                    >
+                      {t.extras.contextExtra.targetLabel}{aj('alvo')}
+                    </label>
+                    <select
+                      id="ctx-alvo"
+                      value={inputs.alvo}
+                      onChange={(e) => onChangeInput('alvo', e.target.value)}
+                      className="w-full h-7 px-2 text-xs bg-[#FFFFFF] border border-[#D4D4DC] focus:border-[#2F7D32] rounded-[2px] outline-none text-[#1A1A1A]"
+                    >
+                      {ALVOS_APLICACAO.map((a) => (
+                        <option key={a.id} value={a.id}>
+                          {lang === 'pt' ? a.labelPt : a.labelEn}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="ctx-cropRowSpacing"
+                      className="flex items-center justify-between gap-1 text-[11px] font-medium text-[#3F3F46] mb-1"
+                    >
+                      <span className="break-words">{t.context.cropRowSpacingLabel}</span>{aj('cropRowSpacing')}
+                    </label>
+                    <div className="flex items-center gap-1.5">
+                      <input
+                        id="ctx-cropRowSpacing"
+                        type="text"
+                        inputMode="decimal"
+                        value={inputs.cropRowSpacing}
+                        onChange={(e) =>
+                          onChangeInput('cropRowSpacing', e.target.value)
+                        }
+                        className={`flex-1 min-w-0 h-7 px-2 text-xs tabular-nums bg-[#FFFFFF] border rounded-[2px] outline-none ${
+                          errors.cropRowSpacing
+                            ? 'border-[#C62828] bg-[#FFF8F8] text-[#B71C1C]'
+                            : 'border-[#D4D4DC] focus:border-[#2F7D32] text-[#1A1A1A]'
+                        }`}
+                      />
+                      <span className="text-[11px] text-[#555562] shrink-0">m</span>
+                    </div>
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="ctx-boomHeight"
+                      className="block text-[11px] font-medium text-[#3F3F46] mb-1 break-words"
+                    >
+                      {t.context.boomHeightLabel}{aj('boomHeight')}
+                    </label>
+                    <div className="flex items-center gap-1.5">
+                      <input
+                        id="ctx-boomHeight"
+                        type="text"
+                        inputMode="decimal"
+                        value={inputs.boomHeight}
+                        onChange={(e) => onChangeInput('boomHeight', e.target.value)}
+                        className={`flex-1 min-w-0 h-7 px-2 text-xs tabular-nums bg-[#FFFFFF] border rounded-[2px] outline-none ${
+                          errors.boomHeight
+                            ? 'border-[#C62828] bg-[#FFF8F8] text-[#B71C1C]'
+                            : 'border-[#D4D4DC] focus:border-[#2F7D32] text-[#1A1A1A]'
+                        }`}
+                      />
+                      <span className="text-[11px] text-[#555562] shrink-0">m</span>
+                    </div>
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="ctx-plantHeight"
+                      className="flex items-center justify-between gap-1 text-[11px] font-medium text-[#3F3F46] mb-1"
+                    >
+                      <span className="break-words">{t.context.plantHeightLabel}</span>{aj('plantHeight')}
+                    </label>
+                    <div className="flex items-center gap-1.5">
+                      <input
+                        id="ctx-plantHeight"
+                        type="text"
+                        inputMode="decimal"
+                        value={inputs.plantHeight}
+                        onChange={(e) => onChangeInput('plantHeight', e.target.value)}
+                        className={`flex-1 min-w-0 h-7 px-2 text-xs tabular-nums bg-[#FFFFFF] border rounded-[2px] outline-none ${
+                          errors.plantHeight
+                            ? 'border-[#C62828] bg-[#FFF8F8] text-[#B71C1C]'
+                            : 'border-[#D4D4DC] focus:border-[#2F7D32] text-[#1A1A1A]'
+                        }`}
+                      />
+                      <span className="text-[11px] text-[#555562] shrink-0">m</span>
+                    </div>
+                  </div>
+                  <div className="campo-largo">
+                    <label
+                      htmlFor="ctx-tipoProduto"
+                      className="block text-[11px] font-medium text-[#3F3F46] mb-1"
+                    >
+                      {t.extras.contextExtra.productTypeLabel}{aj('tipoProduto')}
+                    </label>
+                    <select
+                      id="ctx-tipoProduto"
+                      data-ajuda-de="tipoProduto"
+value={inputs.tipoProduto}
+                      onChange={(e) =>
+                        onChangeInput(
+                          'tipoProduto',
+                          e.target.value as TipoProdutoAplicacao
+                        )
+                      }
+                      className="w-full h-7 px-2 text-xs bg-[#FFFFFF] border border-[#D4D4DC] focus:border-[#2F7D32] rounded-[2px] outline-none text-[#1A1A1A]"
+                    >
+                      {TIPOS_PRODUTO.map((tp) => (
+                        <option key={tp.id} value={tp.id}>
+                          {lang === 'pt' ? tp.labelPt : tp.labelEn}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                <h3 className="text-[11px] font-semibold text-[#2F7D32] mt-3 pt-2.5 border-t border-[#E2E2E8] mb-1.5">{t.context.groupMachine}</h3>
+                <div className="campos text-xs">
+                  <div>
+                    <label
+                      htmlFor="ctx-equipmentType"
+                      className="block text-[11px] font-medium text-[#3F3F46] mb-1 break-words"
+                    >
+                      {t.context.equipmentTypeLabel}{aj('sprayerEquipment')}
+                    </label>
+                    <select
+                      id="ctx-equipmentType"
+                      value={inputs.sprayerEquipment}
+                      onChange={(e) =>
+                        onChangeInput(
+                          'sprayerEquipment',
+                          e.target.value as SprayerEquipmentType
+                        )
+                      }
+                      className="w-full h-7 px-2 text-xs bg-[#FFFFFF] border border-[#D4D4DC] focus:border-[#2F7D32] rounded-[2px] outline-none text-[#1A1A1A]"
+                    >
+                      <option value="selfPropelled">
+                        {t.context.equipmentTypes.selfPropelled}
+                      </option>
+                      <option value="mountedTractor">
+                        {t.context.equipmentTypes.mountedTractor}
+                      </option>
+                    </select>
+                  </div>
+                  {screen === 'calibration' && (
+                    <div>
+                      <label
+                        htmlFor="ctx-boomWidth"
+                        className="block text-[11px] font-medium text-[#3F3F46] mb-1 break-words"
+                      >
+                        {t.inputs.boomWidth}{aj('boomWidth')}
+                      </label>
+                      <div className="flex items-center gap-1.5">
+                        <input
+                          id="ctx-boomWidth"
+                          type="text"
+                          inputMode="decimal"
+                          value={inputs.boomWidth}
+                          onChange={(e) =>
+                            onChangeInput('boomWidth', e.target.value)
+                          }
+                          className={`flex-1 min-w-0 h-7 px-2 text-xs tabular-nums bg-[#FFFFFF] border rounded-[2px] outline-none ${
+                            errors.boomWidth
+                              ? 'border-[#C62828] bg-[#FFF8F8] text-[#B71C1C]'
+                              : 'border-[#D4D4DC] focus:border-[#2F7D32] text-[#1A1A1A]'
+                          }`}
+                        />
+                        <span className="text-[11px] text-[#555562] shrink-0">
+                          m
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                  <div>
+                    <label htmlFor="ctx-tireSpec" className="block text-[11px] font-medium text-[#3F3F46] mb-1 break-words">
+                      {t.context.tireSpecLabel}{aj('tireSpec')}
+                    </label>
+                    <SeletorPneu
+                      id="ctx-tireSpec"
+                      ajudaId="tireSpec"
+                      rotulo={t.context.tireSpecLabel}
+                      valor={inputs.tireSpec}
+                      lang={lang}
+                      onChange={(v) => onChangeInput('tireSpec', v)}
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="ctx-tireWidth"
+                      className="flex items-center justify-between gap-1 text-[11px] font-medium text-[#3F3F46] mb-1"
+                    >
+                      <span className="break-words">{t.context.tireWidthLabel}</span>{aj('tireWidth')}
+                    </label>
+                    <div className="flex items-center gap-1.5">
+                      <input
+                        id="ctx-tireWidth"
+                        type="text"
+                        inputMode="decimal"
+                        value={inputs.tireWidth}
+                        onChange={(e) => onChangeInput('tireWidth', e.target.value)}
+                        className={`flex-1 min-w-0 h-7 px-2 text-xs tabular-nums bg-[#FFFFFF] border rounded-[2px] outline-none ${
+                          errors.tireWidth
+                            ? 'border-[#C62828] bg-[#FFF8F8] text-[#B71C1C]'
+                            : 'border-[#D4D4DC] focus:border-[#2F7D32] text-[#1A1A1A]'
+                        }`}
+                      />
+                      <select
+                        aria-label={t.context.tireWidthLabel}
+                        data-ajuda-de="tireWidth"
+value={inputs.tireWidthUnit}
+                        onChange={(e) =>
+                          onChangeInput(
+                            'tireWidthUnit',
+                            e.target.value as 'm' | 'cm'
+                          )
+                        }
+                        className="h-7 px-1 text-[11px] bg-[#FFFFFF] border border-[#D4D4DC] rounded-[2px] text-[#1A1A1A]"
+                      >
+                        <option value="m">m</option>
+                        <option value="cm">cm</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="ctx-trackWidth"
+                      className="block text-[11px] font-medium text-[#3F3F46] mb-1 break-words"
+                    >
+                      {t.context.trackWidthLabel}{aj('trackWidth')}
+                    </label>
+                    <div className="flex items-center gap-1.5">
+                      <input
+                        id="ctx-trackWidth"
+                        type="text"
+                        inputMode="decimal"
+                        value={inputs.trackWidth}
+                        onChange={(e) => onChangeInput('trackWidth', e.target.value)}
+                        className={`flex-1 min-w-0 h-7 px-2 text-xs tabular-nums bg-[#FFFFFF] border rounded-[2px] outline-none ${
+                          errors.trackWidth
+                            ? 'border-[#C62828] bg-[#FFF8F8] text-[#B71C1C]'
+                            : 'border-[#D4D4DC] focus:border-[#2F7D32] text-[#1A1A1A]'
+                        }`}
+                      />
+                      <span className="text-[11px] text-[#555562] shrink-0">m</span>
+                    </div>
+                  </div>
+                  {ehTrator && (
+                    <>
+                      <div>
+                        <label htmlFor="ctx-frontTireSpec" className="block text-[11px] font-medium text-[#3F3F46] mb-1 break-words">
+                          {t.context.frontTireSpecLabel}{aj('frontTireSpec')}
+                        </label>
+                        <SeletorPneu
+                          id="ctx-frontTireSpec"
+                          ajudaId="frontTireSpec"
+                          rotulo={t.context.frontTireSpecLabel}
+                          valor={inputs.frontTireSpec}
+                          lang={lang}
+                          onChange={(v) => onChangeInput('frontTireSpec', v)}
+                        />
+                      </div>
+                      {(
+                        [
+                          ['frontTireWidth', t.context.frontTireWidthLabel, inputs.tireWidthUnit],
+                          ['frontTrackWidth', t.context.frontTrackWidthLabel, 'm'],
+                        ] as const
+                      ).map(([campo, rotulo, unidade]) => (
+                        <div key={campo}>
+                          <label htmlFor={`ctx-${campo}`} className="block text-[11px] font-medium text-[#3F3F46] mb-1 break-words">
+                            {rotulo}{aj(campo)}
+                          </label>
+                          <div className="flex items-center gap-1.5">
+                            <input
+                              id={`ctx-${campo}`}
+                              type="text"
+                              inputMode="decimal"
+                              data-ajuda-de={campo}
+                              value={inputs[campo]}
+                              onChange={(e) => onChangeInput(campo, e.target.value)}
+                              className={`flex-1 min-w-0 h-7 px-2 text-xs tabular-nums bg-[#FFFFFF] border rounded-[2px] outline-none ${
+                                errors[campo]
+                                  ? 'border-[#C62828] bg-[#FFF8F8] text-[#B71C1C]'
+                                  : 'border-[#D4D4DC] focus:border-[#2F7D32] text-[#1A1A1A]'
+                              }`}
+                            />
+                            <span className="text-[11px] text-[#555562] shrink-0">{unidade}</span>
+                          </div>
+                        </div>
+                      ))}
+                    </>
+                  )}
+                  <div>
+                    <label className="block text-[11px] font-medium text-[#3F3F46] mb-1 break-words">
+                      {t.context.groundClearanceLabel}{aj('groundClearance')}
+                    </label>
+                    <div className="flex items-center gap-1.5">
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        data-ajuda-de="groundClearance"
+value={inputs.groundClearance}
+                        onChange={(e) =>
+                          onChangeInput('groundClearance', e.target.value)
+                        }
+                        className="flex-1 min-w-0 h-7 px-2 text-xs tabular-nums bg-[#FFFFFF] border border-[#D4D4DC] rounded-[2px]"
+                      />
+                      <span className="text-[11px] text-[#555562] shrink-0">m</span>
+                    </div>
+                  </div>
+                </div>
+                <details className="mt-3 pt-2.5 border-t border-[#E2E2E8]">
+                  <summary className="text-[11px] font-semibold text-[#2F7D32] cursor-pointer">{t.context.groupId}</summary>
+                <div className="campos text-xs mt-1.5">
+                    <div>
+                      <label
+                        htmlFor="ctx-fieldPlotId"
+                        className="block text-[11px] font-medium text-[#3F3F46] mb-1"
+                      >
+                        {t.context.fieldPlotLabel}{aj('fieldPlotId')}
+                      </label>
+                      <input
+                        id="ctx-fieldPlotId"
+                        type="text"
+                        value={inputs.fieldPlotId}
+                        placeholder={t.context.fieldPlotPlaceholder}
+                        onChange={(e) => onChangeInput('fieldPlotId', e.target.value)}
+                        className="w-full h-7 px-2 text-xs bg-[#FFFFFF] border border-[#D4D4DC] focus:border-[#2F7D32] rounded-[2px] outline-none text-[#1A1A1A]"
+                      />
+                    </div>
+                  <div>
+                    <label
+                      htmlFor="ctx-estadio"
+                      className="block text-[11px] font-medium text-[#3F3F46] mb-1"
+                    >
+                      {t.extras.contextExtra.stageLabel}{aj('estadio')}
+                    </label>
+                    <input
+                      id="ctx-estadio"
+                      type="text"
+                      maxLength={60}
+                      value={inputs.estadio}
+                      placeholder={t.extras.contextExtra.stagePlaceholder}
+                      onChange={(e) => onChangeInput('estadio', e.target.value)}
+                      className="w-full h-7 px-2 text-xs bg-[#FFFFFF] border border-[#D4D4DC] focus:border-[#2F7D32] rounded-[2px] outline-none text-[#1A1A1A]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-medium text-[#3F3F46] mb-1 break-words">
+                      {t.extras.contextExtra.operatorLabel}{aj('operador')}
+                    </label>
+                    <input
+                      type="text"
+                      data-ajuda-de="operador"
+value={inputs.operador}
+                      onChange={(e) => onChangeInput('operador', e.target.value)}
+                      className="w-full h-7 px-2 text-xs bg-[#FFFFFF] border border-[#D4D4DC] focus:border-[#2F7D32] rounded-[2px] outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-medium text-[#3F3F46] mb-1 break-words">
+                      {t.extras.contextExtra.rtLabel}{aj('responsavelTecnico')}
+                    </label>
+                    <input
+                      type="text"
+                      data-ajuda-de="responsavelTecnico"
+value={inputs.responsavelTecnico}
+                      onChange={(e) =>
+                        onChangeInput('responsavelTecnico', e.target.value)
+                      }
+                      className="w-full h-7 px-2 text-xs bg-[#FFFFFF] border border-[#D4D4DC] focus:border-[#2F7D32] rounded-[2px] outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-medium text-[#3F3F46] mb-1 break-words">
+                      {t.context.sprayerModelLabel}{aj('sprayerModel')}
+                    </label>
+                    <input
+                      type="text"
+                      data-ajuda-de="sprayerModel"
+value={inputs.sprayerModel}
+                      placeholder={t.context.sprayerModelPlaceholder}
+                      onChange={(e) => onChangeInput('sprayerModel', e.target.value)}
+                      className="w-full h-7 px-2 text-xs bg-[#FFFFFF] border border-[#D4D4DC] focus:border-[#2F7D32] rounded-[2px] outline-none"
+                    />
+                  </div>
+                </div>
+                </details>
+              </section>
+            )}
+
+            {/* FOLGA DOS PNEUS: uma linha por eixo */}
+            {mostraFolga && (
+              <section className="bg-[#FFFFFF] border border-[#E2E2E8] rounded-[3px] p-3 text-[11px]">
+                {tireBloqueioNode}
+                {tireClearanceAnalysis && (
+                  <>
+                    <div className="flex items-center justify-between gap-2 flex-wrap mb-1.5">
+                      <h2 className="font-semibold text-[#1A1A1A]">{t.context.tireClearanceTitle}</h2>
+                      <span
+                        className={`px-1.5 py-0.5 text-[10px] font-semibold rounded-[2px] border ${
+                          algumAmassamento
+                            ? 'bg-[#FEE2E2] text-[#B91C1C] border-[#FCA5A5]'
+                            : faltamDianteiro.length > 0
+                            ? 'bg-[#F4F4F6] text-[#555562] border-[#D4D4DC]'
+                            : 'bg-[#EDF5ED] text-[#15803D] border-[#B8D8B9]'
+                        }`}
+                      >
+                        {algumAmassamento
+                          ? t.context.crushingRiskBadge
+                          : faltamDianteiro.length > 0
+                          ? t.context.frontMissingBadge
+                          : t.context.crushingSafeBadge}
+                      </span>
+                    </div>
+                    <table className="w-full tabular-nums">
+                      <thead>
+                        <tr className="text-left text-[10px] text-[#555562]">
+                          <th className="font-medium py-0.5">{t.context.axle}</th>
+                          <th className="font-medium">{t.context.trackWidthLabel}</th>
+                          <th className="font-medium">{t.context.tireSpecLabel}</th>
+                          <th className="font-medium">{t.context.minClearanceLabel}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {(ehTrator
+                          ? ([[t.context.rearAxle, tireClearanceAnalysis], [t.context.frontAxle, tireDianteiro]] as const)
+                          : ([[t.context.bothAxles, tireClearanceAnalysis]] as const)
+                        ).map(([nome, c]) => (
+                          <tr key={nome} className="border-t border-[#E2E2E8]">
+                            <th scope="row" className="text-left font-medium py-1">{nome}</th>
+                            {c ? (
+                              <>
+                                <td>{f(c.trackWidthM, 2)} m</td>
+                                <td>{f(c.tireWidthM, 2)} m</td>
+                                <td className={`font-bold ${c.hasCrushingRisk ? 'text-[#B91C1C]' : 'text-[#15803D]'}`}>
+                                  {c.hasCrushingRisk
+                                    ? t.context.overlapsBy.replace('{cm}', f(c.overlapCm, 1))
+                                    : `${f(c.actualMinClearanceCm, 1)} cm`}
+                                </td>
+                              </>
+                            ) : (
+                              <td colSpan={3} className="text-[#555562]">{dianteiroNaoAvaliado}</td>
+                            )}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                    <p className="mt-1.5 text-[10px] text-[#555562] leading-snug">
+                      {t.context.hypothesisLabel}: {hipoteseFolga} {t.context.tireNominalNote}
+                    </p>
+                  </>
+                )}
+              </section>
+            )}
           </div>
+
+          <Divisoria lang={lang} divisao={divisao} padrao={larguraPadrao} onChange={setDivisao} />
 
           {/* RIGHT PANEL: Resultados + Atenção + Como foi calculado + Observações + Conceitos */}
           <div
-            className={`${
-              screen === 'dropletUniformity' ? 'lg:col-span-6' : 'lg:col-span-7'
-            } flex flex-col gap-3 min-w-0`}
+            className={`flex flex-col gap-3 min-w-0 ${divisao.oculto === 'dir' ? 'lg:hidden' : ''}`}
           >
             <section className="bg-[#FFFFFF] border border-[#E2E2E8] rounded-[3px] p-4">
               <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-[#E2E2E8]">
@@ -3475,7 +3580,14 @@ value={inputs.uniformityTargetCoverage}
               </div>
             </div>
 
-            <div className="p-3 sm:p-4 overflow-y-auto bg-[#F6F6F8] flex-1 flex flex-col items-center justify-center">
+            {botoesMovimento && (
+              <div className="px-3.5 py-2 bg-[#FFFFFF] border-b border-[#E2E2E8] flex flex-wrap items-center gap-x-3 gap-y-1.5 shrink-0">
+                {botoesMovimento}
+                {opcoesMovimento}
+              </div>
+            )}
+
+            <div ref={croquiAmpliado} className="p-3 sm:p-4 overflow-y-auto bg-[#F6F6F8] flex-1 flex flex-col items-center justify-center">
               {croquiIllustration &&
               (screen === 'calibration' || screen === 'droneSprayer') ? (
                 <div className="w-full bg-[#FFFFFF] border border-[#E2E2E8] rounded-[2px] p-3">
@@ -3504,6 +3616,9 @@ value={inputs.uniformityTargetCoverage}
                     nozzleIsoCode={inputs.nozzleIsoCode}
                     calView={calView}
                     dimensions={croquiDimensions}
+                    emMovimento={emMovimento}
+                    pausado={pausado}
+                    ritmo={ritmo}
                     className="w-full h-auto max-h-[68vh] block select-none bg-[#FAFAFC] border border-[#E2E2E8] rounded-[2px]"
                   />
                   {tireBloqueioNode}
@@ -3528,9 +3643,25 @@ value={inputs.uniformityTargetCoverage}
                           {t.context.centeredClearanceLabel}:{' '}
                           {f(tireClearanceAnalysis.centeredSideClearanceCm, 1)} cm
                         </span>
+                        {ehTrator && (
+                          <div>
+                            <span className="font-semibold text-[#1A1A1A]">{t.context.frontAxle}: </span>
+                            {tireDianteiro ? (
+                              <span
+                                className={`font-bold tabular-nums ${
+                                  tireDianteiro.hasCrushingRisk ? 'text-[#B91C1C]' : 'text-[#15803D]'
+                                }`}
+                              >
+                                {f(tireDianteiro.actualMinClearanceCm, 1)} cm
+                              </span>
+                            ) : (
+                              dianteiroNaoAvaliado
+                            )}
+                          </div>
+                        )}
                       </div>
                       <div className="text-[10px] text-[#555562]">
-                        {t.context.hypothesisLabel}: {t.context.hypothesisText}
+                        {t.context.hypothesisLabel}: {hipoteseFolga}
                       </div>
                     </div>
                   )}

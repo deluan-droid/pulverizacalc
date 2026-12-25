@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { getFonteById } from '../data/fontes';
 import { LICENCA_APP, LICENCAS_TERCEIROS } from '../data/licencas';
+import { AUTOR, CIDADE, CNPJ, CONTATO, EMPRESA, LOGO_BENOGUST, SITE } from '../data/marca';
 import { TRANSLATIONS } from '../i18n/translations';
 import { GoldenTestResult, Language, ScreenId } from '../types/calculator';
 import { APP_VERSION, SCHEMA_VERSION } from '../utils/calculations';
@@ -151,6 +152,21 @@ export const HelpModals: React.FC<HelpModalsProps> = ({
                 </div>
               </div>
 
+              <div className="flex items-center gap-4 pb-3 border-b border-[#E2E2E8]">
+                <img src={LOGO_BENOGUST} alt={EMPRESA} width={150} className="h-auto shrink-0" />
+                <div className="leading-relaxed text-[#3F3F46]">
+                  {lang === 'pt' ? 'Desenvolvido por' : 'Developed by'} <strong>{EMPRESA}</strong>
+                  <br />
+                  CNPJ {CNPJ} · {CIDADE}
+                  <br />
+                  {AUTOR}, {lang === 'pt' ? 'Engenheiro Agrícola' : 'Agricultural Engineer'}
+                  <br />
+                  <a className="text-[#2F7D32] underline" href={SITE} target="_blank" rel="noopener noreferrer">www.benogust.com.br</a>
+                  {' · '}
+                  <a className="text-[#2F7D32] underline" href={`mailto:${CONTATO}`}>{CONTATO}</a>
+                </div>
+              </div>
+
               <div className="p-2.5 bg-[#EDF5ED] border border-[#B8D8B9] rounded-[2px] text-[11px] font-medium text-[#256428]">
                 {t.modals.aboutFamily}
               </div>
@@ -162,12 +178,6 @@ export const HelpModals: React.FC<HelpModalsProps> = ({
               <div className="p-2.5 bg-[#F6F6F8] border border-[#E2E2E8] rounded-[2px] text-xs font-semibold text-[#1A1A1A]">
                 {t.modals.aboutOfflineNotice}
               </div>
-
-              <ul className="space-y-1.5 text-[#3F3F46] leading-relaxed">
-                {t.modals.aboutBullets.map((b, i) => (
-                  <li key={i}>• {b}</li>
-                ))}
-              </ul>
 
               <details data-licencas className="border border-[#E2E2E8] rounded-[2px] bg-[#F6F6F8]">
                 <summary className="px-2.5 py-2 cursor-pointer text-xs font-semibold text-[#1A1A1A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2F7D32]">

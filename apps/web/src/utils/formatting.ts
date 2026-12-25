@@ -141,3 +141,11 @@ export function decimaisPt(texto: string): string {
 export function comLimiar(texto: string, valor: number, lang: Language): string {
   return texto.split('{v}').join(formatNumber(valor, lang, 1, { trimTrailingZeros: true }));
 }
+
+/** O campo acompanha a origem quando está vazio ou ainda tem o mesmo valor dela. */
+export function segueOutro(valor: string, origem: string, lang: Language): boolean {
+  if (valor.trim() === '' || valor.trim() === origem.trim()) return true;
+  const a = parseStrictNumber(valor, lang);
+  const b = parseStrictNumber(origem, lang);
+  return a.ok && b.ok && a.value === b.value;
+}

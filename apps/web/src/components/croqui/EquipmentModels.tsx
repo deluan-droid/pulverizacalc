@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { SprayerEquipmentType } from '../../types/calculator';
-import { computeCropRowPositions, TopDownPlantRosette } from './SvgPrimitives';
+import { computeCropRowPositions, type EixoPx, percurso, PlantasSuperior } from './SvgPrimitives';
 
 export interface ParametricBoomProps {
   cx: number;
@@ -308,7 +308,10 @@ const RearChevronTire: React.FC<{
   height: number;
   lugs?: number;
   highlightOverlap?: boolean;
-}> = ({ cx, yBottom, width, height, lugs = 7, highlightOverlap = false }) => {
+  /** Vista de frente: a banda desce quando a máquina avança. De trás, sobe. */
+  deFrente?: boolean;
+}> = ({ cx, yBottom, width, height, lugs = 7, highlightOverlap = false, deFrente = false }) => {
+  const id = useId();
   const xL = cx - width / 2;
   const xR = cx + width / 2;
   const yTop = yBottom - height;
@@ -326,7 +329,8 @@ const RearChevronTire: React.FC<{
     Z
   `;
 
-  const lugYs = Array.from({ length: lugs }, (_, i) => yTop + 5 + (i * (height - 11)) / Math.max(1, lugs - 1));
+  const passoGarra = (height - 11) / Math.max(1, lugs - 1);
+  const lugYs = Array.from({ length: lugs + 2 }, (_, i) => yTop + 5 + (i - 1) * passoGarra);
 
   return (
     <g>
@@ -347,6 +351,11 @@ const RearChevronTire: React.FC<{
         fillOpacity={0.55}
       />
       {/* Alternating deep chevron lugs */}
+      <clipPath id={id}>
+        <path d={carcassPath} />
+      </clipPath>
+      <g clipPath={`url(#${id})`}>
+        <g className={deFrente ? 'garras-desce' : 'garras'} style={percurso(passoGarra)}>
       {lugYs.map((ly, idx) => (
         <g key={`lug-${idx}`}>
           <path
@@ -359,6 +368,8 @@ const RearChevronTire: React.FC<{
           />
         </g>
       ))}
+        </g>
+      </g>
       {highlightOverlap && (
         <path
           d={carcassPath}
@@ -916,6 +927,7 @@ const SideAgriculturalWheel: React.FC<{
   const ventAngles = [0, 45, 90, 135, 180, 225, 270, 315];
   return (
     <g transform={`translate(${cx}, ${cy})`}>
+      <g className="roda" style={percurso(2 * Math.PI * radius)}>
       {lugAngles.map((ang) => {
         const r1 = (ang * Math.PI) / 180;
         const r2 = ((ang + 9.5) * Math.PI) / 180;
@@ -959,6 +971,7 @@ const SideAgriculturalWheel: React.FC<{
           />
         );
       })}
+      </g>
     </g>
   );
 };
@@ -992,7 +1005,7 @@ export const EquipmentSideProfile: React.FC<{
 
   return (
     <g>
-      <g transform={`translate(${xCenter - 70 * scale}, ${yGround}) scale(${scale})`}>
+      <g transform={`translate(${xCenter - 70 * scale}, ${yGround}) scale(${scale})`} style={{ '--escala': scale } as React.CSSProperties}>
         {!isTractor ? (
           /* AUTOPROPELIDO SIDE PROFILE (facing RIGHT) */
           <g>
@@ -1332,6 +1345,7 @@ export const EquipmentSideProfile: React.FC<{
 
       {/* Side profile mist fan down to canopy top */}
       <polygon
+        className="nevoa"
         points={`${xRearMast},${yNozzleTip} ${xRearMast - sideFanHalf},${yCanopyTop} ${xRearMast + sideFanHalf},${yCanopyTop}`}
         fill="#2E7D32"
         fillOpacity={highlightNozzle ? 0.22 : 0.14}
@@ -1732,7 +1746,7 @@ export const SelfPropelledFront: React.FC<{
               strokeWidth={2.5}
               strokeLinecap="round"
             />
-            <RearChevronTire cx={wx} yBottom={yGround} width={wheelW} height={wheelH} lugs={7} highlightOverlap={hasCrushingRisk} />
+            <RearChevronTire deFrente cx={wx} yBottom={yGround} width={wheelW} height={wheelH} lugs={7} highlightOverlap={hasCrushingRisk} />
           </g>
         );
       })}
@@ -1836,6 +1850,7 @@ export const MountedTractorFront: React.FC<{
   highlightNozzles?: boolean;
   tireWidthPx?: number;
   hasCrushingRisk?: boolean;
+  frontAxle?: EixoPx | null;
 }> = ({
   cx,
   yGround,
@@ -1849,14 +1864,15 @@ export const MountedTractorFront: React.FC<{
   highlightNozzles,
   tireWidthPx,
   hasCrushingRisk = false,
+  frontAxle,
 }) => {
   const rearW = Math.max(6, Math.min(38, tireWidthPx ?? 21));
   const rearH = 50;
-  const frontW = Math.max(4.5, Math.min(24, Math.round(rearW * 0.65)));
+  const frontW = frontAxle?.width ?? Math.max(4.5, Math.min(24, Math.round(rearW * 0.65)));
   const frontH = 34;
   const rearFenderSpan = Math.max(9, rearW * 0.65);
   const frontFenderSpan = Math.max(6.5, frontW * 0.65);
-  const frontHalfTrack = Math.max(15, halfTrack * 0.85);
+  const frontHalfTrack = frontAxle?.half ?? Math.max(15, halfTrack * 0.85);
   const yHoodBot = yGround - 25;
   const yHoodTop = yHoodBot - 26;
   const yCabTop = yHoodTop - 36;
@@ -1893,7 +1909,7 @@ export const MountedTractorFront: React.FC<{
             stroke="#1B5E20"
             strokeWidth={0.95}
           />
-          <RearChevronTire cx={wx} yBottom={yGround} width={rearW} height={rearH} lugs={7} highlightOverlap={hasCrushingRisk} />
+          <RearChevronTire deFrente cx={wx} yBottom={yGround} width={rearW} height={rearH} lugs={7} highlightOverlap={hasCrushingRisk} />
         </g>
       ))}
 
@@ -1920,7 +1936,7 @@ export const MountedTractorFront: React.FC<{
             strokeWidth={2.2}
             strokeLinecap="round"
           />
-          <RearChevronTire cx={wx} yBottom={yGround} width={frontW} height={frontH} lugs={6} />
+          <RearChevronTire deFrente cx={wx} yBottom={yGround} width={frontW} height={frontH} lugs={6} highlightOverlap={Boolean(frontAxle?.risk)} />
         </g>
       ))}
 
@@ -2024,6 +2040,7 @@ export const SprayDroneSide: React.FC<{
     <g>
       {/* Translucent mist cone from lower spray bar down to crop canopy */}
       <polygon
+        className="nevoa"
         points={`${xBarNozzle},${yBar + 6} ${xBarNozzle - sideFanHalf},${yCanopyTop} ${xBarNozzle + sideFanHalf},${yCanopyTop}`}
         fill="#2E7D32"
         fillOpacity={highlightFans ? 0.2 : 0.12}
@@ -2197,10 +2214,6 @@ export const SprayDroneTop: React.FC<{
   // Parallel crop plant rows aligned around centerline
   const rowXs = computeCropRowPositions(cx - 190, cx + 190, rowStepPx, cx);
   const rosetteR = Math.max(3.4, Math.min(5.8, rowStepPx * 0.25));
-  const plantYs: number[] = [];
-  for (let py = 42; py <= yBottom - 10; py += 20) {
-    plantYs.push(py);
-  }
   const droneTopStep = nozzleXs.length > 1 ? nozzleXs[1] - nozzleXs[0] : 16;
   const droneTopWakeHalf = Math.min(Math.max(3.2, droneTopStep * 0.46), 10);
 
@@ -2217,17 +2230,9 @@ export const SprayDroneTop: React.FC<{
       {rowXs.map((rx, rIdx) => (
         <g key={`dtop-row-${rx}`}>
           <line x1={rx} y1={34} x2={rx} y2={yBottom} stroke="#C4B69F" strokeWidth={0.75} />
-          {plantYs.map((py, pIdx) => (
-            <TopDownPlantRosette
-              key={`dt-pl-${rIdx}-${pIdx}`}
-              x={rx}
-              y={py + (rIdx % 2 === 0 ? 0 : 4.5)}
-              radius={rosetteR}
-              seed={rIdx * 43 + pIdx * 23 + 11}
-            />
-          ))}
         </g>
       ))}
+      <PlantasSuperior rowXs={rowXs} yBottom={yBottom} radius={rosetteR} />
 
       {/* Individual per-nozzle translucent spray plumes + swath edge lines (NO continuous green rectangle!) */}
       {nozzleXs.map((nx, idx) => {

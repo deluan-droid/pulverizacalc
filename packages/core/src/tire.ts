@@ -14,6 +14,8 @@ export interface TireClearanceInput {
   rowSpacingM: number;
   trackWidthM: number;
   tireWidthM: number;
+  /** Posição lateral já definida por outro eixo da mesma máquina (0 ou meia entrelinha). Sem ela, vale a deste eixo. */
+  rowPhaseOffsetM?: number | undefined;
 }
 
 export interface OverlappedRowInfo {
@@ -50,12 +52,28 @@ export interface TireClearanceResult {
 }
 
 const EPS = 1e-9;
+const POLEGADA_M = 0.0254;
+
+/**
+ * Largura nominal da seção (m) lida na medida gravada no pneu; null se o formato não for reconhecido.
+ * Métrica: 380/90 R46 = 380 mm. Polegadas: 18.4-38 = 18,4 pol. É a nominal: a medida carregada varia
+ * com aro, pressão e marca.
+ */
+export function tireNominalWidth_m(spec: string): number | null {
+  const s = spec.trim().toUpperCase().replace(',', '.').replace(/^(IF|VF|LSW)\s*/, '');
+  const m = /^(\d+(?:\.\d+)?)(?:\/\d+(?:\.\d+)?)?\s*L?\s*[-R]\s*\d{1,2}(?:\.\d)?(?!\d)/.exec(s);
+  if (!m) return null;
+  const n = Number(m[1]);
+  if (n >= 100 && n <= 1300) return n / 1000;
+  return n >= 4 && n <= 50 ? n * POLEGADA_M : null;
+}
 
 export function tireRowClearance(i: TireClearanceInput): Result<TireClearanceResult> {
   const c = new Checker();
   c.finite('rowSpacingM', i.rowSpacingM);
   c.finite('trackWidthM', i.trackWidthM);
   c.finite('tireWidthM', i.tireWidthM);
+  if (i.rowPhaseOffsetM !== undefined) c.finite('rowPhaseOffsetM', i.rowPhaseOffsetM);
   if (c.failed) return { ok: false, errors: c.errors };
 
   // Mínimos de segurança (comportamento herdado das telas): evitam divisão por zero.
@@ -72,7 +90,7 @@ export function tireRowClearance(i: TireClearanceInput): Result<TireClearanceRes
   const nOpt = Math.max(1, Math.round(safeTrack / safeRow));
   const remainderM = safeTrack - nOpt * safeRow;
   const tracksMultipleOfSpacing = Math.abs(remainderM) < 1e-4;
-  const rowPhaseOffsetM = nOpt % 2 === 0 ? safeRow / 2 : 0;
+  const rowPhaseOffsetM = i.rowPhaseOffsetM ?? (nOpt % 2 === 0 ? safeRow / 2 : 0);
 
   const kInner = Math.floor((halfTrackM - rowPhaseOffsetM + EPS) / safeRow);
   const innerRowM = rowPhaseOffsetM + kInner * safeRow;

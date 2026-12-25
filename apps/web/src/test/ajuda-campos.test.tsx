@@ -135,7 +135,7 @@ function renderTela(tela: keyof typeof SCREEN_FIELDS, lang: Language, over: Part
       onChangeIsoNozzle: noop, onSelectCatalogNozzle: noop, onAddCustomNozzle: noop, onImportCustomNozzles: noop,
       onRemoveCustomNozzle: noop, onChangeProductUnit: noop, onChangeCaldaProdutos: noop, onChangeCollectedVolumes: noop,
       onChangeDronePreset: noop, onChangeDroneChecklist: noop, onChangeDroneMapa298: noop, onChangeSample: noop,
-      onAddSample: noop, onRemoveSample: noop, onCalculateClick: noop, onExampleClick: noop, onOpenFonte: noop,
+      onAddSample: noop, onRemoveSample: noop, onExampleClick: noop, onOpenFonte: noop,
     } as React.ComponentProps<typeof ScreenWorkspace>)
   );
 }
@@ -147,6 +147,9 @@ describe('ajuda: todo campo de entrada renderizado tem o botão "i"', () => {
 
   it('calibração com aplicação dirigida e tipo "outro" de cultura mostra os campos extras com ajuda', () => {
     confere('calibration-extras', renderTela('calibration', 'pt', { cropType: 'other', directedMode: true }));
+  });
+  it.each(['pt', 'en'] as const)('calibração com trator mostra o eixo dianteiro com ajuda (%s)', (l) => {
+    confere('trator', renderTela('calibration', l, { sprayerEquipment: 'mountedTractor', frontTireSpec: 'medida fora da lista' }));
   });
   it('papel com tipo de papel "outro"', () => {
     confere('papel-outro', renderTela('dropletUniformity', 'pt', { paperType: 'other' }));

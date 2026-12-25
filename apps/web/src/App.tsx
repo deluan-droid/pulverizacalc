@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { lengthCm_to_m, lengthM_to_cm } from 'pulverizacalc-core';
+import { lengthCm_to_m, lengthM_to_cm, tireNominalWidth_m } from 'pulverizacalc-core';
 import { HelpModals, ModalType } from './components/HelpModals';
 import { ReportView } from './components/ReportView';
 import { ScreenWorkspace } from './components/ScreenWorkspace';
@@ -64,6 +64,7 @@ import {
   convertInputSeparator,
   formatNumber,
   parseStrictNumber,
+  segueOutro,
 } from './utils/formatting';
 import { runGoldenTests } from './utils/goldenTests';
 import {
@@ -237,12 +238,34 @@ export default function App() {
     setInputs((prev) => convertInputsLanguage(prev, prevLang, nextLang));
   };
 
+  // Velocidade e capacidade medidas alimentam as outras telas enquanto a pessoa não digitar outro valor lá.
+  const medidoAntes = useRef<Partial<Record<'speed' | 'operationalCapacity', number | null>>>({});
+  const { speedKmh, effectiveCapacity } = results.speedCapacity;
+  useEffect(() => {
+    const antes = medidoAntes.current;
+    medidoAntes.current = { speed: speedKmh, operationalCapacity: effectiveCapacity };
+    setInputs((prev) => {
+      const next = { ...prev };
+      for (const [campo, medido] of [['speed', speedKmh], ['operationalCapacity', effectiveCapacity]] as const) {
+        const texto = medido === null ? '' : formatNumber(medido, lang, 2);
+        const velho = antes[campo];
+        if (texto !== '' && velho !== medido && segueOutro(prev[campo], velho == null ? '' : formatNumber(velho, lang, 2), lang)) next[campo] = texto;
+      }
+      return next;
+    });
+    // só quando a medição muda; trocar de idioma já converte os campos
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [speedKmh, effectiveCapacity]);
+
   const handleChangeInput = (field: keyof CalculatorInputs, value: string) => {
     setInputs((prev) => {
       const next: CalculatorInputs = {
         ...prev,
         [field]: value,
       };
+      // Mesmo dado em duas telas: o segundo acompanha até ser digitado diferente.
+      if (field === 'targetVolume' && segueOutro(prev.sprayVolume, prev.targetVolume, lang)) next.sprayVolume = value;
+      if (field === 'boomWidth' && segueOutro(prev.simPassWidth, prev.boomWidth, lang)) next.simPassWidth = value;
       if (field === 'nominalNozzleFlow' || field === 'referencePressure') {
         next.nozzleIsoCode = 'custom';
       }
@@ -251,27 +274,13 @@ export default function App() {
           idx === 0 ? { ...p, dose: value } : p
         );
       }
-      if (
-        field === 'sprayerEquipment' &&
-        (value === 'selfPropelled' || value === 'mountedTractor') &&
-        value !== prev.sprayerEquipment
-      ) {
-        const parsedTw = parseStrictNumber(prev.tireWidth, lang);
-        const currentM = parsedTw.ok
-          ? prev.tireWidthUnit === 'cm'
-            ? lengthCm_to_m(parsedTw.value)
-            : parsedTw.value
-          : null;
-        const isDefaultPrev =
-          !prev.tireWidth.trim() ||
-          (currentM !== null &&
-            (Math.abs(currentM - 0.38) < 1e-4 || Math.abs(currentM - 0.42) < 1e-4));
-        if (isDefaultPrev) {
-          const targetM = value === 'mountedTractor' ? 0.42 : 0.38;
-          next.tireWidth =
+      if (field === 'tireSpec' || field === 'frontTireSpec') {
+        const larguraM = tireNominalWidth_m(value);
+        if (larguraM !== null) {
+          next[field === 'tireSpec' ? 'tireWidth' : 'frontTireWidth'] =
             prev.tireWidthUnit === 'cm'
-              ? formatNumber(lengthM_to_cm(targetM), lang, 0)
-              : formatNumber(targetM, lang, 2);
+              ? formatNumber(lengthM_to_cm(larguraM), lang, 1, { trimTrailingZeros: true })
+              : formatNumber(larguraM, lang, 3, { trimTrailingZeros: true });
         }
       }
       if (
@@ -279,12 +288,13 @@ export default function App() {
         (value === 'm' || value === 'cm') &&
         value !== prev.tireWidthUnit
       ) {
-        const parsedTw = parseStrictNumber(prev.tireWidth, lang);
-        if (parsedTw.ok) {
-          next.tireWidth =
+        for (const k of ['tireWidth', 'frontTireWidth'] as const) {
+          const largura = parseStrictNumber(prev[k], lang);
+          if (!largura.ok) continue;
+          next[k] =
             value === 'cm'
-              ? formatNumber(lengthM_to_cm(parsedTw.value), lang, 1, { trimTrailingZeros: true })
-              : formatNumber(lengthCm_to_m(parsedTw.value), lang, 2);
+              ? formatNumber(lengthM_to_cm(largura.value), lang, 1, { trimTrailingZeros: true })
+              : formatNumber(lengthCm_to_m(largura.value), lang, 3, { trimTrailingZeros: true });
         }
       }
       return next;
@@ -779,7 +789,6 @@ export default function App() {
               onChangeSample={handleChangeSample}
               onAddSample={handleAddSample}
               onRemoveSample={handleRemoveSample}
-              onCalculateClick={() => setInputs((prev) => ({ ...prev }))}
               onExampleClick={handleScreenExample}
               onOpenFonte={handleOpenFonte}
             />

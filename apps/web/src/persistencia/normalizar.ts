@@ -160,6 +160,10 @@ export function mergeInputsWithDefaults(
 ): CalculatorInputs {
   const defaults = getInitialExampleInputs(targetLang);
   const result: CalculatorInputs = cloneInputs(defaults);
+  // Dado salvo antes de existir o eixo dianteiro: fica em branco, não herda número do exemplo.
+  if (saved.trackWidth !== undefined && saved.frontTrackWidth === undefined) {
+    Object.assign(result, { frontTrackWidth: '', frontTireSpec: '', frontTireWidth: '' });
+  }
   const conv = (v: string, allowNeg = false) =>
     convertInputSeparator(v, fromLang, targetLang, allowNeg);
 

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { EMPRESA, LOGO_BENOGUST } from '../data/marca';
 import { lengthCm_to_m } from 'pulverizacalc-core';
 import {
   AlertTriangle,
@@ -335,7 +336,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
       {/* Report Top Action Header */}
       <div className="px-5 py-3 bg-[#FFFFFF] border-b border-[#E2E2E8] flex items-center justify-between gap-3 shrink-0 flex-wrap">
         <div className="flex items-center gap-3 min-w-0">
-          <ReportHeaderEmblem />
+          <img src={LOGO_BENOGUST} alt={EMPRESA} width={96} className="h-auto shrink-0" />
           <div className="min-w-0">
             <h1 className="text-[15px] font-semibold text-[#1A1A1A] leading-tight">
               {t.report.title}
@@ -558,7 +559,22 @@ export const ReportView: React.FC<ReportViewProps> = ({
                       t.context.centeredClearanceLabel,
                       `${f(tc.centeredSideClearanceCm, 1)} cm`,
                     ]);
-                    rows.push([t.context.hypothesisLabel, t.context.hypothesisText]);
+                    if (inputs.sprayerEquipment === 'mountedTractor') {
+                      const d = tcr.dianteiro;
+                      rows.push([t.context.frontTireSpecLabel, inputs.frontTireSpec.trim() || '-']);
+                      rows.push([
+                        t.context.frontAxle,
+                        d
+                          ? `${t.context.trackWidthLabel} ${f(d.trackWidthM, 2)} m · ${t.context.tireSpecLabel} ${f(d.tireWidthM, 2)} m · ${t.context.minClearanceLabel} ${f(d.actualMinClearanceCm, 1)} cm${
+                              d.hasCrushingRisk ? ` (${t.context.crushingRiskBadge}: ${f(d.overlapCm, 1)} cm)` : ''
+                            }`
+                          : t.context.frontMissing.replace('{campos}', juntaNomes(tcr.faltamDianteiro.map((k) => rotuloCampo(k, lang)), lang)),
+                      ]);
+                    }
+                    rows.push([
+                      t.context.hypothesisLabel,
+                      `${t.context.hypothesisText} ${inputs.sprayerEquipment === 'mountedTractor' ? t.context.hypothesisTractor : t.context.hypothesisSelf}`,
+                    ]);
                   } else {
                     const nomes = juntaNomes(tcr.faltam.map((k) => rotuloCampo(k, lang)), lang);
                     rows.push([
@@ -880,7 +896,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
 
         {/* Rodapé que se repete em cada página impressa */}
         <div className="print-rodape hidden">
-          PulverizaCalc v{APP_VERSION} · schema {SCHEMA_VERSION} · {lang === 'pt' ? 'conferência' : 'check'} {hash ? hash.slice(0, 16) : '-'}
+          {EMPRESA} · PulverizaCalc v{APP_VERSION} · schema {SCHEMA_VERSION} · {lang === 'pt' ? 'conferência' : 'check'} {hash ? hash.slice(0, 16) : '-'}
         </div>
       </div>
     </div>

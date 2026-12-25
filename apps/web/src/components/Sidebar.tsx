@@ -15,6 +15,7 @@ import {
   SprayCan,
   X,
 } from 'lucide-react';
+import { EMPRESA, LOGO_BENOGUST, SITE } from '../data/marca';
 import { TRANSLATIONS } from '../i18n/translations';
 import { Language, ScreenId } from '../types/calculator';
 
@@ -150,13 +151,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       {/* Bottom concise subtitle */}
-      <div className="mt-auto p-3 border-t border-[#E2E2E8] bg-[#FAFAFC]">
-        <div className="text-[11px] font-semibold text-[#1A1A1A]">
-          {t.appName}
-        </div>
-        <div className="text-[11px] text-[#6E6E7A] mt-0.5 leading-snug">
-          {t.appSubtitle}
-        </div>
+      <div className="mt-auto p-3 border-t border-[#E2E2E8] bg-[#FFFFFF] text-center">
+        <a href={SITE} target="_blank" rel="noopener noreferrer">
+          <img src={LOGO_BENOGUST} alt={EMPRESA} width={120} className="mx-auto h-auto" />
+        </a>
+        <div className="text-[11px] text-[#6E6E7A] mt-1.5 leading-snug">{t.appSubtitle}</div>
       </div>
     </>
   );

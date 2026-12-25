@@ -1,4 +1,5 @@
 import React from 'react';
+import { EMPRESA } from '../data/marca';
 import { TRANSLATIONS } from '../i18n/translations';
 import {
   DocumentState,
@@ -78,12 +79,7 @@ export const StatusBar: React.FC<StatusBarProps> = ({
           {allTestsOk ? t.status.testsOk : t.status.testsFail}
         </button>
         <span className="text-[#D4D4DC] hidden sm:inline">|</span>
-        <span className="hidden sm:inline">
-          {t.status.languageLabel}:{' '}
-          <strong className="font-semibold text-[#1A1A1A]">
-            {lang === 'pt' ? 'PT-BR' : 'EN'}
-          </strong>
-        </span>
+        <span className="hidden sm:inline">{EMPRESA}</span>
         <span className="text-[#D4D4DC]">|</span>
         <span>
           {t.status.stateLabel}:{' '}

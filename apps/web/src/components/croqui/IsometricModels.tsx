@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { computeNozzlePositions } from './EquipmentModels';
-import { computeCropRowPositions, hashUnit } from './SvgPrimitives';
+import { computeCropRowPositions, type EixoPx, hashUnit, linhasSobPneus, percurso } from './SvgPrimitives';
 
 const ISO_GREENS = ['#2E7D32', '#388E3C', '#43A047', '#4CAF50', '#558B2F'] as const;
 
@@ -281,27 +281,16 @@ const IsoWheel: React.FC<{
   const innerRim = ringPts(xIn, radius);
   const hubRim = ringPts(xOut + 0.5, rimRadius);
   const centerHub = ringPts(xOut + 0.9, Math.max(2.6, rimRadius * 0.35));
-  const ventPts = [0, 60, 120, 180, 240, 300].map((deg) => {
-    const a = (deg * Math.PI) / 180;
-    return p(xOut + 0.7, wyCenter + Math.cos(a) * (rimRadius * 0.75), radius + Math.sin(a) * (rimRadius * 0.75));
-  });
-  const boltPts = [0, 60, 120, 180, 240, 300].map((deg) => {
-    const a = ((deg + 30) * Math.PI) / 180;
-    return p(xOut + 1.0, wyCenter + Math.cos(a) * (rimRadius * 0.46), radius + Math.sin(a) * (rimRadius * 0.46));
-  });
-
   // Tread bridge polygon connecting top/front silhouette of inner & outer rings
   const bridge: Array<[number, number]> = [
     ...innerRim.slice(1, 11),
     ...outerRim.slice(1, 11).reverse(),
   ];
 
-  // Chevron tread bars across tread bridge
-  const treadBars = [2, 4, 6, 8].map((idx) => {
-    const pIn = innerRim[idx];
-    const pOut = outerRim[idx];
-    return [pIn, pOut];
-  });
+  // Arco da banda de rodagem visível, no sentido em que ela anda quando a máquina avança (180 graus)
+  const arcoBanda = `M${innerRim.slice(1, 11).reverse().map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join('L')}`;
+  // Plano lateral da roda (y para a frente, z para cima) levado para a tela: mesma projeção de isoProject
+  const cubo = p(xOut + 0.7, wyCenter, radius);
 
   // Curved fender hugging upper arc of tire
   const fenderArc = (xPos: number, rOffset: number) => {
@@ -317,27 +306,35 @@ const IsoWheel: React.FC<{
     <g>
       <polygon points={pts(innerRim)} fill="#09090B" stroke="#09090B" strokeWidth={0.7} />
       <polygon points={pts(bridge)} fill="#18181B" stroke="#09090B" strokeWidth={0.85} />
-      {treadBars.map(([a, b], i) => (
-        <line
-          key={`tb-${i}`}
-          x1={a[0]}
-          y1={a[1]}
-          x2={b[0]}
-          y2={b[1]}
-          stroke="#52525B"
-          strokeWidth={1.15}
+      {/* Garras da banda: correm sobre o arco visível do pneu, do alto para a frente */}
+      {[0, 1, 2, 3, 4, 5].map((k) => (
+        <path
+          key={`tb-${k}`}
+          className="garra-iso"
+          d={`M0,0L${(width * 0.86).toFixed(2)},${(width * 0.24).toFixed(2)}`}
+          stroke="#71717A"
+          strokeWidth={1.2}
           strokeLinecap="round"
+          style={{ ...percurso(Math.PI * radius), '--k': k / 6, offsetPath: `path('${arcoBanda}')`, offsetDistance: `${(k / 6) * 100}%` } as React.CSSProperties}
         />
       ))}
       <polygon points={pts(outerRim)} fill="#27272A" stroke="#09090B" strokeWidth={1} />
       <polygon points={pts(hubRim)} fill="url(#pcGradMetal)" stroke="#27272A" strokeWidth={0.85} />
-      {ventPts.map((vp, i) => (
-        <circle key={`iv-${i}`} cx={vp[0]} cy={vp[1]} r={Math.max(0.8, rimRadius * 0.08)} fill="#3F3F46" />
-      ))}
       <polygon points={pts(centerHub)} fill="#52525B" stroke="#18181B" strokeWidth={0.7} />
-      {boltPts.map((bp, i) => (
-        <circle key={`ib-${i}`} cx={bp[0]} cy={bp[1]} r={0.75} fill="#18181B" />
-      ))}
+      <g transform={`matrix(-0.72, 0.38, 0, -1, ${cubo[0].toFixed(2)}, ${cubo[1].toFixed(2)})`}>
+        <g className="roda roda-iso" style={percurso(2 * Math.PI * radius)}>
+          {Array.from({ length: 12 }, (_, i) => (
+            <path key={`lg-${i}`} d={`M${radius * 0.8},0H${radius * 0.98}`} transform={`rotate(${i * 30})`} stroke="#71717A" strokeWidth={1.3} />
+          ))}
+          {[0, 60, 120, 180, 240, 300].map((g) => (
+            <g key={g} transform={`rotate(${g})`}>
+              <circle cx={rimRadius * 0.75} cy={0} r={Math.max(1, rimRadius * 0.13)} fill="#3F3F46" />
+              <circle cx={rimRadius * 0.4} cy={rimRadius * 0.23} r={0.75} fill="#18181B" />
+            </g>
+          ))}
+          <path d={`M${rimRadius * 0.36},0H${rimRadius * 0.95}`} stroke="#27272A" strokeWidth={1} />
+        </g>
+      </g>
       {fenderGreen &&
         (fenderWide ? (
           <polygon
@@ -378,85 +375,49 @@ const IsoCropField: React.FC<{
   halfTrackPx: number;
   tireWidthPx?: number;
   hasCrushingRisk?: boolean;
-}> = ({ cx, cy, rowStepPx, plantHeightPx, halfTrackPx, tireWidthPx, hasCrushingRisk }) => {
+  frontAxle?: EixoPx | null;
+  /** Em movimento: deita as plantas depois do pneu que pega a linha. */
+  anima?: boolean;
+  /** Posição (para a frente) do primeiro pneu de cada eixo que passa na linha. */
+  yTras?: number;
+  yFrente?: number;
+}> = ({ cx, cy, rowStepPx, plantHeightPx, halfTrackPx, tireWidthPx, hasCrushingRisk, frontAxle, anima = false, yTras = 28, yFrente = 27 }) => {
+  const id = useId();
   const p = (x: number, y: number, z: number) => isoProject(cx, cy, x, y, z);
-  const groundQuad = [p(-165, -75, 0), p(165, -75, 0), p(165, 75, 0), p(-165, 75, 0)];
+  // Terreno mais comprido atrás da máquina, para o rastro aparecer
+  const TRAS = -118;
+  const FRENTE = 75;
+  const groundQuad = [p(-165, TRAS, 0), p(165, TRAS, 0), p(165, FRENTE, 0), p(-165, FRENTE, 0)];
   const rowXs = computeCropRowPositions(-138, 138, rowStepPx, 0, halfTrackPx);
-  const yStations = [-54, -27, 0, 27, 54];
+  // Estações de plantio em laço: 3 plantas diferentes a cada 27 px, com folga à frente para o cenário correr
+  const PASSO = 27;
+  const REPETE = 3;
+  const yStations = Array.from({ length: anima ? 7 + REPETE : 7 }, (_, i) => -108 + i * PASSO);
+  const volta = p(0, -REPETE * PASSO, 0);
+  const estiloCampo = { ...percurso(REPETE * PASSO), '--dx': `${(volta[0] - cx).toFixed(2)}px`, '--dy': `${(volta[1] - cy).toFixed(2)}px` } as React.CSSProperties;
   const baseH = Math.max(9, plantHeightPx);
   const maxSpan = Math.max(5.0, Math.min(10.5, rowStepPx * 0.35));
   const halfTw = tireWidthPx != null ? Math.max(2.0, tireWidthPx / 2) : 0;
 
-  const overlappedIsoRows = new Set<number>();
-  if (hasCrushingRisk && tireWidthPx != null) {
-    rowXs.forEach((rx) => {
-      if (Math.abs(rx - halfTrackPx) <= halfTw + 0.6 || Math.abs(rx + halfTrackPx) <= halfTw + 0.6) {
-        overlappedIsoRows.add(rx);
-      }
-    });
-    if (overlappedIsoRows.size === 0 && rowXs.length > 0) {
-      let bestL = rowXs[0];
-      let bestR = rowXs[0];
-      rowXs.forEach((rx) => {
-        if (Math.abs(rx + halfTrackPx) < Math.abs(bestL + halfTrackPx)) bestL = rx;
-        if (Math.abs(rx - halfTrackPx) < Math.abs(bestR - halfTrackPx)) bestR = rx;
-      });
-      overlappedIsoRows.add(bestL);
-      overlappedIsoRows.add(bestR);
-    }
+  const eixos: EixoPx[] = [
+    ...(tireWidthPx != null ? [{ half: halfTrackPx, width: halfTw * 2, risk: Boolean(hasCrushingRisk) }] : []),
+    ...(frontAxle ? [frontAxle] : []),
+  ];
+  const overlappedIsoRows = linhasSobPneus(rowXs, 0, eixos);
+  const tomba = new Map<number, number>();
+  if (anima) {
+    for (const rx of linhasSobPneus(rowXs, 0, eixos.slice(0, 1)).keys()) tomba.set(rx, yTras);
+    if (frontAxle) for (const rx of linhasSobPneus(rowXs, 0, [frontAxle]).keys()) tomba.set(rx, yFrente);
   }
 
-  return (
-    <g>
-      {/* Bare earthy brown agricultural soil ground plane */}
-      <polygon points={pts(groundQuad)} fill="#EAE3D4" fillOpacity={0.78} stroke="#CFC4AE" strokeWidth={0.85} />
-
-      {/* Wheel travel compacted soil lanes (pegada dos pneus na entrelinha) */}
-      {tireWidthPx != null && (
-        <>
-          {[-halfTrackPx, halfTrackPx].map((wx, wIdx) => {
-            const lane = [
-              p(wx - halfTw, -75, 0),
-              p(wx + halfTw, -75, 0),
-              p(wx + halfTw, 75, 0),
-              p(wx - halfTw, 75, 0),
-            ];
-            return (
-              <polygon
-                key={`iso-wheel-lane-${wIdx}`}
-                points={pts(lane)}
-                fill={hasCrushingRisk ? '#DC2626' : '#D1C3AB'}
-                fillOpacity={hasCrushingRisk ? 0.28 : 0.7}
-                stroke={hasCrushingRisk ? '#DC2626' : '#B8A78F'}
-                strokeWidth={hasCrushingRisk ? 0.9 : 0.6}
-              />
-            );
-          })}
-        </>
-      )}
-
-      {/* Planting furrow lines & individual 3D multi-leaf botanical plants */}
-      {rowXs.map((rx, rIdx) => {
-        const lineStart = p(rx, -70, 0);
-        const lineEnd = p(rx, 70, 0);
-        const isOverlapped = overlappedIsoRows.has(rx);
-        return (
-          <g key={`iso-row-${rIdx}`}>
-            <line
-              x1={lineStart[0]}
-              y1={lineStart[1]}
-              x2={lineEnd[0]}
-              y2={lineEnd[1]}
-              stroke={isOverlapped ? '#DC2626' : '#C4B69F'}
-              strokeWidth={isOverlapped ? 1.6 : 0.75}
-              strokeOpacity={isOverlapped ? 0.85 : 1}
-            />
-            {yStations.map((ryRaw, pIdx) => {
-              const seed = rIdx * 37 + pIdx * 19 + 3;
-              const ry = ryRaw + (rIdx % 2 === 0 ? -1.5 : 1.5) + (hashUnit(seed, 1) - 0.5) * 4;
-              const h = Math.max(8, baseH * (0.88 + hashUnit(seed, 2) * 0.24));
+  const plantasDaLinha = (rx: number, rIdx: number, isOverlapped: boolean, deitada: boolean, avanco: number) =>
+    yStations.map((ryRaw, pIdx) => {
+              const seed = rIdx * 37 + (pIdx % REPETE) * 19 + 3;
+              const ry = ryRaw + avanco + (rIdx % 2 === 0 ? -1.5 : 1.5) + (hashUnit(seed, 1) - 0.5) * 4;
+              const hEmPe = Math.max(8, baseH * (0.88 + hashUnit(seed, 2) * 0.24));
+              const h = deitada ? 2.2 : hEmPe;
               const leanX = (hashUnit(seed, 3) - 0.5) * 2.6;
-              const leanY = (hashUnit(seed, 4) - 0.5) * 2.6;
+              const leanY = deitada ? hEmPe * 0.8 : (hashUnit(seed, 4) - 0.5) * 2.6;
               const base = p(rx, ry, 0);
               const tip = p(rx + leanX, ry + leanY, h);
               const baseRot = hashUnit(seed, 5) * Math.PI * 2;
@@ -465,7 +426,7 @@ const IsoCropField: React.FC<{
               const leaves = Array.from({ length: leafCount }, (_, i) => {
                 const t = 0.22 + (i / (leafCount + 0.15)) * 0.7;
                 const az = baseRot + i * 2.39996 + (hashUnit(seed, 10 + i) - 0.5) * 0.35;
-                const leafLen = maxSpan * (1.04 - t * 0.25) * (0.78 + hashUnit(seed, 20 + i) * 0.34);
+                const leafLen = (deitada ? 1.05 : 1) * maxSpan * (1.04 - t * 0.25) * (0.78 + hashUnit(seed, 20 + i) * 0.34);
                 const leafWid = leafLen * 0.56;
                 const sx = rx + leanX * t;
                 const sy = ry + leanY * t;
@@ -481,20 +442,20 @@ const IsoCropField: React.FC<{
                 const pC1 = p(sx + dx * 0.45 + px, sy + dy * 0.45 + py, sz + lift * 0.85);
                 const pC2 = p(sx + dx * 0.45 - px, sy + dy * 0.45 - py, sz + lift * 0.85);
                 const pMid = p(sx + dx * 0.84, sy + dy * 0.84, sz + lift * 0.88);
-                const fill = ISO_GREENS[Math.floor(hashUnit(seed, 40 + i) * ISO_GREENS.length)];
+                const fill = deitada ? (i % 2 === 0 ? '#7E8F3C' : '#5F7434') : ISO_GREENS[Math.floor(hashUnit(seed, 40 + i) * ISO_GREENS.length)];
                 return { pBase, pTip, pC1, pC2, pMid, fill };
               });
 
               return (
-                <g key={`iso-pl-${rIdx}-${pIdx}`}>
+                <g key={`iso-pl-${rIdx}-${pIdx}`} className={!anima || deitada ? undefined : pIdx < REPETE ? `sai-${pIdx}` : pIdx >= 7 ? `entra-${pIdx - 7}` : undefined}>
                   <ellipse
                     cx={base[0]}
                     cy={base[1]}
                     rx={maxSpan * 0.62}
                     ry={maxSpan * 0.32}
-                    fill={isOverlapped ? '#EF4444' : '#D6CBB8'}
+                    fill={isOverlapped && !anima ? '#EF4444' : '#D6CBB8'}
                     fillOpacity={isOverlapped ? 0.38 : 0.62}
-                    stroke={isOverlapped ? '#DC2626' : 'none'}
+                    stroke={isOverlapped && !anima ? '#DC2626' : 'none'}
                     strokeWidth={isOverlapped ? 0.8 : 0}
                   />
                   <polygon
@@ -521,6 +482,68 @@ const IsoCropField: React.FC<{
                       />
                     </g>
                   ))}
+                </g>
+              );
+    });
+
+  return (
+    <g>
+      {/* Bare earthy brown agricultural soil ground plane */}
+      <polygon points={pts(groundQuad)} fill="#EAE3D4" fillOpacity={0.78} stroke="#CFC4AE" strokeWidth={0.85} />
+
+      {/* Wheel travel compacted soil lanes (pegada dos pneus na entrelinha) */}
+      {eixos.map((e, eIdx) =>
+        [-e.half, e.half].map((wx) => (
+          <polygon
+            key={`iso-wheel-lane-${eIdx}-${wx}`}
+            points={pts([
+              p(wx - e.width / 2, TRAS, 0),
+              p(wx + e.width / 2, TRAS, 0),
+              p(wx + e.width / 2, 75, 0),
+              p(wx - e.width / 2, 75, 0),
+            ])}
+            fill={e.risk ? '#DC2626' : '#D1C3AB'}
+            fillOpacity={e.risk ? (anima ? 0.14 : 0.28) : 0.7}
+            stroke={e.risk ? '#DC2626' : '#B8A78F'}
+            strokeWidth={e.risk ? 0.9 : 0.6}
+          />
+        ))
+      )}
+
+      {/* Planting furrow lines & individual 3D multi-leaf botanical plants */}
+      {rowXs.map((rx, rIdx) => {
+        const lineStart = p(rx, TRAS + 3, 0);
+        const lineEnd = p(rx, FRENTE - 3, 0);
+        // a planta é vertical na tela: cortar por x da base tira a que saiu do terreno sem decepar folha
+        const xFrente = lineEnd[0];
+        const xTras = lineStart[0];
+        const isOverlapped = overlappedIsoRows.has(rx);
+        // as duas linhas entre a câmera e o rastro ficam translúcidas para o amassamento aparecer
+        const tampaRastro = !tomba.has(rx) && [rowXs[rIdx - 1], rowXs[rIdx - 2]].some((v) => v !== undefined && tomba.has(v));
+        return (
+          <g key={`iso-row-${rIdx}`} opacity={tampaRastro ? 0.28 : 1}>
+            <line
+              x1={lineStart[0]}
+              y1={lineStart[1]}
+              x2={lineEnd[0]}
+              y2={lineEnd[1]}
+              stroke={isOverlapped ? '#DC2626' : '#C4B69F'}
+              strokeWidth={isOverlapped ? 1.6 : 0.75}
+              strokeOpacity={isOverlapped ? 0.85 : 1}
+            />
+            {(tomba.has(rx) ? [false, true] : [false]).map((deitada) => {
+              // na tela, a frente da máquina fica à esquerda: em pé antes do pneu, deitada depois dele
+              const xPneu = tomba.has(rx) ? p(rx, tomba.get(rx)!, 0)[0] : xTras;
+              const [x1, x2] = deitada ? [xPneu, xTras] : [xFrente, xPneu];
+              return (
+                <g key={String(deitada)} clipPath={`url(#${id}${rIdx}${deitada})`}>
+                  <clipPath id={`${id}${rIdx}${deitada}`}>
+                    <rect x={x1 - (deitada ? 0 : 3)} y={-100} width={Math.max(0, x2 - x1 + 3)} height={600} />
+                  </clipPath>
+                  <g className="cenario-iso" style={estiloCampo}>
+                    {plantasDaLinha(rx, rIdx, isOverlapped, deitada, 0)}
+                    {deitada && plantasDaLinha(rx, rIdx, isOverlapped, true, PASSO / 2)}
+                  </g>
                 </g>
               );
             })}
@@ -649,6 +672,7 @@ export const SelfPropelledIsometric: React.FC<{
   fanHalfWidth: number;
   tireWidthPx?: number;
   hasCrushingRisk?: boolean;
+  anima?: boolean;
 }> = ({
   cx,
   cyGround,
@@ -661,6 +685,7 @@ export const SelfPropelledIsometric: React.FC<{
   fanHalfWidth,
   tireWidthPx,
   hasCrushingRisk,
+  anima = false,
 }) => {
   const p = (x: number, y: number, z: number) => isoProject(cx, cyGround, x, y, z);
   const ht = halfTrackPx;
@@ -690,6 +715,9 @@ export const SelfPropelledIsometric: React.FC<{
         halfTrackPx={ht}
         tireWidthPx={tireWidthPx}
         hasCrushingRisk={hasCrushingRisk}
+        anima={anima}
+        yTras={28}
+        yFrente={28}
       />
       {/* Soft contact shadow beneath sprayer footprint */}
       <ellipse cx={p(0, 0, 0)[0]} cy={p(0, 0, 0)[1] + 2} rx={ht + 18} ry={16} fill="url(#pcSoftShadow)" />
@@ -953,6 +981,8 @@ export const MountedTractorIsometric: React.FC<{
   fanHalfWidth: number;
   tireWidthPx?: number;
   hasCrushingRisk?: boolean;
+  anima?: boolean;
+  frontAxle?: EixoPx | null;
 }> = ({
   cx,
   cyGround,
@@ -965,12 +995,14 @@ export const MountedTractorIsometric: React.FC<{
   fanHalfWidth,
   tireWidthPx,
   hasCrushingRisk,
+  anima = false,
+  frontAxle,
 }) => {
   const p = (x: number, y: number, z: number) => isoProject(cx, cyGround, x, y, z);
   const ht = halfTrackPx;
   const isoRearW = Math.max(4.5, Math.min(33, tireWidthPx ?? 12));
-  const isoFrontW = Math.max(3.5, Math.min(20, Math.round(isoRearW * 0.65)));
-  const frontHt = Math.max(14, ht * 0.85);
+  const isoFrontW = frontAxle?.width ?? Math.max(3.5, Math.min(20, Math.round(isoRearW * 0.65)));
+  const frontHt = frontAxle?.half ?? Math.max(14, ht * 0.85);
 
   return (
     <g>
@@ -982,13 +1014,17 @@ export const MountedTractorIsometric: React.FC<{
         halfTrackPx={ht}
         tireWidthPx={tireWidthPx}
         hasCrushingRisk={hasCrushingRisk}
+        frontAxle={frontAxle}
+        anima={anima}
+        yTras={-15}
+        yFrente={27}
       />
       {/* Soft contact shadow beneath tractor & implement */}
       <ellipse cx={p(0, -4, 0)[0]} cy={p(0, -4, 0)[1] + 2} rx={ht + 22} ry={17} fill="url(#pcSoftShadow)" />
 
       {/* Left tractor wheels (far side) with curved rear fender */}
       <IsoWheel cx={cx} cy={cyGround} wxCenter={-ht} wyCenter={-15} radius={18.5} width={isoRearW} rimRadius={11} fenderGreen fenderWide highlightOverlap={Boolean(hasCrushingRisk)} />
-      <IsoWheel cx={cx} cy={cyGround} wxCenter={-frontHt} wyCenter={27} radius={11.5} width={isoFrontW} rimRadius={6.5} />
+      <IsoWheel cx={cx} cy={cyGround} wxCenter={-frontHt} wyCenter={27} radius={11.5} width={isoFrontW} rimRadius={6.5} highlightOverlap={Boolean(frontAxle?.risk)} />
 
       {/* Rear Boom on implement lift mast */}
       <IsoBoomAssembly
@@ -1229,7 +1265,7 @@ export const MountedTractorIsometric: React.FC<{
 
       {/* Right foreground wide tractor drive wheel with wide curved green fender + small steered front wheel */}
       <IsoWheel cx={cx} cy={cyGround} wxCenter={ht} wyCenter={-15} radius={18.5} width={isoRearW} rimRadius={11} fenderGreen fenderWide highlightOverlap={Boolean(hasCrushingRisk)} />
-      <IsoWheel cx={cx} cy={cyGround} wxCenter={frontHt} wyCenter={27} radius={11.5} width={isoFrontW} rimRadius={6.5} />
+      <IsoWheel cx={cx} cy={cyGround} wxCenter={frontHt} wyCenter={27} radius={11.5} width={isoFrontW} rimRadius={6.5} highlightOverlap={Boolean(frontAxle?.risk)} />
     </g>
   );
 };
