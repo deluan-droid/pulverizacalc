@@ -54,6 +54,10 @@ describe('desenho em movimento na velocidade real', () => {
     const clima = { tC: null, tuC: null, ur: null, ventoKmh: null, altitudeM: null, pressaoKpa: null, deltaT: null };
     expect(svg(tela, { calda, ciclo, clima }, false)).not.toMatch(/NaN|undefined|Infinity|null/);
   });
+  it('pausar congela sem voltar ao desenho parado', () => {
+    const pausado = renderToStaticMarkup(React.createElement(CroquiSvg, { screen: 'calibration', lang: 'pt', dimensions: { speedNum: 8 }, emMovimento: true, pausado: true }));
+    expect(pausado).toContain('em-movimento pausado');
+  });
   it('parado sem velocidade ou com o botão desligado', () => {
     expect(svg('calibration', { speedNum: null })).not.toContain('em-movimento');
     expect(svg('calibration', { speedNum: 8 }, false)).not.toContain('em-movimento');

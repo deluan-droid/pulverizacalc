@@ -58,7 +58,6 @@ export const TRANSLATIONS: Record<
     common: {
       inputsHeader: string;
       resultsHeader: string;
-      calculateBtn: string;
       exampleBtn: string;
       howCalculatedTitle: string;
       formulaLabel: string;
@@ -487,6 +486,8 @@ export const TRANSLATIONS: Record<
         technical: string;
         expand: string;
         motionStart: string;
+        motionPause: string;
+        motionResume: string;
         motionStop: string;
         motionNeedsSpeed: string;
         motionNote: string;
@@ -571,7 +572,6 @@ export const TRANSLATIONS: Record<
     common: {
       inputsHeader: 'Entradas',
       resultsHeader: 'Resultados',
-      calculateBtn: 'Calcular',
       exampleBtn: 'Exemplo',
       howCalculatedTitle: 'Como foi calculado',
       formulaLabel: 'Fórmula',
@@ -1347,6 +1347,8 @@ export const TRANSLATIONS: Record<
         technical: 'Desenho técnico',
         expand: 'Ampliar croqui',
         motionStart: 'Simular movimento',
+        motionPause: 'Pausar',
+        motionResume: 'Continuar',
         motionStop: 'Parar',
         motionNeedsSpeed: 'Preencha a velocidade e a largura da barra',
         motionNote: 'Simulação visual na velocidade informada. Mude a velocidade e veja.',
@@ -1431,7 +1433,6 @@ export const TRANSLATIONS: Record<
     common: {
       inputsHeader: 'Inputs',
       resultsHeader: 'Results',
-      calculateBtn: 'Calculate',
       exampleBtn: 'Example',
       howCalculatedTitle: 'How it was calculated',
       formulaLabel: 'Formula',
@@ -2205,6 +2206,8 @@ export const TRANSLATIONS: Record<
         technical: 'Technical drawing',
         expand: 'Expand diagram',
         motionStart: 'Simulate motion',
+        motionPause: 'Pause',
+        motionResume: 'Resume',
         motionStop: 'Stop',
         motionNeedsSpeed: 'Fill in the speed and the boom width',
         motionNote: 'Visual simulation at the entered speed. Change the speed and watch.',

@@ -12,7 +12,7 @@ Data: 24/12/2026. Branch `aistudio/telas-pulverizacalc`, PR #2 (sem merge).
 |---|---|
 | Tipos (`npm run typecheck`) | Sem erro |
 | Testes do motor | 168 de 168 |
-| Testes do app | 453 de 453 |
+| Testes do app | 454 de 454 |
 | Autotestes dentro do programa | 25 de 25 |
 | Build do site e do HTML único | Sem erro |
 | `npm audit` | 0 vulnerabilidades conhecidas |
@@ -23,7 +23,7 @@ Data: 24/12/2026. Branch `aistudio/telas-pulverizacalc`, PR #2 (sem merge).
 
 A passagem a 1280 px e a imagem do Edge foram feitas antes da correção da seção 3. Depois da revisão da seção 3.1, foram repetidos os testes, os builds e a passagem pelas 11 telas em janela larga e a 360 px, no servidor local. O Edge não foi reaberto.
 
-HTML final: 2338030 bytes, SHA-256 `525ee232d35cde38d6e1f1e5a9753795c279d5f74b6026e39545d7f117bf599a`. Substitui o hash do relatório da Fase 6.
+HTML final: 2339510 bytes, SHA-256 `943eb9887cb652730f26f40483ca4c586b0c713821217a7d9c1437ce4f2387f6`. Substitui o hash do relatório da Fase 6.
 
 ## 3. Problema achado e corrigido nesta fase
 

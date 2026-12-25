@@ -109,6 +109,8 @@ interface CroquiSvgProps {
   className?: string;
   /** Liga a animação: rodas girando e cenário passando, na velocidade informada. */
   emMovimento?: boolean;
+  /** Congela a animação onde está. */
+  pausado?: boolean;
   /** Só na Simulação: quantas vezes mais rápido que o real (1 = tempo real). */
   ritmo?: number;
 }
@@ -126,6 +128,7 @@ export const CroquiSvg: React.FC<CroquiSvgProps> = ({
   dimensions = {},
   className,
   emMovimento = false,
+  pausado = false,
   ritmo = 1,
 }) => {
   const t = (pt: string, en: string) => (lang === 'pt' ? pt : en);
@@ -337,7 +340,7 @@ export const CroquiSvg: React.FC<CroquiSvgProps> = ({
       className={`${
         className ??
         'w-full h-auto block select-none bg-[#FAFAFC] border border-[#E2E2E8] rounded-[2px]'
-      } ${anima ? 'em-movimento' : ''}`}
+      } ${anima ? 'em-movimento' : ''} ${anima && pausado ? 'pausado' : ''}`}
       style={{ '--v': pxPorSegundo > 0 ? pxPorSegundo : 60, '--travessia': `${travessiaS}s` } as React.CSSProperties}
       role="img"
       aria-label={t(

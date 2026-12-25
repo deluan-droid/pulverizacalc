@@ -789,7 +789,6 @@ export default function App() {
               onChangeSample={handleChangeSample}
               onAddSample={handleAddSample}
               onRemoveSample={handleRemoveSample}
-              onCalculateClick={() => setInputs((prev) => ({ ...prev }))}
               onExampleClick={handleScreenExample}
               onOpenFonte={handleOpenFonte}
             />

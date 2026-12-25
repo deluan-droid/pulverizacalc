@@ -1,8 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   BookOpen,
-  Calculator,
   ChevronDown,
   ChevronRight,
   Info,
@@ -13,6 +12,7 @@ import {
   ShieldAlert,
   Trash2,
   X,
+  Pause,
   Play,
   Square,
 } from 'lucide-react';
@@ -133,7 +133,6 @@ export interface ScreenWorkspaceProps {
   ) => void;
   onAddSample: () => void;
   onRemoveSample: (id: string) => void;
-  onCalculateClick: () => void;
   onExampleClick: () => void;
   onOpenFonte: (fonteId: string) => void;
 }
@@ -219,7 +218,6 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
   onChangeSample,
   onAddSample,
   onRemoveSample,
-  onCalculateClick,
   onExampleClick,
   onOpenFonte,
 }) => {
@@ -233,19 +231,29 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
   const [croquiIllustration, setCroquiIllustration] = useState<boolean>(false);
   const [croquiExpanded, setCroquiExpanded] = useState<boolean>(false);
   const [movimento, setMovimento] = useState(false);
+  const [pausado, setPausado] = useState(false);
   const [ritmo, setRitmo] = useState(1);
+  const painelCroqui = useRef<HTMLElement>(null);
+  const croquiAmpliado = useRef<HTMLDivElement>(null);
   const [divisao, setDivisao] = useState<Divisao>(lerDivisao);
   const larguraPadrao = screen === 'dropletUniformity' ? 50 : 42;
   useEffect(() => {
     setCroquiIllustration(false);
     setCroquiExpanded(false);
     setMovimento(false);
+    setPausado(false);
     if (screen === 'droneSprayer' && calView === 'rear') {
       setCalView('front');
     }
   }, [screen]);
   useEffect(() => {
     if (!croquiExpanded) return;
+    // O desenho ampliado continua do ponto em que o do painel está; depois os dois andam juntos.
+    const doPainel = painelCroqui.current?.querySelector('svg.em-movimento')?.getAnimations({ subtree: true }) ?? [];
+    const doAmpliado = croquiAmpliado.current?.querySelector('svg.em-movimento')?.getAnimations({ subtree: true }) ?? [];
+    doAmpliado.forEach((a, i) => {
+      if (doPainel[i]) a.currentTime = doPainel[i].currentTime;
+    });
     const handleKeyDown = (ev: KeyboardEvent) => {
       if (ev.key === 'Escape') {
         setCroquiExpanded(false);
@@ -1564,6 +1572,72 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
     (((screen === 'operationSim' ? croquiDimensions.boomWidthNum : 1) ?? 0) > 0 &&
     ((screen === 'droneSprayer' ? croquiDimensions.droneSpeedNum : croquiDimensions.speedNum) ?? 0) > 0);
   const emMovimento = movimento && temMovimento && vistaComMovimento && velocidadeOk;
+  // Os mesmos controles servem o painel e o desenho ampliado.
+  const classeBotaoMovimento =
+    'h-6 px-2 text-[10px] font-semibold bg-[#EDF5ED] hover:bg-[#DDEEDD] text-[#2F7D32] border border-[#B8D8B9] rounded-[2px] inline-flex items-center gap-1 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
+  const rodando = emMovimento && !pausado;
+  const botoesMovimento = temMovimento ? (
+    <div className="flex items-center gap-1">
+      <button
+        type="button"
+        disabled={!velocidadeOk}
+        title={velocidadeOk ? undefined : t.extras.croquiViews.motionNeedsSpeed}
+        onClick={() => {
+          setPausado(rodando);
+          setMovimento(true);
+          if (!vistaComMovimento) {
+            setCroquiIllustration(false);
+            setCalView('side');
+          }
+        }}
+        className={classeBotaoMovimento}
+      >
+        {rodando ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
+        <span>
+          {rodando
+            ? t.extras.croquiViews.motionPause
+            : emMovimento
+              ? t.extras.croquiViews.motionResume
+              : t.extras.croquiViews.motionStart}
+        </span>
+      </button>
+      {emMovimento && (
+        <button type="button" onClick={() => setMovimento(false)} className={classeBotaoMovimento}>
+          <Square className="w-3 h-3" />
+          <span>{t.extras.croquiViews.motionStop}</span>
+        </button>
+      )}
+    </div>
+  ) : null;
+  const opcoesMovimento = (
+    <>
+      {emMovimento && screen === 'operationSim' && (
+        <div className="flex flex-wrap items-center gap-1 text-[10px] text-[#555562]" role="group" aria-label={t.extras.croquiViews.motionPace}>
+          <span className="mr-1">{t.extras.croquiViews.motionPace}:</span>
+          {[1, 10, 30].map((r) => (
+            <button
+              key={r}
+              type="button"
+              aria-pressed={ritmo === r}
+              onClick={() => setRitmo(r)}
+              className={`h-6 px-2 font-semibold rounded-[2px] border cursor-pointer ${
+                ritmo === r ? 'bg-[#2E7D32] text-[#FFFFFF] border-[#2E7D32]' : 'bg-[#F6F6F8] text-[#1A1A1A] border-[#D4D4DC] hover:bg-[#ECECF2]'
+              }`}
+            >
+              {r === 1 ? t.extras.croquiViews.motionReal : `${r}x`}
+            </button>
+          ))}
+        </div>
+      )}
+      {emMovimento && !soIlustra && screen !== 'operationSim' && (
+        <p className="text-[10px] text-[#555562]">
+          {screen === 'speedCapacity'
+            ? t.extras.croquiViews.motionNoteCourse
+            : t.extras.croquiViews.motionNote}
+        </p>
+      )}
+    </>
+  );
   const mostraFolga = screen === 'calibration' || screen === 'nozzles';
   const tireClearanceAnalysis =
     mostraFolga && results.tireClearance.ok ? results.tireClearance.resultado : null;
@@ -1614,7 +1688,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
             className={`flex flex-col gap-3 min-w-0 ${divisao.oculto === 'esq' ? 'lg:hidden' : ''}`}
           >
             {showCroqui && (
-              <section className="bg-[#FFFFFF] border border-[#E2E2E8] rounded-[3px] p-2.5 sm:p-3">
+              <section ref={painelCroqui} className="bg-[#FFFFFF] border border-[#E2E2E8] rounded-[3px] p-2.5 sm:p-3">
                 <div className="flex flex-col gap-1.5 mb-2">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <div className="text-[11px] font-semibold text-[#555562]">
@@ -1749,55 +1823,11 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                 </div>
 
                 <div className="flex justify-between gap-2 mb-1.5">
-                  {temMovimento ? (
-                    <button
-                      type="button"
-                      aria-pressed={emMovimento}
-                      disabled={!velocidadeOk}
-                      title={velocidadeOk ? undefined : t.extras.croquiViews.motionNeedsSpeed}
-                      onClick={() => {
-                        setMovimento(!emMovimento);
-                        if (!emMovimento && !vistaComMovimento) {
-                          setCroquiIllustration(false);
-                          setCalView('side');
-                        }
-                      }}
-                      className="h-6 px-2 text-[10px] font-semibold bg-[#EDF5ED] hover:bg-[#DDEEDD] text-[#2F7D32] border border-[#B8D8B9] rounded-[2px] inline-flex items-center gap-1 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                      {emMovimento ? <Square className="w-3 h-3" /> : <Play className="w-3 h-3" />}
-                      <span>{emMovimento ? t.extras.croquiViews.motionStop : t.extras.croquiViews.motionStart}</span>
-                    </button>
-                  ) : (
-                    <span />
-                  )}
+                  {botoesMovimento ?? <span />}
                   <ComoLer id="croqui" lang={lang} />
                 </div>
 
-                {emMovimento && screen === 'operationSim' && (
-                  <div className="mb-1.5 flex flex-wrap items-center gap-1 text-[10px] text-[#555562]" role="group" aria-label={t.extras.croquiViews.motionPace}>
-                    <span className="mr-1">{t.extras.croquiViews.motionPace}:</span>
-                    {[1, 10, 30].map((r) => (
-                      <button
-                        key={r}
-                        type="button"
-                        aria-pressed={ritmo === r}
-                        onClick={() => setRitmo(r)}
-                        className={`h-6 px-2 font-semibold rounded-[2px] border cursor-pointer ${
-                          ritmo === r ? 'bg-[#2E7D32] text-[#FFFFFF] border-[#2E7D32]' : 'bg-[#F6F6F8] text-[#1A1A1A] border-[#D4D4DC] hover:bg-[#ECECF2]'
-                        }`}
-                      >
-                        {r === 1 ? t.extras.croquiViews.motionReal : `${r}x`}
-                      </button>
-                    ))}
-                  </div>
-                )}
-                {emMovimento && !soIlustra && screen !== 'operationSim' && (
-                  <p className="mb-1.5 text-[10px] text-[#555562]">
-                    {screen === 'speedCapacity'
-                      ? t.extras.croquiViews.motionNoteCourse
-                      : t.extras.croquiViews.motionNote}
-                  </p>
-                )}
+                {emMovimento && !soIlustra && <div className="mb-1.5">{opcoesMovimento}</div>}
                 {croquiIllustration &&
                 (screen === 'calibration' || screen === 'droneSprayer') ? (
                   <div className="bg-[#FFFFFF] border border-[#E2E2E8] rounded-[2px] p-2.5">
@@ -1826,6 +1856,7 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
                     calView={calView}
                     dimensions={croquiDimensions}
                     emMovimento={emMovimento}
+                    pausado={pausado}
                     ritmo={ritmo}
                   />
                 )}
@@ -2749,14 +2780,6 @@ value={inputs.uniformityTargetCoverage}
               >
                 <button
                   type="button"
-                  onClick={onCalculateClick}
-                  className="h-8 px-4 bg-[#2F7D32] hover:bg-[#256428] text-[#FFFFFF] text-xs font-semibold rounded-[3px] flex items-center gap-1.5 cursor-pointer"
-                >
-                  <Calculator className="w-3.5 h-3.5" />
-                  <span>{t.common.calculateBtn}</span>
-                </button>
-                <button
-                  type="button"
                   onClick={onExampleClick}
                   className="h-8 px-3.5 bg-[#FFFFFF] hover:bg-[#F6F6F8] text-[#1A1A1A] border border-[#D4D4DC] text-xs font-medium rounded-[3px] flex items-center gap-1.5 cursor-pointer"
                 >
@@ -3557,7 +3580,14 @@ value={inputs.sprayerModel}
               </div>
             </div>
 
-            <div className="p-3 sm:p-4 overflow-y-auto bg-[#F6F6F8] flex-1 flex flex-col items-center justify-center">
+            {botoesMovimento && (
+              <div className="px-3.5 py-2 bg-[#FFFFFF] border-b border-[#E2E2E8] flex flex-wrap items-center gap-x-3 gap-y-1.5 shrink-0">
+                {botoesMovimento}
+                {opcoesMovimento}
+              </div>
+            )}
+
+            <div ref={croquiAmpliado} className="p-3 sm:p-4 overflow-y-auto bg-[#F6F6F8] flex-1 flex flex-col items-center justify-center">
               {croquiIllustration &&
               (screen === 'calibration' || screen === 'droneSprayer') ? (
                 <div className="w-full bg-[#FFFFFF] border border-[#E2E2E8] rounded-[2px] p-3">
@@ -3587,6 +3617,7 @@ value={inputs.sprayerModel}
                     calView={calView}
                     dimensions={croquiDimensions}
                     emMovimento={emMovimento}
+                    pausado={pausado}
                     ritmo={ritmo}
                     className="w-full h-auto max-h-[68vh] block select-none bg-[#FAFAFC] border border-[#E2E2E8] rounded-[2px]"
                   />

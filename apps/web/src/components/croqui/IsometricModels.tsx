@@ -447,7 +447,7 @@ const IsoCropField: React.FC<{
               });
 
               return (
-                <g key={`iso-pl-${rIdx}-${pIdx}`}>
+                <g key={`iso-pl-${rIdx}-${pIdx}`} className={!anima || deitada ? undefined : pIdx < REPETE ? `sai-${pIdx}` : pIdx >= 7 ? `entra-${pIdx - 7}` : undefined}>
                   <ellipse
                     cx={base[0]}
                     cy={base[1]}

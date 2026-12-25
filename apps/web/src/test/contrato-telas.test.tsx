@@ -196,7 +196,7 @@ describe('contrato por tela: mudar o limiar muda o selo ou o aviso', () => {
         onChangeIsoNozzle: noop, onSelectCatalogNozzle: noop, onAddCustomNozzle: noop, onImportCustomNozzles: noop,
         onRemoveCustomNozzle: noop, onChangeProductUnit: noop, onChangeCaldaProdutos: noop, onChangeCollectedVolumes: noop,
         onChangeDronePreset: noop, onChangeDroneChecklist: noop, onChangeDroneMapa298: noop, onChangeSample: noop,
-        onAddSample: noop, onRemoveSample: noop, onCalculateClick: noop, onExampleClick: noop, onOpenFonte: noop,
+        onAddSample: noop, onRemoveSample: noop, onExampleClick: noop, onOpenFonte: noop,
       } as React.ComponentProps<typeof ScreenWorkspace>)
     );
   }
