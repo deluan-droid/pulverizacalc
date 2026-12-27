@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { idiomaDoRegistro } from './relatorio/planilha';
 import { lengthCm_to_m, lengthM_to_cm, tireNominalWidth_m } from 'pulverizacalc-core';
 import { HelpModals, ModalType } from './components/HelpModals';
 import { ReportView } from './components/ReportView';
@@ -596,7 +597,7 @@ export default function App() {
   const handleRestoreHistory = (rec: RegistroHistorico) => {
     const restored = mergeInputsWithDefaults(
       rec.inputs as unknown as Record<string, unknown>,
-      lang,
+      idiomaDoRegistro(rec.inputs, lang),
       lang
     );
     setInputs(restored);

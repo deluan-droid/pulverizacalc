@@ -16,6 +16,8 @@ import {
   Play,
   Square,
 } from 'lucide-react';
+import { PassosCalculo } from './PassosCalculo';
+import { passosDaTela } from '../relatorio/passos';
 import { BicoCatalogo, ClasseGotaCode } from '../data/bicos';
 import { ALVOS_APLICACAO, TIPOS_PRODUTO, TipoProdutoAplicacao } from '../data/culturas';
 import { TRANSLATIONS } from '../i18n/translations';
@@ -465,199 +467,8 @@ export const ScreenWorkspace: React.FC<ScreenWorkspaceProps> = ({
     return warns;
   };
 
-  const getCalculationSteps = (): {
-    formula: string;
-    substitution: string;
-  }[] => {
-    switch (screen) {
-      case 'calibration': {
-        const res = results.calibration;
-        return [
-          {
-            formula: 'V = (q × 600) / (v × e)',
-            substitution: res.valid
-              ? `V = (${fmtRaw('nozzleFlow', 2)} × 600) / (${fmtRaw('speed', 2)} × ${fmtRaw('nozzleSpacing', 2)}) = ${f(res.actualVolume, 1)} L/ha`
-              : '-',
-          },
-          {
-            formula:
-              lang === 'pt'
-                ? 'Desvio (%) = ((V − V_alvo) / V_alvo) × 100'
-                : 'Deviation (%) = ((V − V_target) / V_target) × 100',
-            substitution: res.valid
-              ? `((${f(res.actualVolume, 1)} − ${fmtRaw('targetVolume', 1)}) / ${fmtRaw('targetVolume', 1)}) × 100 = ${f(res.deviationPct, 1, { signed: true })}%`
-              : '-',
-          },
-          {
-            formula:
-              lang === 'pt'
-                ? 'q_req = (V_alvo × v × e) / 600'
-                : 'q_req = (V_target × v × e) / 600',
-            substitution: res.valid
-              ? `q_req = (${fmtRaw('targetVolume', 1)} × ${fmtRaw('speed', 2)} × ${fmtRaw('nozzleSpacing', 2)}) / 600 = ${f(res.requiredNozzleFlow, 2)} L/min`
-              : '-',
-          },
-        ];
-      }
-      case 'speedCapacity': {
-        const res = results.speedCapacity;
-        const effVal = parseStrictNumber(inputs.fieldEfficiency, lang);
-        const effDec = effVal.ok ? percent_to_fraction(effVal.value) : null;
-        return [
-          {
-            formula:
-              lang === 'pt'
-                ? 'v (m/s) = d / t_médio   |   v (km/h) = (d / t_médio) × 3,6'
-                : 'v (m/s) = d / t_avg   |   v (km/h) = (d / t_avg) × 3.6',
-            substitution: res.valid
-              ? `v = ${fmtRaw('distance', 1)} / ${f(res.avgTimeSec, 2)} = ${f(res.speedMs, 2)} m/s → ${f(res.speedKmh, 2)} km/h`
-              : '-',
-          },
-          {
-            formula:
-              lang === 'pt'
-                ? 'Ce = (v × L × Ef) / 10   [Ef = Ef% / 100]'
-                : 'Ce = (v × W × Ef) / 10   [Ef = Ef% / 100]',
-            substitution: res.valid
-              ? `Ce = (${f(res.speedKmh, 2)} × ${fmtRaw('boomWidth', 1)} × ${f(effDec, 2)}) / 10 = ${f(res.effectiveCapacity, 2)} ha/h`
-              : '-',
-          },
-          {
-            formula:
-              lang === 'pt'
-                ? 'Tempo/ha = 60 / Ce   |   Área 8 h = Ce × 8'
-                : 'Time/ha = 60 / Ce   |   8 h Area = Ce × 8',
-            substitution: res.valid
-              ? `60 / ${f(res.effectiveCapacity, 2)} = ${f(res.timePerHaMin, 2)} min/ha   |   ${f(res.effectiveCapacity, 2)} × 8 = ${f(res.areaIn8h, 1)} ha`
-              : '-',
-          },
-        ];
-      }
-      case 'nozzles': {
-        const res = results.nozzles;
-        return [
-          {
-            formula:
-              lang === 'pt'
-                ? 'q_req = (V_alvo × v × e) / 600   |   n = L / e   |   Q_barra = q_req × n'
-                : 'q_req = (V_target × v × e) / 600   |   n = W / e   |   Q_boom = q_req × n',
-            substitution: res.valid
-              ? `q_req = ${f(res.requiredFlowPerNozzle, 2)} L/min   |   n = ${f(res.nozzleCount, 0)}   |   Q = ${f(res.totalBoomFlow, 1)} L/min`
-              : '-',
-          },
-          {
-            formula:
-              lang === 'pt'
-                ? 'q_nom_corr = q_nom × √(P_trab / P_ref)   |   P_nec = P_trab × (q_req / q_nom_corr)²'
-                : 'q_nom_corr = q_nom × √(P_work / P_ref)   |   P_req = P_work × (q_req / q_nom_corr)²',
-            substitution: res.valid
-              ? `q_nom_corr = ${f(res.correctedNominalFlow, 2)} L/min   |   P_nec = ${f(res.requiredPressure, 2)} bar`
-              : '-',
-          },
-          {
-            formula:
-              lang === 'pt'
-                ? 'Desgaste (%) = ((q_medida − q_nom_corr) / q_nom_corr) × 100'
-                : 'Wear (%) = ((q_measured − q_nom_corr) / q_nom_corr) × 100',
-            substitution: res.valid
-              ? `((${fmtRaw('measuredNozzleFlow', 2)} − ${f(res.correctedNominalFlow, 2)}) / ${f(res.correctedNominalFlow, 2)}) × 100 = ${f(res.wearPct, 1, { signed: true })}%`
-              : '-',
-          },
-        ];
-      }
-      case 'dilutionTank': {
-        const res = results.dilutionTank;
-        return [
-          {
-            formula:
-              lang === 'pt'
-                ? 'V_útil = Cap × (Util% / 100)   |   Calda = V_calda × Área   |   Cargas = Calda / V_útil'
-                : 'V_usable = Cap × (Util% / 100)   |   Mix = Vol × Area   |   Loads = Mix / V_usable',
-            substitution: res.valid
-              ? `V_útil = ${f(res.usableTankVolume, 0)} L   |   Calda = ${f(res.totalSprayMix, 1, { trimTrailingZeros: true })} L   |   Cargas = ${f(res.exactLoads, 2)}`
-              : '-',
-          },
-          {
-            formula:
-              lang === 'pt'
-                ? 'Água = Calda − Σ(Líquidos); Sólidos (kg/ha, g/ha) não deslocam volume de água'
-                : 'Water = Mix − Σ(Liquids); Solids (kg/ha, g/ha) do not displace water volume',
-            substitution: res.valid
-              ? `${f(res.totalWater, 1, { trimTrailingZeros: true })} L (${lang === 'pt' ? 'cheio:' : 'full:'} ${f(res.waterPerFullTank, 2)} L)`
-              : '-',
-          },
-        ];
-      }
-      case 'weatherDeltaT': {
-        const res = results.weatherDeltaT;
-        return [
-          {
-            formula:
-              lang === 'pt'
-                ? 'Tw pela psicrometria (FAO-56) com P(h) pela altitude; ΔT = T - Tw'
-                : 'Tw by psychrometry (FAO-56) with altitude-based P(h); ΔT = T - Tw',
-            substitution: res.valid
-              ? `P = ${f(res.pressureKpa, 2)} kPa   |   Tw = ${f(res.wetBulbTemp, 2)} °C   |   ΔT = ${f(res.deltaT, 2)} °C`
-              : '-',
-          },
-        ];
-      }
-      case 'operationSim': {
-        const res = results.operationSim;
-        const hm = res.heatmap;
-        return [
-          {
-            formula:
-              lang === 'pt'
-                ? 'Calda = V_calda × Área   |   Reabast. = ⌈Calda / Cap.⌉ − 1   |   T_total = Área/Ce + (Reabast.×t/60)'
-                : 'Mix = Vol × Area   |   Refills = ⌈Mix / Cap⌉ − 1   |   T_total = Area/Ce + (Refills×t/60)',
-            substitution: res.valid
-              ? `${f(res.totalSprayMix, 0)} L   |   ${f(res.refillStops, 0)} paradas   |   ${f(res.totalTimeHours, 2)} h`
-              : '-',
-          },
-          {
-            formula:
-              lang === 'pt'
-                ? 'w = 2·h·tan(θ/2)   |   Passo = L_pass × (1 − Sobrep./100) ± erro_guiagem   |   Grade ≤ 0,05 m   |   Média interior = 100%   [F-TJINFO / F-ISO16122]'
-                : 'w = 2·h·tan(θ/2)   |   Step = W_pass × (1 − Overlap/100) ± guidance_err   |   Grid ≤ 0.05 m   |   Interior mean = 100%   [F-TJINFO / F-ISO16122]',
-            substitution:
-              res.valid && hm && hm.valid
-                ? `Passo grade = ${f(hm.dxStepM, 3)} m   |   Média = ${f(hm.meanPct, 1)}%   |   CV interior = ${f(hm.cvPct, 1)}%   |   CV talhão = ${f(hm.totalCvPct, 1)}%`
-                : '-',
-          },
-        ];
-      }
-      case 'droneSprayer': {
-        const res = results.droneSprayer;
-        return [
-          {
-            formula:
-              lang === 'pt'
-                ? 'Q_tot = (V × v × L_faixa) / 600   |   Ct = (v × L_faixa) / 10   |   v_max = (600 × Q_max)/(V × L)'
-                : 'Q_tot = (V × v × W) / 600   |   Ct = (v × W) / 10   |   v_max = (600 × Q_max)/(V × W)',
-            substitution: res.valid
-              ? `Q = ${f(res.totalRequiredFlow, 2)} L/min   |   Ct = ${f(res.theoreticalCapacity, 2)} ha/h   |   v_max = ${f(res.maxSpeedKmh, 1)} km/h`
-              : '-',
-          },
-        ];
-      }
-      case 'dropletUniformity': {
-        const res = results.dropletUniformity;
-        const unitD = t.results.dropletUniformity.densityUnit;
-        return [
-          {
-            formula: 'Densidade_i = Contagem_i / Área_i   |   CV(%) = (s_{n-1} / Média) × 100',
-            substitution: res.valid
-              ? `${lang === 'pt' ? 'Média' : 'Mean'} = ${f(res.densityMean, 1)} ${unitD}   |   CV = ${res.densityCvPct !== null ? `${f(res.densityCvPct, 1)}%` : 'n < 3'}`
-              : '-',
-          },
-        ];
-      }
-    }
-  };
-
   const warnings = getWarnings();
-  const calcSteps = getCalculationSteps();
+  const passos = passosDaTela(screen, { lang, inputs, results, limiares });
 
   const renderResultsContent = () => {
     switch (screen) {
@@ -3400,25 +3211,7 @@ value={inputs.sprayerModel}
 
               {howCalculatedOpen && (
                 <div className="px-4 pb-3.5 pt-1 border-t border-[#E2E2E8] space-y-2.5">
-                  {calcSteps.map((step, i) => (
-                    <div
-                      key={i}
-                      className="p-2.5 bg-[#F6F6F8] border border-[#E2E2E8] rounded-[2px] space-y-1"
-                    >
-                      <div className="text-[11px] font-semibold text-[#555562]">
-                        {t.common.formulaLabel}
-                      </div>
-                      <div className="text-xs font-mono text-[#1A1A1A] break-words">
-                        {step.formula}
-                      </div>
-                      <div className="text-[11px] font-semibold text-[#555562] pt-1">
-                        {t.common.substitutionLabel}
-                      </div>
-                      <div className="text-xs font-mono text-[#2F7D32] tabular-nums break-words">
-                        {step.substitution}
-                      </div>
-                    </div>
-                  ))}
+                  <PassosCalculo passos={passos} lang={lang} />
                   <div className="text-[11px] text-[#555562]">
                     <span className="font-semibold">
                       {t.common.referenceLabel}:{' '}

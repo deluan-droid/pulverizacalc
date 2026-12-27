@@ -70,7 +70,7 @@ export function formatNumber(
   value: number | null | undefined,
   lang: Language,
   decimals = 2,
-  options?: { signed?: boolean; trimTrailingZeros?: boolean }
+  options?: { signed?: boolean; trimTrailingZeros?: boolean; semMilhar?: boolean }
 ): string {
   if (value === null || value === undefined || !Number.isFinite(value)) {
     return '-';
@@ -83,6 +83,7 @@ export function formatNumber(
   const formatted = new Intl.NumberFormat(locale, {
     minimumFractionDigits: minFrac,
     maximumFractionDigits: decimals,
+    useGrouping: !options?.semMilhar,
   }).format(safeValue);
 
   if (options?.signed && value > 1e-9) {

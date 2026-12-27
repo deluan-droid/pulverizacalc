@@ -60,8 +60,6 @@ export const TRANSLATIONS: Record<
       resultsHeader: string;
       exampleBtn: string;
       howCalculatedTitle: string;
-      formulaLabel: string;
-      substitutionLabel: string;
       referenceLabel: string;
       observationsTitle: string;
       attentionTitle: string;
@@ -574,8 +572,6 @@ export const TRANSLATIONS: Record<
       resultsHeader: 'Resultados',
       exampleBtn: 'Exemplo',
       howCalculatedTitle: 'Como foi calculado',
-      formulaLabel: 'Fórmula',
-      substitutionLabel: 'Substituição com valores atuais',
       referenceLabel: 'Fonte / Referência',
       observationsTitle: 'Observações',
       attentionTitle: 'Atenção',
@@ -1435,8 +1431,6 @@ export const TRANSLATIONS: Record<
       resultsHeader: 'Results',
       exampleBtn: 'Example',
       howCalculatedTitle: 'How it was calculated',
-      formulaLabel: 'Formula',
-      substitutionLabel: 'Substitution with current values',
       referenceLabel: 'Source / Reference',
       observationsTitle: 'Observations',
       attentionTitle: 'Attention',

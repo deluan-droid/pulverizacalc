@@ -64,10 +64,16 @@ export function atmosphericPressure_kPa(altitude_m: number): number {
   return 101.325 * ((293 - 0.0065 * altitude_m) / 293) ** 5.26;
 }
 
+/** Constante psicrométrica [kPa/°C] pela altitude. */
+export const psychrometricConstant_kPa_C = (altitude_m: number): number => 0.000665 * atmosphericPressure_kPa(altitude_m);
+
+/** Pressão de vapor atual do ar [kPa]. */
+export const actualVaporPressure_kPa = (temp_C: number, rh_pct: number): number => (rh_pct / 100) * saturationVaporPressure_kPa(temp_C);
+
 /** Bulbo úmido [°C] psicrométrico com altitude. Sem validação: o chamador valida a entrada. */
 export function wetBulbPsychrometric_C(temp_C: number, rh_pct: number, altitude_m: number): number {
-  const gamma = 0.000665 * atmosphericPressure_kPa(altitude_m);
-  const ea = (rh_pct / 100) * saturationVaporPressure_kPa(temp_C);
+  const gamma = psychrometricConstant_kPa_C(altitude_m);
+  const ea = actualVaporPressure_kPa(temp_C, rh_pct);
   let lo = -60;
   let hi = temp_C;
   for (let k = 0; k < 200; k++) {

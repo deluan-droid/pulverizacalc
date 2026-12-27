@@ -43,7 +43,10 @@ import { hashDoEstado, type EstadoApp, type RegistroOperacao } from '../persiste
 import { extrasDaTela, TELAS_RELATORIO, type ExtrasTela } from '../relatorio/extras';
 import type { TelaCalculo } from '../regras/interpretacao';
 import { ReportHeaderEmblem } from './croqui/SvgPrimitives';
+import { linhasPlanilha, textoCsv } from '../relatorio/planilha';
+import { passosDaTela } from '../relatorio/passos';
 import { ComoLer } from './ComoLer';
+import { PassosCalculo } from './PassosCalculo';
 import { OperationHeatmap } from './OperationHeatmap';
 
 interface ReportViewProps {
@@ -152,92 +155,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
   });
 
   const handleExportCsv = () => {
-    const csvCell = (val: string | number | null | undefined): string => {
-      const s = val === null || val === undefined ? '' : String(val);
-      return `"${s.replace(/"/g, '""')}"`;
-    };
-
-    const rows: string[][] = [
-      [
-        'DataHora',
-        'Cultura',
-        'Talhao',
-        'Estadio',
-        'Operador',
-        'RT',
-        'TaxaReal_Lha',
-        'DesvioCalibracao_pct',
-        'Velocidade_kmh',
-        'Ce_hah',
-        'DesgasteBico_pct',
-        'Papel_DensidadeMedia',
-        'Papel_CV_pct',
-        'CaldaTotal_L',
-        'AguaTotal_L',
-        'DeltaT_C',
-        'Drone_Qtotal_Lmin',
-        'Drone_Ct_hah',
-      ],
-      [
-        now.toISOString(),
-        cropDisplay,
-        inputs.fieldPlotId || '',
-        inputs.estadio || '',
-        inputs.operador || '',
-        inputs.responsavelTecnico || '',
-        results.calibration.valid ? f(results.calibration.actualVolume, 1) : '',
-        results.calibration.valid ? f(results.calibration.deviationPct, 1) : '',
-        results.speedCapacity.valid ? f(results.speedCapacity.speedKmh, 2) : '',
-        results.speedCapacity.valid
-          ? f(results.speedCapacity.effectiveCapacity, 2)
-          : '',
-        results.nozzles.valid ? f(results.nozzles.wearPct, 1) : '',
-        results.dropletUniformity.valid
-          ? f(results.dropletUniformity.densityMean, 1)
-          : '',
-        results.dropletUniformity.valid &&
-        results.dropletUniformity.densityCvPct !== null
-          ? f(results.dropletUniformity.densityCvPct, 1)
-          : '',
-        results.dilutionTank.valid
-          ? f(results.dilutionTank.totalSprayMix, 1)
-          : '',
-        results.dilutionTank.valid ? f(results.dilutionTank.totalWater, 1) : '',
-        results.weatherDeltaT.valid ? f(results.weatherDeltaT.deltaT, 2) : '',
-        results.droneSprayer.valid
-          ? f(results.droneSprayer.totalRequiredFlow, 2)
-          : '',
-        results.droneSprayer.valid
-          ? f(results.droneSprayer.theoreticalCapacity, 2)
-          : '',
-      ],
-    ];
-
-    for (const rec of historico) {
-      rows.push([
-        rec.dataHora,
-        rec.cultura,
-        rec.talhao,
-        rec.inputs.estadio || '',
-        rec.inputs.operador || '',
-        rec.inputs.responsavelTecnico || '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-      ]);
-    }
-
-    const csvText =
-      '\uFEFF' + rows.map((r) => r.map(csvCell).join(';')).join('\n');
+    const csvText = textoCsv(linhasPlanilha({ lang, inputs, results, cultura: cropDisplay, historico, agora: now, limiares }));
     const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -278,21 +196,21 @@ export const ReportView: React.FC<ReportViewProps> = ({
       lines.push(
         '',
         t.report.sectionNozzles,
-        `  ${nozzleSummary} -> q_corr: ${f(results.nozzles.correctedNominalFlow, 2)} L/min | P_nec: ${f(results.nozzles.requiredPressure, 2)} bar | Wear: ${f(results.nozzles.wearPct, 1, { signed: true })}%`
+        `  ${nozzleSummary} -> q_corr: ${f(results.nozzles.correctedNominalFlow, 2)} L/min | P_nec: ${f(results.nozzles.requiredPressure, 2)} bar | ${lang === 'pt' ? 'Desgaste' : 'Wear'}: ${f(results.nozzles.wearPct, 1, { signed: true })}%`
       );
     }
     if (results.dropletUniformity.valid) {
       lines.push(
         '',
         t.report.sectionUniformity,
-        `  -> Densidade média: ${f(results.dropletUniformity.densityMean, 1)} gotas/cm² | CV: ${results.dropletUniformity.densityCvPct !== null ? `${f(results.dropletUniformity.densityCvPct, 1)}%` : 'n<3'} | Cob: ${f(results.dropletUniformity.coverageMean, 1)}%`
+        `  -> ${lang === 'pt' ? 'Densidade média' : 'Mean density'}: ${f(results.dropletUniformity.densityMean, 1)} ${lang === 'pt' ? 'gotas/cm²' : 'drops/cm²'} | CV: ${results.dropletUniformity.densityCvPct !== null ? `${f(results.dropletUniformity.densityCvPct, 1)}%` : 'n<3'} | ${lang === 'pt' ? 'Cobertura' : 'Coverage'}: ${f(results.dropletUniformity.coverageMean, 1)}%`
       );
     }
     if (results.dilutionTank.valid) {
       lines.push(
         '',
         t.report.sectionDilution,
-        `  -> Calda: ${f(results.dilutionTank.totalSprayMix, 1)} L | Produto: ${f(results.dilutionTank.totalProduct, 2)} ${prodUnit} | Água: ${f(results.dilutionTank.totalWater, 1)} L`
+        `  -> ${lang === 'pt' ? 'Calda' : 'Mix'}: ${f(results.dilutionTank.totalSprayMix, 1)} L | ${lang === 'pt' ? 'Produto' : 'Product'}: ${f(results.dilutionTank.totalProduct, 2)} ${prodUnit} | ${lang === 'pt' ? 'Água' : 'Water'}: ${f(results.dilutionTank.totalWater, 1)} L`
       );
     }
     if (results.weatherDeltaT.valid) {
@@ -301,6 +219,14 @@ export const ReportView: React.FC<ReportViewProps> = ({
         t.report.sectionWeather,
         `  -> P: ${f(results.weatherDeltaT.pressureKpa, 2)} kPa | Tw: ${f(results.weatherDeltaT.wetBulbTemp, 2)} °C | ΔT: ${f(results.weatherDeltaT.deltaT, 2)} °C`,
         `  -> ${t.extras.weatherDecisionNotice}`
+      );
+    }
+    if (results.operationSim.valid) {
+      const sim = results.operationSim;
+      lines.push(
+        '',
+        t.report.sectionSimulation,
+        `  -> ${lang === 'pt' ? 'Cargas' : 'Loads'}: ${f(sim.totalLoads, 0)} | ${lang === 'pt' ? 'Tempo total' : 'Total time'}: ${formatHoursMinutes(sim.totalTimeHours, lang)}`
       );
     }
     if (results.droneSprayer.valid) {
@@ -410,7 +336,7 @@ export const ReportView: React.FC<ReportViewProps> = ({
             className="h-8 px-2.5 bg-[#FFFFFF] hover:bg-[#F6F6F8] text-[#1A1A1A] border border-[#D4D4DC] text-xs font-medium rounded-[3px] flex items-center gap-1 cursor-pointer"
           >
             <FileSpreadsheet className="w-3.5 h-3.5 text-[#555562]" />
-            <span>CSV (;)</span>
+            <span>{lang === 'pt' ? 'Planilha (CSV)' : 'Spreadsheet (CSV)'}</span>
           </button>
 
           <button
@@ -889,15 +815,29 @@ export const ReportView: React.FC<ReportViewProps> = ({
 
         <RegistrosOperacaoReport lang={lang} registros={estado.registrosOperacao} favoritos={estado.favoritos.length} />
 
+        <section className="max-w-5xl mx-auto print-apendice bg-[#FFFFFF] border border-[#E2E2E8] rounded-[3px] p-3.5">
+          <h2 className="text-xs font-bold text-[#1A1A1A] pb-2 border-b border-[#E2E2E8]">
+            {lang === 'pt' ? 'Apêndice: como foi calculado' : 'Appendix: how it was calculated'}
+          </h2>
+          {TELAS_RELATORIO.map((tela) => (
+            <div key={tela} className="passos-relatorio mt-3">
+              <h3 className="mb-1.5 text-xs font-bold text-[#1A1A1A]">{t.sidebar.items[tela]}</h3>
+              {extras[tela].bloqueio && <p className="mb-1 text-[11px] text-[#555562]">{extras[tela].bloqueio}</p>}
+              <PassosCalculo passos={passosDaTela(tela, { lang, inputs, results, limiares })} lang={lang} />
+            </div>
+          ))}
+        </section>
+
         {/* Aviso legal: aparece na tela e no PDF. */}
         <div className="max-w-5xl mx-auto print-card px-3.5 py-2 border border-[#E2E2E8] rounded-[2px] text-[11px] text-[#555562]">
           {t.knowledge.footerDisclaimer}
         </div>
 
-        {/* Rodapé que se repete em cada página impressa */}
-        <div className="print-rodape hidden">
-          {EMPRESA} · PulverizaCalc v{APP_VERSION} · schema {SCHEMA_VERSION} · {lang === 'pt' ? 'conferência' : 'check'} {hash ? hash.slice(0, 16) : '-'}
-        </div>
+        {/* Rodapé de cada página impressa: fica na margem da folha, nunca por cima do texto */}
+        <style className="print-rodape">{`@media print { @page {
+          @bottom-left { content: "${EMPRESA} · PulverizaCalc v${APP_VERSION} · schema ${SCHEMA_VERSION} · ${lang === 'pt' ? 'conferência' : 'check'} ${hash ? hash.slice(0, 16) : '-'}"; font-size: 8pt; color: #333333; }
+          @bottom-right { content: "${lang === 'pt' ? 'Pág.' : 'Page'} " counter(page) " / " counter(pages); font-size: 8pt; color: #333333; }
+        } }`}</style>
       </div>
     </div>
   );
@@ -976,7 +916,7 @@ const ReportSection: React.FC<{
   nota,
   grafico,
 }) => (
-  <section className={`print-card ${extras ? 'print-tela' : ''} bg-[#FFFFFF] border border-[#E2E2E8] rounded-[3px] p-3.5 flex flex-col`}>
+  <section className="print-card bg-[#FFFFFF] border border-[#E2E2E8] rounded-[3px] p-3.5 flex flex-col">
     <div className="flex items-center justify-between gap-2 pb-2 mb-2.5 border-b border-[#E2E2E8]">
       <h2 className="text-xs font-bold text-[#1A1A1A]">{title}</h2>
       {statusBadge}
@@ -1095,7 +1035,7 @@ const RegistrosOperacaoReport: React.FC<{ lang: Language; registros: RegistroOpe
   const mostra = registros.slice(0, 20);
   const val = (v: number | null | undefined) => (v === null || v === undefined ? (pt ? 'não informado' : 'not entered') : formatNumber(v, lang, 2, { trimTrailingZeros: true }));
   return (
-    <section className="max-w-5xl mx-auto print-card print-tela bg-[#FFFFFF] border border-[#E2E2E8] rounded-[3px] p-3.5 text-[11px]">
+    <section className="max-w-5xl mx-auto print-card bg-[#FFFFFF] border border-[#E2E2E8] rounded-[3px] p-3.5 text-[11px]">
       <h2 className="text-xs font-bold text-[#1A1A1A] pb-2 mb-2 border-b border-[#E2E2E8]">
         {pt ? '9. Registros de operação (salvos neste aparelho)' : '9. Operation records (saved on this device)'}
       </h2>
