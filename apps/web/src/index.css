@@ -65,15 +65,10 @@
 }
 
 @media print {
-  /* A4, margens; número de página no rodapé (margin box, Chrome 131+ e Firefox) */
+  /* A4 e margens; o rodapé (empresa, versão, página) vem do ReportView nas margens da folha */
   @page {
     size: A4 portrait;
     margin: 14mm 12mm 18mm 12mm;
-    @bottom-right {
-      content: "Pág. " counter(page) " / " counter(pages);
-      font-size: 8pt;
-      color: #333333;
-    }
   }
 
   html,
@@ -131,13 +126,44 @@
     max-width: none !important;
   }
 
-  /* uma tela por página */
-  .print-tela {
-    break-before: page;
+  /* as telas correm uma atrás da outra; cada quadro passa inteiro para a folha seguinte se não couber */
+  .print-body .grid.md\:grid-cols-2 {
+    display: block !important;
   }
 
-  .print-tela:first-of-type {
-    break-before: auto;
+  .print-body .grid.md\:grid-cols-2 > * + * {
+    margin-top: 4mm;
+  }
+
+  .print-body section.print-card {
+    display: block !important;
+    break-inside: auto;
+  }
+
+  .print-body section.print-card > * {
+    break-inside: avoid;
+  }
+
+  .print-body section.print-card > :first-child {
+    break-after: avoid;
+  }
+
+  .print-apendice {
+    border: 0 !important;
+    padding: 0 !important;
+  }
+
+  .print-apendice h3 {
+    break-after: avoid;
+  }
+
+  .passo-calculo {
+    break-inside: avoid;
+  }
+
+  .print-body .passo-conta,
+  .print-body .passo-conta * {
+    color: #1F6324 !important;
   }
 
   /* gráficos SVG: mantêm as cores próprias e não se partem entre páginas */
@@ -150,15 +176,6 @@
 
   .print-body .max-w-5xl {
     max-width: none !important;
-  }
-
-  .print-rodape {
-    display: block !important;
-    position: fixed;
-    left: 0;
-    bottom: -13mm;
-    font-size: 8pt;
-    color: #333333;
   }
 }
 
@@ -282,5 +299,35 @@
   input[type="radio"] {
     width: 20px;
     height: 20px;
+  }
+}
+
+/* "Como foi calculado": equações em MathML do próprio navegador, sem biblioteca */
+.equacao {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25rem 0;
+}
+.equacao math {
+  font-family: 'Cambria Math', 'STIX Two Math', 'Latin Modern Math', math, serif;
+  font-size: 0.9375rem;
+}
+/* no relatório: texto à esquerda, contas à direita */
+.passos-relatorio .passo-calculo {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  grid-template-rows: auto auto auto 1fr;
+  column-gap: 0.75rem;
+}
+.passos-relatorio .passo-calculo > * {
+  grid-column: 1;
+}
+.passos-relatorio .passo-calculo > .passo-formula {
+  grid-column: 2;
+  grid-row: 1 / span 4;
+}
+@media screen and (max-width: 640px) {
+  .passos-relatorio .passo-calculo {
+    display: block;
   }
 }

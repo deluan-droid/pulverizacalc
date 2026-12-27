@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { idiomaDoRegistro } from './relatorio/planilha';
 import { lengthCm_to_m, lengthM_to_cm, tireNominalWidth_m } from 'pulverizacalc-core';
 import { HelpModals, ModalType } from './components/HelpModals';
 import { ReportView } from './components/ReportView';
@@ -596,7 +597,7 @@ export default function App() {
   const handleRestoreHistory = (rec: RegistroHistorico) => {
     const restored = mergeInputsWithDefaults(
       rec.inputs as unknown as Record<string, unknown>,
-      lang,
+      idiomaDoRegistro(rec.inputs, lang),
       lang
     );
     setInputs(restored);
@@ -695,6 +696,11 @@ export default function App() {
         highContrast ? 'high-contrast' : ''
       }`}
     >
+      {import.meta.env.MODE === 'teste' && (
+        <p role="note" className="shrink-0 px-3 py-1 text-center text-[11px] font-semibold bg-[#FEF8E7] text-[#5C3D00] border-b border-[#E6B84C]">
+          {lang === 'pt' ? 'Versão de teste, em validação. Confira os resultados antes de usar no campo.' : 'Test version, under validation. Check the results before field use.'}
+        </p>
+      )}
       <TopMenuBar
         lang={lang}
         showCroqui={showCroqui}

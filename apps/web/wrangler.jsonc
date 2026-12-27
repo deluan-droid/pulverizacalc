@@ -1,0 +1,9 @@
+{
+  // Hospedagem na Cloudflare (Workers com arquivos estáticos). O site é só o conteúdo de dist/. Publicar: npm run publicar:teste
+  "name": "pulverizacalc",
+  "compatibility_date": "2026-11-01",
+  "routes": [{ "pattern": "pulverizacalc.benogust.com.br", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": { "directory": "./dist" }
+}

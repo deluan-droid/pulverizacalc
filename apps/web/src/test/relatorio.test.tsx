@@ -119,6 +119,7 @@ describe('relatório com dados completos', () => {
     expect(m.html).toContain('Registros de operação');
     expect(m.html).toContain('contagem manual');
     expect(m.html).toContain('print-rodape');
+    expect(m.html).toContain('Apêndice: como foi calculado');
   });
 
   it('papel com origem foto aparece como estimativa por imagem (em validação)', () => {
