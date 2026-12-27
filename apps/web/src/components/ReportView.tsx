@@ -43,6 +43,8 @@ import { hashDoEstado, type EstadoApp, type RegistroOperacao } from '../persiste
 import { extrasDaTela, TELAS_RELATORIO, type ExtrasTela } from '../relatorio/extras';
 import type { TelaCalculo } from '../regras/interpretacao';
 import { ReportHeaderEmblem } from './croqui/SvgPrimitives';
+import { abasDoExcel } from '../relatorio/excel';
+import { gerarXlsx } from '../utils/xlsx';
 import { linhasPlanilha, textoCsv } from '../relatorio/planilha';
 import { passosDaTela } from '../relatorio/passos';
 import { ComoLer } from './ComoLer';
@@ -154,18 +156,26 @@ export const ReportView: React.FC<ReportViewProps> = ({
     );
   });
 
-  const handleExportCsv = () => {
-    const csvText = textoCsv(linhasPlanilha({ lang, inputs, results, cultura: cropDisplay, historico, agora: now, limiares }));
-    const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
+  const baixar = (conteudo: BlobPart, tipo: string, extensao: string) => {
+    const url = URL.createObjectURL(new Blob([conteudo], { type: tipo }));
     const a = document.createElement('a');
     a.href = url;
-    a.download = `pulverizacalc-registros-${now.toISOString().slice(0, 10)}.csv`;
+    a.download = `pulverizacalc-${now.toISOString().slice(0, 10)}.${extensao}`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
   };
+
+  const handleExportCsv = () =>
+    baixar(textoCsv(linhasPlanilha({ lang, inputs, results, cultura: cropDisplay, historico, agora: now, limiares })), 'text/csv;charset=utf-8;', 'csv');
+
+  const handleExportExcel = () =>
+    baixar(
+      gerarXlsx(abasDoExcel({ lang, inputs, results, limiares, errors, sampleErrors, cultura: cropDisplay, historico, agora: now })) as Uint8Array<ArrayBuffer>,
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'xlsx'
+    );
 
   const buildPlainTextSummary = (): string => {
     const lines: string[] = [
@@ -332,11 +342,20 @@ export const ReportView: React.FC<ReportViewProps> = ({
 
           <button
             type="button"
+            onClick={handleExportExcel}
+            className="h-8 px-2.5 bg-[#FFFFFF] hover:bg-[#F6F6F8] text-[#1A1A1A] border border-[#D4D4DC] text-xs font-medium rounded-[3px] flex items-center gap-1 cursor-pointer"
+          >
+            <FileSpreadsheet className="w-3.5 h-3.5 text-[#2F7D32]" />
+            <span>{lang === 'pt' ? 'Excel com fórmulas' : 'Excel with formulas'}</span>
+          </button>
+
+          <button
+            type="button"
             onClick={handleExportCsv}
             className="h-8 px-2.5 bg-[#FFFFFF] hover:bg-[#F6F6F8] text-[#1A1A1A] border border-[#D4D4DC] text-xs font-medium rounded-[3px] flex items-center gap-1 cursor-pointer"
           >
             <FileSpreadsheet className="w-3.5 h-3.5 text-[#555562]" />
-            <span>{lang === 'pt' ? 'Planilha (CSV)' : 'Spreadsheet (CSV)'}</span>
+            <span>CSV</span>
           </button>
 
           <button

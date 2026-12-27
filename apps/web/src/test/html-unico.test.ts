@@ -61,7 +61,8 @@ describe('HTML unico offline', () => {
         .filter((f) => f.endsWith('.ts'))
         .flatMap((f) => fs.readFileSync(path.join(dataDir, f), 'utf8').match(URL_RE) ?? [])
     );
-    const permitidas = [/^http:\/\/www\.w3\.org\//, /^https:\/\/react\.dev\/errors\/?$/, /^https:\/\/tailwindcss\.com$/];
+    // openxmlformats: nomes do formato .xlsx gravados dentro do arquivo exportado, nunca acessados
+    const permitidas = [/^http:\/\/www\.w3\.org\//, /^http:\/\/schemas\.openxmlformats\.org\//, /^https:\/\/react\.dev\/errors\/?$/, /^https:\/\/tailwindcss\.com$/];
     const fora = [...new Set(html.match(URL_RE) ?? [])].filter((u) => !permitidas.some((r) => r.test(u)) && !nosDados.has(u));
     expect(fora).toEqual([]);
   });

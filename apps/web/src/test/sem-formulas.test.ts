@@ -28,6 +28,7 @@ const RAIZ = path.join(RAIZ_WEB, 'src');
 /** Exceções por arquivo (caminho relativo a src/, barras normais) e motivo. */
 export const EXCECOES: Record<string, string> = {
   'utils/formatting.ts': 'leitura e formatação de número (vírgula PT, ponto EN); não produz resultado de engenharia',
+  'utils/xlsx.ts': 'formato de arquivo: letras de coluna, CRC-32 e posições em bytes do ZIP; os números vêm do core',
   'utils/goldenTests.ts': 'verificação independente em tempo de execução: reconstrói o valor esperado à mão para conferir o motor; não é caminho de cálculo das telas',
   'components/TimersAndCollection.tsx': 'cronômetro e contagem regressiva: acumula tempo de relógio em ms e passos de 0,1 s (não é grandeza agronômica)',
 };
