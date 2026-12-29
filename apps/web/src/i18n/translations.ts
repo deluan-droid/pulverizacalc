@@ -1277,7 +1277,7 @@ export const TRANSLATIONS: Record<
         'Família de Calculadoras Técnicas: SecaCalc · IrriCalc · ValorCalc · PulverizaCalc',
       aboutPurpose:
         'O PulverizaCalc apoia engenheiros agrônomos, técnicos e operadores na calibração de barras, verificação de regulagem e desgaste de bicos, preparo de calda, psicrometria com altitude e planejamento logístico.',
-      aboutOfflineNotice: 'Funciona offline; nenhum dado sai do navegador.',
+      aboutOfflineNotice: 'O cálculo funciona offline e sem conta. Só vai para o servidor o que você salvar entrando na conta.',
       conceptsTitle: 'Conceitos Técnicos, ',
       howCalculatedTitle: 'Detalhamento dos Cálculos, ',
       goldenTestsTitle: 'Testes Dourados de Verificação',
@@ -2134,7 +2134,7 @@ export const TRANSLATIONS: Record<
         'Technical Calculator Family: SecaCalc · IrriCalc · ValorCalc · PulverizaCalc',
       aboutPurpose:
         'PulverizaCalc supports agronomists, technicians, and operators with boom calibration, nozzle regulation vs. wear checks, tank dilution, altitude psychrometry, and operational logistics.',
-      aboutOfflineNotice: 'Works offline; no data leaves the browser.',
+      aboutOfflineNotice: 'Calculations work offline and without an account. Only what you save while signed in goes to the server.',
       conceptsTitle: 'Technical Concepts, ',
       howCalculatedTitle: 'Calculation Breakdown, ',
       goldenTestsTitle: 'Golden Verification Tests',
