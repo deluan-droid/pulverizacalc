@@ -1,0 +1,9 @@
+{
+  // Conta própria do PulverizaCalc na Cloudflare, endereço grátis workers.dev. O wrangler.jsonc segue apontando para a conta antiga até a troca.
+  "name": "pulverizacalc",
+  "account_id": "0b64eb4fbfefea741b1ecacfda76f6db",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": { "directory": "./dist" }
+}
