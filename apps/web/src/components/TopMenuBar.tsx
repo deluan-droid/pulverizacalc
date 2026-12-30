@@ -25,6 +25,7 @@ interface TopMenuBarProps {
   onOpenSources: () => void;
   onOpenAbout: () => void;
   onToggleMobileMenu?: () => void;
+  conta?: React.ReactNode;
 }
 
 export const TopMenuBar: React.FC<TopMenuBarProps> = ({
@@ -47,6 +48,7 @@ export const TopMenuBar: React.FC<TopMenuBarProps> = ({
   onOpenSources,
   onOpenAbout,
   onToggleMobileMenu,
+  conta,
 }) => {
   const t = TRANSLATIONS[lang];
   const [openMenu, setOpenMenu] = useState<MenuKey | null>(null);
@@ -230,6 +232,7 @@ export const TopMenuBar: React.FC<TopMenuBarProps> = ({
             EN
           </button>
         </div>
+        {conta}
       </div>
     </header>
   );

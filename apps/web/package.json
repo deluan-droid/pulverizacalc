@@ -10,6 +10,7 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "publicar:teste": "vite build --mode teste && npx -y wrangler@4 deploy",
+    "publicar:conta-nova": "vite build --mode teste-conta && npx -y wrangler@4 deploy -c wrangler.conta-nova.jsonc",
     "build:unico": "node scripts/gerar-licencas.mjs && vite build --mode unico"
   },
   "dependencies": {

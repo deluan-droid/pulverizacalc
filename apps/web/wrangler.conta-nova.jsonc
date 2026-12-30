@@ -1,0 +1,15 @@
+{
+  // Conta própria do PulverizaCalc na Cloudflare (plano grátis): site estático, contas em /api e banco D1.
+  // Publicar: npm run publicar:conta-nova. O wrangler.jsonc segue apontando para a conta antiga, sem /api.
+  // Segredos (GOOGLE_CLIENT_ID e GOOGLE_CLIENT_SECRET) entram por "wrangler secret put", nunca neste arquivo.
+  "name": "pulverizacalc",
+  "account_id": "0b64eb4fbfefea741b1ecacfda76f6db",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": { "directory": "./dist", "run_worker_first": ["/api/*"] },
+  // "aberto" libera contas novas. Fechado até os textos legais ficarem prontos e revisados.
+  "vars": { "CADASTRO": "fechado" },
+  "d1_databases": [{ "binding": "DB", "database_name": "pulverizacalc-contas", "database_id": "7a76d41b-9e54-447e-809b-d823f4d98770", "migrations_dir": "migrations" }]
+}

@@ -331,3 +331,11 @@
     display: block;
   }
 }
+
+/* Fundo das telas de conta. O visual vindo do AI Studio entra aqui; o formulário não depende dele. */
+.conta-fundo {
+  background: #24352a;
+}
+.conta-fundo[open] {
+  display: flex;
+}

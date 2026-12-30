@@ -45,7 +45,7 @@ npm run build
 
 ## Seus dados
 
-Tudo fica no navegador do próprio aparelho. O programa não envia dados. Para guardar uma cópia ou levar para outro computador, use a exportação em JSON.
+Sem conta, tudo fica no navegador do próprio aparelho e o programa não envia dados. No site com contas ligadas, quem escolhe criar uma conta guarda no servidor o cadastro, os aceites e os projetos que salvar; dá para baixar e excluir tudo em Minha conta. O HTML único não tem conta nem acesso à rede. Para guardar uma cópia ou levar para outro computador, use a exportação em JSON.
 
 ## Limitações conhecidas
 
