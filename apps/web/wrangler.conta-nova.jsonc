@@ -11,5 +11,5 @@
   "assets": { "directory": "./dist", "run_worker_first": ["/api/*"] },
   // "aberto" libera contas novas. Fechado até os textos legais ficarem prontos e revisados.
   "vars": { "CADASTRO": "fechado" },
-  "d1_databases": [{ "binding": "DB", "database_name": "pulverizacalc-contas", "database_id": "local", "migrations_dir": "migrations" }]
+  "d1_databases": [{ "binding": "DB", "database_name": "pulverizacalc-contas", "database_id": "7a76d41b-9e54-447e-809b-d823f4d98770", "migrations_dir": "migrations" }]
 }
